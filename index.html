@@ -1,0 +1,859 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>DIGSTATION // STEP 3 — SPOTIFY AUTO-SYNC</title>
+  <style>
+    /* =========================================================================
+       DIGSTATION — RAW BRUTALIST LISTENING BOOTH (ZERO-CDN, 0PX RADIUS)
+       Strictly system typography, hard borders, offset shadows, single-screen fit.
+    ========================================================================= */
+    :root {
+      --bg-outer: #030303;
+      --bg-black: #080808;
+      --bg-charcoal: #121212;
+      --bg-panel: #1a1a1a;
+      --text-white: #f5f5f5;
+      --text-muted: #9a9a9a;
+      --text-dim: #666666;
+      --border-dim: #333333;
+      --border-white: #f5f5f5;
+      --yellow: #ffe600;
+      --red: #ff2a2a;
+      --green: #00e676;
+
+      --font-display: 'Arial Black', 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+      --font-mono: ui-monospace, 'Cascadia Mono', 'Consolas', 'Courier New', monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      border-radius: 0 !important;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      background-color: var(--bg-outer);
+      color: var(--text-white);
+      font-family: var(--font-mono);
+      overflow: hidden;
+      overscroll-behavior: none;
+      user-select: none;
+    }
+
+    input, textarea {
+      user-select: text;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* =========================================================================
+       MACHINE CHASSIS
+    ========================================================================= */
+    #chassis {
+      position: relative;
+      width: 100%;
+      max-width: 470px;
+      height: 100%;
+      max-height: 940px;
+      background-color: var(--bg-black);
+      border: 3px solid var(--border-dim);
+      box-shadow: 6px 6px 0 #000;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    @media (max-width: 470px) {
+      #chassis {
+        border: none;
+        box-shadow: none;
+        max-height: none;
+      }
+    }
+
+    /* Hardware Status Toast (Replaces alert/confirm) */
+    #toast {
+      position: absolute;
+      top: 52px;
+      left: 50%;
+      transform: translate(-50%, -10px);
+      z-index: 120;
+      background: var(--yellow);
+      color: #080808;
+      border: 2px solid #080808;
+      box-shadow: 4px 4px 0 #000;
+      padding: 6px 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      max-width: 92%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.14s linear, transform 0.14s linear;
+    }
+
+    #toast.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    #toast.is-green {
+      background: var(--green);
+      color: #080808;
+    }
+
+    #toast.is-red {
+      background: var(--red);
+      color: #f5f5f5;
+      border-color: #f5f5f5;
+    }
+
+    /* =========================================================================
+       1. TOP HARDWARE BAR
+    ========================================================================= */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 7px 8px;
+      background: var(--bg-charcoal);
+      border-bottom: 2px solid var(--border-dim);
+      flex-shrink: 0;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      background: var(--yellow);
+      color: #080808;
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 12px;
+      letter-spacing: 0.05em;
+      padding: 4px 6px;
+      border: 2px solid var(--yellow);
+      line-height: 1;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .shelf-pill {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--text-muted);
+      border: 1px solid var(--border-dim);
+      padding: 3px 4px;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    .shelf-pill.is-custom {
+      color: var(--yellow);
+      border-color: var(--yellow);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .btn-top {
+      background: var(--bg-black);
+      color: var(--text-white);
+      border: 2px solid var(--border-dim);
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      padding: 5px 6px;
+      cursor: pointer;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .btn-top:hover {
+      border-color: var(--border-white);
+      background: #1d1d1d;
+    }
+
+    .btn-top:active {
+      transform: translate(1px, 1px);
+    }
+
+    .btn-spotify {
+      border-color: #444;
+    }
+
+    .btn-spotify.is-connected {
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .sp-dot {
+      width: 7px;
+      height: 7px;
+      background: var(--text-dim);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .btn-spotify.is-connected .sp-dot {
+      background: var(--green);
+      box-shadow: 0 0 6px var(--green);
+    }
+
+    .btn-basket-top {
+      border-color: var(--yellow);
+      color: var(--yellow);
+    }
+
+    .btn-basket-top:hover {
+      background: var(--yellow);
+      color: #080808;
+    }
+
+    /* =========================================================================
+       2. MAIN RECORD-DIGGING DECK
+    ========================================================================= */
+    .stage {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 10px 4px;
+      background-color: var(--bg-black);
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 20px 20px;
+      perspective: 1400px;
+      overflow: hidden;
+    }
+
+    /* Physical record crate backplates */
+    .crate-ghost {
+      position: absolute;
+      width: min(85vw, 338px, 42dvh);
+      height: min(85vw, 338px, 42dvh);
+      border: 2px solid #222;
+      background: #0d0d0d;
+      pointer-events: none;
+    }
+
+    .crate-ghost-1 { transform: translate(6px, 6px); }
+    .crate-ghost-2 { transform: translate(12px, 12px); border-color: #181818; }
+
+    /* Draggable Sleeve Wrapper */
+    #sleeve-drag {
+      position: relative;
+      width: min(85vw, 338px, 42dvh);
+      height: min(85vw, 338px, 42dvh);
+      touch-action: none;
+      will-change: transform, opacity;
+      cursor: grab;
+      z-index: 5;
+    }
+
+    #sleeve-drag:active {
+      cursor: grabbing;
+    }
+
+    #sleeve-drag.is-spring {
+      transition: transform 0.26s cubic-bezier(0.2, 0.9, 0.25, 1), opacity 0.2s linear;
+    }
+
+    /* Swipe Stamps */
+    .swipe-stamp {
+      position: absolute;
+      z-index: 30;
+      pointer-events: none;
+      opacity: 0;
+      font-family: var(--font-display);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 6px 12px;
+      line-height: 1;
+    }
+
+    #stamp-skip {
+      top: 14px;
+      right: 14px;
+      background: #080808;
+      color: var(--text-white);
+      border: 3px solid var(--text-white);
+      box-shadow: 4px 4px 0 #000;
+      font-size: 18px;
+      transform: rotate(6deg);
+    }
+
+    #stamp-keep {
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-5deg);
+      background: var(--yellow);
+      color: #080808;
+      border: 3px solid var(--red);
+      box-shadow: 5px 5px 0 #000;
+      font-size: 24px;
+      white-space: nowrap;
+    }
+
+    /* 3D Flipper */
+    #sleeve-flipper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #sleeve-flipper.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .sleeve-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border: 3px solid var(--border-white);
+      box-shadow: 5px 5px 0 #000;
+      background: var(--bg-charcoal);
+      overflow: hidden;
+    }
+
+    /* --- FRONT SLEEVE --- */
+    .sleeve-front {
+      display: flex;
+      flex-direction: column;
+    }
+
+    #art-box {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      background: #0e0e0e;
+    }
+
+    #art-box img,
+    #art-box svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+
+    .front-flip-hint {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(8, 8, 8, 0.9);
+      color: var(--text-muted);
+      border: 1px solid var(--border-dim);
+      padding: 3px 6px;
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      pointer-events: none;
+      text-transform: uppercase;
+    }
+
+    .front-tape {
+      position: absolute;
+      left: 8px;
+      bottom: 8px;
+      max-width: calc(100% - 16px);
+      background: var(--bg-black);
+      border: 2px solid var(--border-white);
+      box-shadow: 4px 4px 0 #000;
+      padding: 6px 9px;
+      pointer-events: none;
+    }
+
+    .front-title {
+      font-family: var(--font-display);
+      font-size: 13.5px;
+      font-weight: 900;
+      color: var(--text-white);
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .front-artist {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--yellow);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* --- BACK SLEEVE (LINER NOTES + LIVE WAVEFORM) --- */
+    .sleeve-back {
+      transform: rotateY(180deg);
+      border-color: var(--yellow);
+      background-color: #0c0c0c;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.032) 0px,
+        rgba(255, 255, 255, 0.032) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+      padding: 8px 9px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 4px;
+      overflow-y: auto;
+    }
+
+    .back-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 6px;
+      border-bottom: 2px solid var(--border-dim);
+      padding-bottom: 4px;
+    }
+
+    .back-title {
+      font-family: var(--font-display);
+      font-size: 12px;
+      color: var(--yellow);
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .back-sub {
+      font-size: 9.5px;
+      color: var(--text-white);
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .back-badge {
+      flex-shrink: 0;
+      background: var(--text-white);
+      color: #080808;
+      font-size: 8.5px;
+      font-weight: 700;
+      padding: 2px 4px;
+      letter-spacing: 0.04em;
+    }
+
+    .spec-box {
+      border: 1px solid #2b2b2b;
+      background: rgba(18, 18, 18, 0.92);
+      padding: 3px 5px;
+    }
+
+    .spec-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+
+    .spec-4col {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 3px;
+    }
+
+    .k-lbl {
+      font-size: 7.5px;
+      color: var(--text-muted);
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      line-height: 1;
+      margin-bottom: 2px;
+    }
+
+    .v-txt {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-white);
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .v-txt.is-yellow { color: var(--yellow); }
+    .v-txt.is-green { color: var(--green); }
+
+    .inst-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      margin-top: 1px;
+    }
+
+    .inst-chip {
+      background: #080808;
+      border: 1px solid #444;
+      color: var(--text-white);
+      font-size: 8.5px;
+      font-weight: 700;
+      padding: 1px 4px;
+    }
+
+    .pop-note-box {
+      border-left: 3px solid var(--yellow);
+      background: #141414;
+      padding: 4px 6px;
+      font-size: 9.5px;
+      line-height: 1.35;
+      color: #e2e2e2;
+    }
+
+    .wave-panel {
+      border: 1px solid #333;
+      background: #050505;
+      padding: 3px 4px;
+    }
+
+    .wave-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2px;
+    }
+
+    #waveform-canvas {
+      display: block;
+      width: 100%;
+      height: 30px;
+      background: #050505;
+    }
+
+    /* =========================================================================
+       3. AUDIO TELEMETRY & TACTILE ACTION ROW
+    ========================================================================= */
+    .deck-controls {
+      padding: 6px 10px 7px;
+      background: var(--bg-black);
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .audio-bar {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--bg-charcoal);
+      border: 2px solid var(--border-dim);
+      padding: 4px 7px;
+    }
+
+    .audio-led {
+      width: 8px;
+      height: 8px;
+      background: var(--red);
+      border: 1px solid #000;
+      flex-shrink: 0;
+    }
+
+    .audio-led.is-on {
+      background: var(--green);
+      box-shadow: 0 0 6px var(--green);
+    }
+
+    .audio-src-tag {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+
+    .prog-track {
+      flex: 1;
+      height: 6px;
+      background: #050505;
+      border: 1px solid #383838;
+      overflow: hidden;
+    }
+
+    #prog-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--yellow);
+    }
+
+    #audio-clock {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--text-white);
+      min-width: 72px;
+      text-align: right;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.15fr 0.85fr;
+      gap: 6px;
+    }
+
+    .btn-deck {
+      background: var(--bg-charcoal);
+      color: var(--text-white);
+      border: 2px solid var(--border-dim);
+      box-shadow: 3px 3px 0 #000;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 10px 4px;
+      cursor: pointer;
+      text-transform: uppercase;
+      white-space: nowrap;
+      transition: transform 0.05s, background 0.08s;
+    }
+
+    .btn-deck:hover {
+      border-color: var(--border-white);
+      background: #1f1f1f;
+    }
+
+    .btn-deck:active {
+      transform: translate(2px, 2px);
+      box-shadow: none;
+    }
+
+    .btn-deck-keep {
+      background: var(--red);
+      border-color: var(--red);
+      color: #ffffff;
+    }
+
+    .btn-deck-keep:hover {
+      background: #d81b1b;
+      border-color: var(--yellow);
+    }
+
+    .btn-deck-play.is-playing {
+      border-color: var(--yellow);
+      color: var(--yellow);
+    }
+
+    /* =========================================================================
+       4. BOTTOM HARDWARE FADER — DIGGER STYLE
+    ========================================================================= */
+    .fader-deck {
+      background: var(--bg-charcoal);
+      border-top: 3px solid var(--border-white);
+      padding: 8px 12px 10px;
+      flex-shrink: 0;
+    }
+
+    .fader-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 5px;
+    }
+
+    .fader-name {
+      font-family: var(--font-display);
+      font-size: 11.5px;
+      letter-spacing: 0.1em;
+      color: var(--text-white);
+      text-transform: uppercase;
+    }
+
+    .fader-val {
+      background: var(--yellow);
+      color: #080808;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border: 1px solid #000;
+      letter-spacing: 0.05em;
+    }
+
+    input[type="range"]#digger-fader {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 12px;
+      background: #050505;
+      border: 2px solid #404040;
+      outline: none;
+      cursor: pointer;
+      display: block;
+      margin: 4px 0 2px;
+    }
+
+    input[type="range"]#digger-fader::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 26px;
+      background: var(--yellow);
+      border: 2px solid #080808;
+      box-shadow: 0 0 0 1px var(--border-white), 2px 2px 0 #000;
+      cursor: ew-resize;
+      background-image: linear-gradient(
+        to right,
+        transparent 44%,
+        #080808 44%,
+        #080808 56%,
+        transparent 56%
+      );
+    }
+
+    input[type="range"]#digger-fader::-moz-range-thumb {
+      width: 24px;
+      height: 26px;
+      background: var(--yellow);
+      border: 2px solid #080808;
+      box-shadow: 0 0 0 1px var(--border-white), 2px 2px 0 #000;
+      cursor: ew-resize;
+    }
+
+    .fader-scale {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 2px 10px 0;
+      height: 9px;
+    }
+
+    .f-tick {
+      width: 1px;
+      height: 4px;
+      background: #4a4a4a;
+    }
+
+    .f-tick.major {
+      width: 2px;
+      height: 8px;
+      background: var(--text-muted);
+    }
+
+    .fader-ends {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 2px;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* =========================================================================
+       5. ENTRY / SEED OVERLAY
+    ========================================================================= */
+    #seed-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 80;
+      background: var(--bg-black);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px 16px;
+      overflow-y: auto;
+    }
+
+    #seed-overlay.is-hidden {
+      display: none;
+    }
+
+    .entry-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid var(--yellow);
+      padding-bottom: 10px;
+    }
+
+    .entry-title {
+      font-family: var(--font-display);
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      line-height: 1;
+      color: var(--text-white);
+    }
+
+    .entry-step-tag {
+      background: var(--yellow);
+      color: #080808;
+      font-family: var(--font-display);
+      font-size: 10.5px;
+      font-weight: 900;
+      padding: 4px 7px;
+      letter-spacing: 0.06em;
+    }
+
+    .entry-box {
+      margin-top: 14px;
+      border: 2px solid var(--border-dim);
+      background: var(--bg-charcoal);
+      padding: 11px;
+      box-shadow: 4px 4px 0 #000;
+    }
+
+    .entry-pill {
+      display: inline-block;
+      background: var(--red);
+      color: #ffffff;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+
+    .entry-box p {
+      margin: 0;
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: #dadada;
+    }
+
+    .entry-field {
+ 
