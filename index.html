@@ -1,3621 +1,571 @@
-
 <!DOCTYPE html>
-<html lang="en"><head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>DIGSTATION // STEP 3 — SPOTIFY AUTO-SYNC</title>
-  <style>
-    /* =========================================================================
-       DIGSTATION — RAW BRUTALIST LISTENING BOOTH (ZERO-CDN, 0PX RADIUS)
-       Strictly system typography, hard borders, offset shadows, single-screen fit.
-    ========================================================================= */
-    :root {
-      --bg-outer: #030303;
-      --bg-black: #080808;
-      --bg-charcoal: #121212;
-      --bg-panel: #1a1a1a;
-      --text-white: #f5f5f5;
-      --text-muted: #9a9a9a;
-      --text-dim: #666666;
-      --border-dim: #333333;
-      --border-white: #f5f5f5;
-      --yellow: #ffe600;
-      --red: #ff2a2a;
-      --green: #00e676;
-
-      --font-display: 'Arial Black', 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
-      --font-mono: ui-monospace, 'Cascadia Mono', 'Consolas', 'Courier New', monospace;
-    }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-      border-radius: 0 !important;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      height: 100dvh;
-      background-color: var(--bg-outer);
-      color: var(--text-white);
-      font-family: var(--font-mono);
-      overflow: hidden;
-      overscroll-behavior: none;
-      user-select: none;
-    }
-
-    input, textarea {
-      user-select: text;
-    }
-
-    body {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    /* =========================================================================
-       MACHINE CHASSIS
-    ========================================================================= */
-    #chassis {
-      position: relative;
-      width: 100%;
-      max-width: 470px;
-      height: 100%;
-      max-height: 940px;
-      background-color: var(--bg-black);
-      border: 3px solid var(--border-dim);
-      box-shadow: 6px 6px 0 #000;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    @media (max-width: 470px) {
-      #chassis {
-        border: none;
-        box-shadow: none;
-        max-height: none;
-      }
-    }
-
-    /* Hardware Status Toast (Replaces alert/confirm) */
-    #toast {
-      position: absolute;
-      top: 52px;
-      left: 50%;
-      transform: translate(-50%, -10px);
-      z-index: 120;
-      background: var(--yellow);
-      color: #080808;
-      border: 2px solid #080808;
-      box-shadow: 4px 4px 0 #000;
-      padding: 6px 12px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      white-space: nowrap;
-      max-width: 92%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.14s linear, transform 0.14s linear;
-    }
-
-    #toast.is-visible {
-      opacity: 1;
-      transform: translate(-50%, 0);
-    }
-
-    #toast.is-green {
-      background: var(--green);
-      color: #080808;
-    }
-
-    #toast.is-red {
-      background: var(--red);
-      color: #f5f5f5;
-      border-color: #f5f5f5;
-    }
-
-    /* =========================================================================
-       1. TOP HARDWARE BAR
-    ========================================================================= */
-    .top-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      padding: 7px 8px;
-      background: var(--bg-charcoal);
-      border-bottom: 2px solid var(--border-dim);
-      flex-shrink: 0;
-    }
-
-    .brand-group {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      min-width: 0;
-    }
-
-    .brand-logo {
-      background: var(--yellow);
-      color: #080808;
-      font-family: var(--font-display);
-      font-weight: 900;
-      font-size: 12px;
-      letter-spacing: 0.05em;
-      padding: 4px 6px;
-      border: 2px solid var(--yellow);
-      line-height: 1;
-      text-transform: uppercase;
-      cursor: pointer;
-    }
-
-    .shelf-pill {
-      font-size: 9px;
-      font-weight: 700;
-      color: var(--text-muted);
-      border: 1px solid var(--border-dim);
-      padding: 3px 4px;
-      letter-spacing: 0.03em;
-      white-space: nowrap;
-    }
-
-    .shelf-pill.is-custom {
-      color: var(--yellow);
-      border-color: var(--yellow);
-    }
-
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      flex-shrink: 0;
-    }
-
-    .btn-top {
-      background: var(--bg-black);
-      color: var(--text-white);
-      border: 2px solid var(--border-dim);
-      font-family: var(--font-mono);
-      font-size: 9.5px;
-      font-weight: 700;
-      letter-spacing: 0.03em;
-      padding: 5px 6px;
-      cursor: pointer;
-      text-transform: uppercase;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      white-space: nowrap;
-    }
-
-    .btn-top:hover {
-      border-color: var(--border-white);
-      background: #1d1d1d;
-    }
-
-    .btn-top:active {
-      transform: translate(1px, 1px);
-    }
-
-    .btn-spotify {
-      border-color: #444;
-    }
-
-    .btn-spotify.is-connected {
-      border-color: var(--green);
-      color: var(--green);
-    }
-
-    .sp-dot {
-      width: 7px;
-      height: 7px;
-      background: var(--text-dim);
-      display: inline-block;
-      flex-shrink: 0;
-    }
-
-    .btn-spotify.is-connected .sp-dot {
-      background: var(--green);
-      box-shadow: 0 0 6px var(--green);
-    }
-
-    .btn-basket-top {
-      border-color: var(--yellow);
-      color: var(--yellow);
-    }
-
-    .btn-basket-top:hover {
-      background: var(--yellow);
-      color: #080808;
-    }
-
-    /* =========================================================================
-       2. MAIN RECORD-DIGGING DECK
-    ========================================================================= */
-    .stage {
-      position: relative;
-      flex: 1;
-      min-height: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 8px 10px 4px;
-      background-color: var(--bg-black);
-      background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-      background-size: 20px 20px;
-      perspective: 1400px;
-      overflow: hidden;
-    }
-
-    /* Physical record crate backplates */
-    .crate-ghost {
-      position: absolute;
-      width: min(85vw, 338px, 42dvh);
-      height: min(85vw, 338px, 42dvh);
-      border: 2px solid #222;
-      background: #0d0d0d;
-      pointer-events: none;
-    }
-
-    .crate-ghost-1 { transform: translate(6px, 6px); }
-    .crate-ghost-2 { transform: translate(12px, 12px); border-color: #181818; }
-
-    /* Draggable Sleeve Wrapper */
-    #sleeve-drag {
-      position: relative;
-      width: min(85vw, 338px, 42dvh);
-      height: min(85vw, 338px, 42dvh);
-      touch-action: none;
-      will-change: transform, opacity;
-      cursor: grab;
-      z-index: 5;
-    }
-
-    #sleeve-drag:active {
-      cursor: grabbing;
-    }
-
-    #sleeve-drag.is-spring {
-      transition: transform 0.26s cubic-bezier(0.2, 0.9, 0.25, 1), opacity 0.2s linear;
-    }
-
-    /* Swipe Stamps */
-    .swipe-stamp {
-      position: absolute;
-      z-index: 30;
-      pointer-events: none;
-      opacity: 0;
-      font-family: var(--font-display);
-      font-weight: 900;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: 6px 12px;
-      line-height: 1;
-    }
-
-    #stamp-skip {
-      top: 14px;
-      right: 14px;
-      background: #080808;
-      color: var(--text-white);
-      border: 3px solid var(--text-white);
-      box-shadow: 4px 4px 0 #000;
-      font-size: 18px;
-      transform: rotate(6deg);
-    }
-
-    #stamp-keep {
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%) rotate(-5deg);
-      background: var(--yellow);
-      color: #080808;
-      border: 3px solid var(--red);
-      box-shadow: 5px 5px 0 #000;
-      font-size: 24px;
-      white-space: nowrap;
-    }
-
-    /* 3D Flipper */
-    #sleeve-flipper {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      transform-style: preserve-3d;
-      transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    #sleeve-flipper.is-flipped {
-      transform: rotateY(180deg);
-    }
-
-    .sleeve-face {
-      position: absolute;
-      inset: 0;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      border: 3px solid var(--border-white);
-      box-shadow: 5px 5px 0 #000;
-      background: var(--bg-charcoal);
-      overflow: hidden;
-    }
-
-    /* --- FRONT SLEEVE --- */
-    .sleeve-front {
-      display: flex;
-      flex-direction: column;
-    }
-
-    #art-box {
-      width: 100%;
-      height: 100%;
-      position: relative;
-      background: #0e0e0e;
-    }
-
-    #art-box img,
-    #art-box svg {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      pointer-events: none;
-    }
-
-    .front-flip-hint {
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      background: rgba(8, 8, 8, 0.9);
-      color: var(--text-muted);
-      border: 1px solid var(--border-dim);
-      padding: 3px 6px;
-      font-size: 8.5px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      pointer-events: none;
-      text-transform: uppercase;
-    }
-
-    .front-tape {
-      position: absolute;
-      left: 8px;
-      bottom: 8px;
-      max-width: calc(100% - 16px);
-      background: var(--bg-black);
-      border: 2px solid var(--border-white);
-      box-shadow: 4px 4px 0 #000;
-      padding: 6px 9px;
-      pointer-events: none;
-    }
-
-    .front-title {
-      font-family: var(--font-display);
-      font-size: 13.5px;
-      font-weight: 900;
-      color: var(--text-white);
-      line-height: 1.15;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .front-artist {
-      font-size: 10.5px;
-      font-weight: 700;
-      color: var(--yellow);
-      margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* --- BACK SLEEVE (LINER NOTES + LIVE WAVEFORM) --- */
-    .sleeve-back {
-      transform: rotateY(180deg);
-      border-color: var(--yellow);
-      background-color: #0c0c0c;
-      background-image: repeating-linear-gradient(
-        to bottom,
-        rgba(255, 255, 255, 0.032) 0px,
-        rgba(255, 255, 255, 0.032) 1px,
-        transparent 1px,
-        transparent 4px
-      );
-      padding: 8px 9px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 4px;
-      overflow-y: auto;
-    }
-
-    .back-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 6px;
-      border-bottom: 2px solid var(--border-dim);
-      padding-bottom: 4px;
-    }
-
-    .back-title {
-      font-family: var(--font-display);
-      font-size: 12px;
-      color: var(--yellow);
-      line-height: 1.15;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .back-sub {
-      font-size: 9.5px;
-      color: var(--text-white);
-      margin-top: 1px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .back-badge {
-      flex-shrink: 0;
-      background: var(--text-white);
-      color: #080808;
-      font-size: 8.5px;
-      font-weight: 700;
-      padding: 2px 4px;
-      letter-spacing: 0.04em;
-    }
-
-    .spec-box {
-      border: 1px solid #2b2b2b;
-      background: rgba(18, 18, 18, 0.92);
-      padding: 3px 5px;
-    }
-
-    .spec-2col {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 4px;
-    }
-
-    .spec-4col {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 3px;
-    }
-
-    .k-lbl {
-      font-size: 7.5px;
-      color: var(--text-muted);
-      letter-spacing: 0.07em;
-      text-transform: uppercase;
-      line-height: 1;
-      margin-bottom: 2px;
-    }
-
-    .v-txt {
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--text-white);
-      line-height: 1.2;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .v-txt.is-yellow { color: var(--yellow); }
-    .v-txt.is-green { color: var(--green); }
-
-    .inst-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 3px;
-      margin-top: 1px;
-    }
-
-    .inst-chip {
-      background: #080808;
-      border: 1px solid #444;
-      color: var(--text-white);
-      font-size: 8.5px;
-      font-weight: 700;
-      padding: 1px 4px;
-    }
-
-    .pop-note-box {
-      border-left: 3px solid var(--yellow);
-      background: #141414;
-      padding: 4px 6px;
-      font-size: 9.5px;
-      line-height: 1.35;
-      color: #e2e2e2;
-    }
-
-    .wave-panel {
-      border: 1px solid #333;
-      background: #050505;
-      padding: 3px 4px;
-    }
-
-    .wave-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 2px;
-    }
-
-    #waveform-canvas {
-      display: block;
-      width: 100%;
-      height: 30px;
-      background: #050505;
-    }
-
-    /* =========================================================================
-       3. AUDIO TELEMETRY & TACTILE ACTION ROW
-    ========================================================================= */
-    .deck-controls {
-      padding: 6px 10px 7px;
-      background: var(--bg-black);
-      flex-shrink: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .audio-bar {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      background: var(--bg-charcoal);
-      border: 2px solid var(--border-dim);
-      padding: 4px 7px;
-    }
-
-    .audio-led {
-      width: 8px;
-      height: 8px;
-      background: var(--red);
-      border: 1px solid #000;
-      flex-shrink: 0;
-    }
-
-    .audio-led.is-on {
-      background: var(--green);
-      box-shadow: 0 0 6px var(--green);
-    }
-
-    .audio-src-tag {
-      font-size: 9px;
-      font-weight: 700;
-      color: var(--text-muted);
-      letter-spacing: 0.05em;
-      white-space: nowrap;
-    }
-
-    .prog-track {
-      flex: 1;
-      height: 6px;
-      background: #050505;
-      border: 1px solid #383838;
-      overflow: hidden;
-    }
-
-    #prog-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--yellow);
-    }
-
-    #audio-clock {
-      font-size: 9.5px;
-      font-weight: 700;
-      color: var(--text-white);
-      min-width: 72px;
-      text-align: right;
-    }
-
-    .action-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1.15fr 0.85fr;
-      gap: 6px;
-    }
-       .btn-deck {
-      background: var(--bg-charcoal);
-      color: var(--text-white);
-      border: 2px solid var(--border-dim);
-      box-shadow: 3px 3px 0 #000;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 10px 4px;
-      cursor: pointer;
-      text-transform: uppercase;
-      white-space: nowrap;
-      transition: transform 0.05s, background 0.08s;
-    }
-
-    .btn-deck:hover {
-      border-color: var(--border-white);
-      background: #1f1f1f;
-    }
-
-    .btn-deck:active {
-      transform: translate(2px, 2px);
-      box-shadow: none;
-    }
-
-    .btn-deck-keep {
-      background: var(--red);
-      border-color: var(--red);
-      color: #ffffff;
-    }
-
-    .btn-deck-keep:hover {
-      background: #d81b1b;
-      border-color: var(--yellow);
-    }
-
-    .btn-deck-play.is-playing {
-      border-color: var(--yellow);
-      color: var(--yellow);
-    }
-
-    /* =========================================================================
-       4. BOTTOM HARDWARE FADER — DIGGER STYLE
-    ========================================================================= */
-    .fader-deck {
-      background: var(--bg-charcoal);
-      border-top: 3px solid var(--border-white);
-      padding: 8px 12px 10px;
-      flex-shrink: 0;
-    }
-
-    .fader-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 5px;
-    }
-
-    .fader-name {
-      font-family: var(--font-display);
-      font-size: 11.5px;
-      letter-spacing: 0.1em;
-      color: var(--text-white);
-      text-transform: uppercase;
-    }
-
-    .fader-val {
-      background: var(--yellow);
-      color: #080808;
-      font-size: 10.5px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border: 1px solid #000;
-      letter-spacing: 0.05em;
-    }
-
-    input[type="range"]#digger-fader {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 100%;
-      height: 12px;
-      background: #050505;
-      border: 2px solid #404040;
-      outline: none;
-      cursor: pointer;
-      display: block;
-      margin: 4px 0 2px;
-    }
-
-    input[type="range"]#digger-fader::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 24px;
-      height: 26px;
-      background: var(--yellow);
-      border: 2px solid #080808;
-      box-shadow: 0 0 0 1px var(--border-white), 2px 2px 0 #000;
-      cursor: ew-resize;
-      background-image: linear-gradient(
-        to right,
-        transparent 44%,
-        #080808 44%,
-        #080808 56%,
-        transparent 56%
-      );
-    }
-
-    input[type="range"]#digger-fader::-moz-range-thumb {
-      width: 24px;
-      height: 26px;
-      background: var(--yellow);
-      border: 2px solid #080808;
-      box-shadow: 0 0 0 1px var(--border-white), 2px 2px 0 #000;
-      cursor: ew-resize;
-    }
-
-    .fader-scale {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      padding: 2px 10px 0;
-      height: 9px;
-    }
-
-    .f-tick {
-      width: 1px;
-      height: 4px;
-      background: #4a4a4a;
-    }
-
-    .f-tick.major {
-      width: 2px;
-      height: 8px;
-      background: var(--text-muted);
-    }
-
-    .fader-ends {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 2px;
-      font-size: 9.5px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-
-    /* =========================================================================
-       5. ENTRY / SEED OVERLAY
-    ========================================================================= */
-    #seed-overlay {
-      position: absolute;
-      inset: 0;
-      z-index: 80;
-      background: var(--bg-black);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 18px 16px;
-      overflow-y: auto;
-    }
-
-    #seed-overlay.is-hidden {
-      display: none;
-    }
-
-    .entry-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 3px solid var(--yellow);
-      padding-bottom: 10px;
-    }
-
-    .entry-title {
-      font-family: var(--font-display);
-      font-size: 30px;
-      font-weight: 900;
-      letter-spacing: 0.04em;
-      line-height: 1;
-      color: var(--text-white);
-    }
-
-    .entry-step-tag {
-      background: var(--yellow);
-      color: #080808;
-      font-family: var(--font-display);
-      font-size: 10.5px;
-      font-weight: 900;
-      padding: 4px 7px;
-      letter-spacing: 0.06em;
-    }
-
-    .entry-box {
-      margin-top: 14px;
-      border: 2px solid var(--border-dim);
-      background: var(--bg-charcoal);
-      padding: 11px;
-      box-shadow: 4px 4px 0 #000;
-    }
-
-    .entry-pill {
-      display: inline-block;
-      background: var(--red);
-      color: #ffffff;
-      font-size: 9.5px;
-      font-weight: 700;
-      padding: 2px 6px;
-      letter-spacing: 0.08em;
-      margin-bottom: 6px;
-    }
-
-    .entry-box p {
-      margin: 0;
-      font-size: 11.5px;
-      line-height: 1.5;
-      color: #dadada;
-    }
-
-    .entry-field {
-      margin: 16px 0 12px;
-    }
-
-    .field-label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      color: var(--yellow);
-      margin-bottom: 6px;
-      text-transform: uppercase;
-    }
-
-    .raw-input {
-      width: 100%;
-      background: #050505;
-      color: var(--text-white);
-      border: 2px solid var(--border-white);
-      padding: 11px;
-      font-family: var(--font-mono);
-      font-size: 13px;
-      font-weight: 700;
-      outline: none;
-    }
-
-    .raw-input:focus {
-      border-color: var(--yellow);
-      box-shadow: 4px 4px 0 var(--yellow);
-    }
-
-    .raw-input::placeholder {
-      color: var(--text-dim);
-      font-weight: 400;
-    }
-
-    .chip-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      margin-top: 9px;
-    }
-
-    .seed-chip {
-      background: var(--bg-charcoal);
-      color: var(--text-muted);
-      border: 1px solid var(--border-dim);
-      font-family: var(--font-mono);
-      font-size: 9.5px;
-      font-weight: 700;
-      padding: 5px 7px;
-      cursor: pointer;
-      text-transform: uppercase;
-    }
-
-    .seed-chip:hover {
-      border-color: var(--yellow);
-      color: var(--yellow);
-    }
-
-    .entry-shelf-row {
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      border: 2px dashed var(--border-dim);
-      background: #0d0d0d;
-      padding: 8px 10px;
-    }
-
-    .entry-shelf-info {
-      font-size: 10px;
-      color: var(--text-muted);
-      line-height: 1.35;
-    }
-
-    .btn-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-
-    .btn-raw-yellow {
-      width: 100%;
-      background: var(--yellow);
-      color: #080808;
-      border: 2px solid var(--yellow);
-      box-shadow: 4px 4px 0 var(--border-white);
-      font-family: var(--font-display);
-      font-size: 15px;
-      font-weight: 900;
-      letter-spacing: 0.08em;
-      padding: 13px;
-      cursor: pointer;
-      text-transform: uppercase;
-    }
-
-    .btn-raw-yellow:active {
-      transform: translate(3px, 3px);
-      box-shadow: none;
-    }
-
-    .btn-raw-dark {
-      width: 100%;
-      background: var(--bg-charcoal);
-      color: var(--text-white);
-      border: 2px solid var(--border-white);
-      box-shadow: 4px 4px 0 #000;
-      font-family: var(--font-display);
-      font-size: 12.5px;
-      font-weight: 900;
-      letter-spacing: 0.08em;
-      padding: 11px;
-      cursor: pointer;
-      text-transform: uppercase;
-    }
-
-    .btn-raw-dark:hover {
-      background: #1f1f1f;
-    }
-
-    .btn-raw-dark:active {
-      transform: translate(2px, 2px);
-      box-shadow: none;
-    }
-
-    /* =========================================================================
-       6. SHARED MODAL ARCHITECTURE (SPOTIFY CONNECT & BASKET/LOGS)
-    ========================================================================= */
-    .modal-backdrop {
-      position: absolute;
-      inset: 0;
-      z-index: 95;
-      background: rgba(0, 0, 0, 0.88);
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-    }
-
-    .modal-backdrop.is-hidden {
-      display: none;
-    }
-
-    .modal-sheet {
-      height: 90%;
-      background: var(--bg-black);
-      border-top: 3px solid var(--yellow);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    .modal-sheet.is-green-top {
-      border-top-color: var(--green);
-    }
-
-    .modal-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 8px 10px;
-      background: var(--bg-charcoal);
-      border-bottom: 2px solid var(--border-dim);
-      flex-shrink: 0;
-    }
-
-    .modal-title {
-      font-family: var(--font-display);
-      font-size: 13px;
-      letter-spacing: 0.08em;
-      color: var(--text-white);
-      text-transform: uppercase;
-    }
-
-    .btn-close {
-      background: var(--bg-black);
-      color: var(--text-white);
-      border: 2px solid var(--border-dim);
-      font-family: var(--font-mono);
-      font-size: 13px;
-      font-weight: 700;
-      width: 30px;
-      height: 30px;
-      cursor: pointer;
-    }
-
-    .btn-close:hover {
-      border-color: var(--red);
-      color: var(--red);
-    }
-
-    .modal-body {
-      flex: 1;
-      overflow-y: auto;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-    }
-
-    /* Brutalist Warnings & Status Boxes */
-    .warn-box {
-      border: 3px solid var(--red);
-      background: #1a0606;
-      box-shadow: 4px 4px 0 var(--red);
-      padding: 10px;
-      color: #ffffff;
-      font-size: 11px;
-      line-height: 1.5;
-    }
-
-    .warn-box strong {
-      display: block;
-      font-family: var(--font-display);
-      color: var(--red);
-      font-size: 12px;
-      letter-spacing: 0.06em;
-      margin-bottom: 4px;
-    }
-
-    .conn-box {
-      border: 2px solid var(--green);
-      background: #06180d;
-      box-shadow: 4px 4px 0 #000;
-      padding: 10px;
-      font-size: 11px;
-    }
-
-    .conn-box-title {
-      color: var(--green);
-      font-family: var(--font-display);
-      font-size: 12px;
-      letter-spacing: 0.06em;
-      margin-bottom: 4px;
-    }
-
-    .uri-row {
-      display: flex;
-      gap: 6px;
-      align-items: stretch;
-    }
-
-    .uri-box {
-      flex: 1;
-      background: #050505;
-      border: 2px solid var(--border-dim);
-      color: var(--yellow);
-      padding: 8px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      overflow-x: auto;
-      white-space: nowrap;
-      user-select: all;
-    }
-
-    .btn-copy-uri {
-      background: var(--yellow);
-      color: #080808;
-      border: 2px solid var(--yellow);
-      font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 700;
-      padding: 0 10px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .btn-copy-uri:active {
-      transform: translate(1px, 1px);
-    }
-
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .form-hint {
-      font-size: 10px;
-      color: var(--text-muted);
-      line-height: 1.45;
-    }
-
-    .btn-sp-connect {
-      width: 100%;
-      background: var(--green);
-      color: #080808;
-      border: 2px solid var(--green);
-      box-shadow: 4px 4px 0 #000;
-      font-family: var(--font-display);
-      font-size: 14px;
-      font-weight: 900;
-      letter-spacing: 0.08em;
-      padding: 13px;
-      cursor: pointer;
-      text-transform: uppercase;
-    }
-
-    .btn-sp-connect:active {
-      transform: translate(2px, 2px);
-      box-shadow: none;
-    }
-
-    .btn-sp-disconnect {
-      width: 100%;
-      background: var(--bg-charcoal);
-      color: var(--red);
-      border: 2px solid var(--red);
-      font-family: var(--font-display);
-      font-size: 12px;
-      font-weight: 900;
-      letter-spacing: 0.08em;
-      padding: 10px;
-      cursor: pointer;
-      text-transform: uppercase;
-    }
-
-    /* Basket Items */
-    .basket-toolbar {
-      display: flex;
-      gap: 6px;
-    }
-
-    .btn-sync-all {
-      flex: 1;
-      background: var(--green);
-      color: #080808;
-      border: 2px solid var(--green);
-      box-shadow: 3px 3px 0 #000;
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      font-weight: 700;
-      padding: 9px 8px;
-      cursor: pointer;
-      text-transform: uppercase;
-    }
-
-    .btn-sync-all:disabled {
-      background: #1d1d1d;
-      color: var(--text-dim);
-      border-color: #333;
-      box-shadow: none;
-      cursor: not-allowed;
-    }
-
-    .basket-card {
-      border: 2px solid var(--border-dim);
-      background: var(--bg-charcoal);
-      padding: 8px;
-      display: flex;
-      gap: 9px;
-      align-items: center;
-    }
-
-    .basket-thumb {
-      width: 48px;
-      height: 48px;
-      flex-shrink: 0;
-      border: 1px solid var(--border-white);
-      background: #080808;
-      overflow: hidden;
-    }
-
-    .basket-thumb img,
-    .basket-thumb svg {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .basket-meta {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .basket-title {
-      font-family: var(--font-display);
-      font-size: 12px;
-      color: var(--text-white);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .basket-artist {
-      font-size: 10px;
-      color: var(--text-muted);
-      margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .basket-specs {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 5px;
-      margin-top: 4px;
-      font-size: 9.5px;
-      color: var(--yellow);
-    }
-
-    .sync-badge {
-      font-size: 8.5px;
-      font-weight: 700;
-      padding: 2px 5px;
-      border: 1px solid currentColor;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-
-    .sync-badge.st-synced { color: var(--green); background: #051b0e; }
-    .sync-badge.st-syncing { color: var(--yellow); background: #1e1b00; }
-    .sync-badge.st-error { color: var(--red); background: #1f0606; }
-    .sync-badge.st-offline { color: var(--text-muted); background: #111; }
-      .btn-open-sp {
-      flex-shrink: 0;
-      background: #080808;
-      color: var(--yellow);
-      border: 2px solid var(--yellow);
-      font-family: var(--font-mono);
-      font-size: 9px;
-      font-weight: 700;
-      padding: 7px 6px;
-      text-decoration: none;
-      text-transform: uppercase;
-      text-align: center;
-      line-height: 1.2;
-    }
-
-    .btn-open-sp:hover {
-      background: var(--yellow);
-      color: #080808;
-    }
-
-    .btn-open-sp.is-direct {
-      border-color: var(--green);
-      color: var(--green);
-    }
-
-    .btn-open-sp.is-direct:hover {
-      background: var(--green);
-      color: #080808;
-    }
-
-    /* Behavior Log Panel inside Basket Modal */
-    .log-panel {
-      border-top: 3px solid var(--border-dim);
-      background: #0e0e0e;
-      padding: 10px 12px;
-      flex-shrink: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .log-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--yellow);
-      letter-spacing: 0.07em;
-    }
-
-    .log-stats-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 5px;
-    }
-
-    .log-stat {
-      border: 1px solid var(--border-dim);
-      background: var(--bg-black);
-      padding: 5px;
-      text-align: center;
-    }
-
-    .log-stat-num {
-      font-family: var(--font-display);
-      font-size: 14px;
-      color: var(--text-white);
-      line-height: 1.1;
-    }
-
-    .log-stat-lbl {
-      font-size: 8px;
-      color: var(--text-muted);
-      margin-top: 2px;
-      letter-spacing: 0.05em;
-    }
-
-    .log-actions {
-      display: grid;
-      grid-template-columns: 1.3fr 1fr;
-      gap: 6px;
-    }
-
-    .btn-export-logs {
-      background: var(--yellow);
-      color: #080808;
-      border: 2px solid var(--yellow);
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      font-weight: 700;
-      padding: 9px 6px;
-      cursor: pointer;
-      text-transform: uppercase;
-    }
-
-    .btn-clear-data {
-      background: var(--bg-black);
-      color: var(--red);
-      border: 2px solid var(--red);
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      font-weight: 700;
-      padding: 9px 6px;
-      cursor: pointer;
-      text-transform: uppercase;
-    }
-
-    .btn-clear-data.is-armed {
-      background: var(--red);
-      color: #ffffff;
-    }
-
-    .empty-box {
-      border: 2px dashed var(--border-dim);
-      padding: 24px 12px;
-      text-align: center;
-      color: var(--text-muted);
-      font-size: 11px;
-      line-height: 1.6;
-    }
-
-    .is-hidden {
-      display: none !important;
-    }
-  </style>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>DIGSTATION // STEP 4 ACOUSTIC BOOTH</title>
+<style>
+:root{--bg:#0b0b0b;--panel:#141414;--ink:#f4f4f5;--muted:#a1a1aa;--yellow:#facc15;--red:#ef4444;--green:#22c55e;--b:2px solid #f4f4f5;--sh:4px 4px 0 #000}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;border-radius:0!important}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;height:100%;overflow:hidden;user-select:none}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
+.app{display:flex;flex-direction:column;height:100dvh;max-width:480px;margin:0 auto;border-left:var(--b);border-right:var(--b);background:var(--bg);position:relative}
+header{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-bottom:var(--b);background:var(--panel);gap:6px}
+.brand{background:var(--yellow);color:#000;font-weight:900;font-size:13px;padding:3px 7px;letter-spacing:.06em;border:2px solid #000}
+.nav-btns{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+button{background:var(--panel);color:var(--ink);border:var(--b);padding:5px 8px;font-size:11px;font-weight:800;cursor:pointer;text-transform:uppercase;letter-spacing:.04em}
+button:active{transform:translate(2px,2px)}
+.btn-y{background:var(--yellow);color:#000;border-color:#000}
+.btn-g{background:var(--green);color:#000;border-color:#000}
+.btn-r{background:var(--red);color:#fff;border-color:#000}
+.subbar{display:flex;justify-content:space-between;align-items:center;padding:5px 10px;border-bottom:1px solid #27272a;font-size:11px;color:var(--muted);background:#0f0f11}
+.stage{flex:1;position:relative;padding:12px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.card-wrap{width:100%;height:100%;max-height:475px;perspective:1100px;touch-action:none}
+.card{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .42s cubic-bezier(.2,.8,.2,1)}
+.card.flipped{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border:var(--b);background:var(--panel);box-shadow:var(--sh);display:flex;flex-direction:column;overflow:hidden}
+.back{transform:rotateY(180deg);background:#101012}
+.cover-box{position:relative;width:100%;aspect-ratio:1/1;max-height:255px;background:#000;border-bottom:var(--b);overflow:hidden;display:flex;align-items:center;justify-content:center}
+.cover-box img{width:100%;height:100%;object-fit:cover;display:block}
+.stickers{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;pointer-events:none}
+.stk{background:var(--yellow);color:#000;border:2px solid #000;padding:2px 6px;font-size:10px;font-weight:900}
+.stk.dark{background:#000;color:var(--yellow);border-color:var(--yellow)}
+.swipe-badge{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);padding:8px 16px;font-size:20px;font-weight:900;border:3px solid #000;opacity:0;pointer-events:none;z-index:5}
+.front-info{flex:1;padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between}
+.t-title{font-size:18px;font-weight:900;line-height:1.2;margin:0 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-artist{font-size:13px;font-weight:700;color:var(--yellow);margin:0 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-meta{font-size:11px;color:var(--muted)}
+.audio-strip{display:flex;align-items:center;gap:8px;border-top:1px solid #27272a;padding-top:8px;margin-top:6px}
+.prog-wrap{flex:1;height:8px;background:#000;border:1px solid #52525b}
+.prog-bar{height:100%;width:0%;background:var(--yellow);transition:width .2s linear}
+.flip-hint{text-align:center;font-size:10px;color:var(--muted);padding-top:4px;letter-spacing:.08em}
+.back-head{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-bottom:var(--b);background:#000;font-size:11px}
+.back-body{flex:1;padding:9px;overflow-y:auto;display:flex;flex-direction:column;gap:7px}
+.wave-wrap{position:relative}
+canvas#wave{width:100%;height:64px;background:#050505;border:1px solid #3f3f46;display:block}
+.wave-legend{display:flex;justify-content:space-between;font-size:9px;color:var(--muted);margin-top:2px}
+.spec-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.spec{border:1px solid #3f3f46;padding:4px 5px;background:#09090b}
+.spec-k{font-size:9px;color:var(--muted);display:block}
+.spec-v{font-size:12px;font-weight:900;color:var(--yellow)}
+.eq-box{border:1px solid #3f3f46;padding:6px;background:#09090b}
+.eq-head{display:flex;justify-content:space-between;font-size:9px;color:var(--muted);margin-bottom:4px}
+.eq-bar{display:flex;height:10px;border:1px solid #52525b;overflow:hidden}
+.eq-l{background:#ef4444}.eq-m{background:#facc15}.eq-h{background:#f4f4f5}
+.cred-box{border:1px solid #3f3f46;padding:6px 7px;background:#09090b;font-size:11px;line-height:1.45}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.tag{background:#27272a;color:#fff;padding:2px 6px;font-size:10px;border:1px solid #52525b}
+.pop-note{border:2px dashed var(--yellow);padding:6px 7px;font-size:11px;color:#fef08a;background:#18160c;line-height:1.35}
+.actions{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:8px;padding:0 12px 10px}
+.actions button{padding:11px 4px;font-size:12px;box-shadow:3px 3px 0 #000}
+.fader-box{padding:8px 12px 12px;border-top:var(--b);background:var(--panel)}
+.fader-labels{display:flex;justify-content:space-between;font-size:10px;font-weight:900;margin-bottom:5px}
+input[type=range]{-webkit-appearance:none;width:100%;height:14px;background:#000;border:var(--b);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:24px;background:var(--yellow);border:2px solid #000;cursor:pointer}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.86);display:none;align-items:center;justify-content:center;padding:14px;z-index:50}
+.modal.open{display:flex}
+.m-card{width:100%;max-width:440px;max-height:88dvh;background:var(--panel);border:var(--b);box-shadow:6px 6px 0 #000;display:flex;flex-direction:column}
+.m-head{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:var(--b);background:#000;font-weight:900;font-size:13px}
+.m-body{padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;font-size:12px}
+input[type=text],textarea{width:100%;padding:8px;background:#000;color:#fff;border:var(--b);font-size:12px;outline:none;user-select:text}
+.drop-zone{border:3px dashed var(--yellow);background:#18160c;padding:22px 12px;text-align:center;font-weight:900;color:var(--yellow);transition:background .15s}
+.drop-zone.over{background:var(--yellow);color:#000;border-style:solid}
+.global-drop{position:fixed;inset:0;background:rgba(250,204,21,.92);color:#000;display:none;align-items:center;justify-content:center;font-size:20px;font-weight:900;z-index:90;border:6px dashed #000;pointer-events:none;text-align:center;padding:20px}
+.global-drop.show{display:flex}
+.list-item{border:1px solid #3f3f46;padding:8px;background:#09090b;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:var(--yellow);color:#000;border:2px solid #000;padding:6px 12px;font-size:11px;font-weight:900;z-index:95;display:none;white-space:nowrap}
+</style>
 </head>
 <body>
-
-  <!-- Hidden file input for Step 2 shelf_data.json -->
-  <input type="file" id="json-file-input" accept=".json,application/json" style="display:none;">
-
-  <!-- HTML5 Audio Element for Real 30s Previews -->
-  <audio id="live-audio" preload="auto"></audio>
-
-  <div id="chassis">
-    <!-- Inline Hardware Status Toast -->
-    <div id="toast" role="status" aria-live="polite"></div>
-
-    <!-- =====================================================================
-         1. TOP HARDWARE BAR
-    ===================================================================== -->
-    <header class="top-bar">
-      <div class="brand-group">
-        <button type="button" id="btn-brand" class="brand-logo" title="Back to Seed Screen">DIGSTATION</button>
-        <span id="shelf-pill" class="shelf-pill">DEMO:8</span>
-      </div>
-      <div class="top-actions">
-        <button type="button" id="btn-load-json" class="btn-top">LOAD JSON</button>
-        <button type="button" id="btn-spotify" class="btn-top btn-spotify">
-          <span class="sp-dot"></span>
-          <span id="sp-btn-txt">SPOTIFY: OFF</span>
-        </button>
-        <button type="button" id="btn-basket" class="btn-top btn-basket-top">BASKET (0)</button>
-      </div>
-    </header>
-
-    <!-- =====================================================================
-         2. MAIN RECORD-DIGGING DECK
-    ===================================================================== -->
-    <main class="stage">
-      <div class="crate-ghost crate-ghost-2"></div>
-      <div class="crate-ghost crate-ghost-1"></div>
-
-      <div id="sleeve-drag">
-        <div id="stamp-skip" class="swipe-stamp">NEXT &gt;&gt;</div>
-        <div id="stamp-keep" class="swipe-stamp">KEEP ▲</div>
-
-        <div id="sleeve-flipper">
-          <!-- FRONT SLEEVE -->
-          <div class="sleeve-face sleeve-front">
-            <div id="art-box"></div>
-            <div class="front-flip-hint">TAP // LINER NOTES</div>
-            <div class="front-tape">
-              <div id="front-title" class="front-title">---</div>
-              <div id="front-artist" class="front-artist">---</div>
-            </div>
-          </div>
-
-          <!-- BACK SLEEVE (LINER NOTES + WAVEFORM) -->
-          <div class="sleeve-face sleeve-back">
-            <div class="back-head">
-              <div style="min-width:0;flex:1;">
-                <div id="back-title" class="back-title">---</div>
-                <div id="back-sub" class="back-sub">---</div>
-              </div>
-              <span class="back-badge">LINER NOTES</span>
-            </div>
-
-            <div class="spec-box">
-              <div class="k-lbl">INSTRUMENTS</div>
-              <div id="back-instruments" class="inst-wrap"></div>
-            </div>
-
-            <div class="spec-2col">
-              <div class="spec-box">
-                <div class="k-lbl">COMPOSER</div>
-                <div id="back-composer" class="v-txt">---</div>
-              </div>
-              <div class="spec-box">
-                <div class="k-lbl">MASTERING ENG</div>
-                <div id="back-engineer" class="v-txt is-yellow">---</div>
-              </div>
-            </div>
-
-            <div class="spec-4col">
-              <div class="spec-box">
-                <div class="k-lbl">LUFS</div>
-                <div id="back-lufs" class="v-txt">---</div>
-              </div>
-              <div class="spec-box">
-                <div class="k-lbl">DYN RNG</div>
-                <div id="back-dr" class="v-txt is-yellow">DR --</div>
-              </div>
-              <div class="spec-box">
-                <div class="k-lbl">BPM</div>
-                <div id="back-bpm" class="v-txt">---</div>
-              </div>
-              <div class="spec-box">
-                <div class="k-lbl">DIG SCORE</div>
-                <div id="back-dig" class="v-txt is-green">--</div>
-              </div>
-            </div>
-
-            <div id="back-pop-note" class="pop-note-box">---</div>
-
-            <div class="wave-panel">
-              <div class="wave-head">
-                <span class="k-lbl" style="margin:0;">WAVEFORM CONTOUR</span>
-                <span id="back-label-year" class="k-lbl" style="margin:0;color:var(--yellow);">---</span>
-              </div>
-              <canvas id="waveform-canvas"></canvas>
-            </div>
-          </div>
-        </div>
-      </div>
-    </main>
-
-    <!-- =====================================================================
-         3. AUDIO TELEMETRY & TACTILE ACTION ROW
-    ===================================================================== -->
-    <section class="deck-controls">
-      <div class="audio-bar">
-        <span id="audio-led" class="audio-led"></span>
-        <span id="audio-src-tag" class="audio-src-tag">SYNTH</span>
-        <div class="prog-track">
-          <div id="prog-fill"></div>
-        </div>
-        <span id="audio-clock">00:00 / 00:30</span>
-      </div>
-
-      <div class="action-row">
-        <button type="button" id="btn-skip" class="btn-deck">[← SKIP]</button>
-        <button type="button" id="btn-flip" class="btn-deck">[↻ FLIP]</button>
-        <button type="button" id="btn-keep" class="btn-deck btn-deck-keep">[↑ KEEP]</button>
-        <button type="button" id="btn-play" class="btn-deck btn-deck-play">[▶]</button>
-      </div>
-    </section>
-
-    <!-- =====================================================================
-         4. HARDWARE "DIGGER STYLE" FADER
-    ===================================================================== -->
-    <footer class="fader-deck">
-      <div class="fader-top">
-        <span class="fader-name">DIGGER STYLE</span>
-        <span id="fader-val" class="fader-val">CHAOS 35%</span>
-      </div>
-      <input type="range" id="digger-fader" min="0" max="100" value="35" aria-label="DIGGER STYLE FADER">
-      <div class="fader-scale" aria-hidden="true">
-        <span class="f-tick major"></span>
-        <span class="f-tick"></span>
-        <span class="f-tick"></span>
-        <span class="f-tick"></span>
-        <span class="f-tick"></span>
-        <span class="f-tick major"></span>
-        <span class="f-tick"></span>
-        <span class="f-tick"></span>
-        <span class="f-tick"></span>
-        <span class="f-tick"></span>
-        <span class="f-tick major"></span>
-      </div>
-      <div class="fader-ends">
-        <span style="color:var(--text-white);">SYNC 0%</span>
-        <span style="color:var(--text-dim);font-size:8.5px;">// WEIGHTED VS RANDOM //</span>
-        <span style="color:var(--yellow);">CHAOS 100%</span>
-      </div>
-    </footer>
-
-    <!-- =====================================================================
-         5. ENTRY / SEED OVERLAY
-    ===================================================================== -->
-    <section id="seed-overlay" aria-label="Start Digging">
-      <div>
-        <div class="entry-head">
-          <div class="entry-title">DIGSTATION</div>
-          <div class="entry-step-tag">STEP 3 // SYNC</div>
-        </div>
-
-        <div class="entry-box">
-          <span class="entry-pill">ANTI-ALGO LISTENING BOOTH</span>
-          <p>
-            Flip sleeves, listen to raw 30s previews, inspect instruments, LUFS, and mastering credits. Swipe UP to keep and auto-sync directly to your Spotify playlist.
-          </p>
-        </div>
-
-        <div class="entry-field">
-          <label for="seed-input" class="field-label">
-            <span>FAVORITE TRACK / ARTIST / ALBUM (OPTIONAL)</span>
-            <span style="color:var(--text-muted);">SYNC SEED</span>
-          </label>
-          <input
-            type="text"
-            id="seed-input"
-            class="raw-input"
-            placeholder="e.g. Fender Rhodes / Upright Bass / Artist..."
-            autocomplete="off"
-          >
-          <div class="chip-row">
-            <button type="button" class="seed-chip" data-seed="Fender Rhodes Upright Bass">RHODES + BASS</button>
-            <button type="button" class="seed-chip" data-seed="Modular Synth Tape Loop">MODULAR + TAPE</button>
-            <button type="button" class="seed-chip" data-seed="Nylon Guitar Cello">NYLON + CELLO</button>
-            <button type="button" class="seed-chip" data-seed="Satoshi Yamada">ENG: YAMADA</button>
-          </div>
-        </div>
-
-        <div class="entry-shelf-row">
-          <div id="entry-shelf-status" class="entry-shelf-info">
-            SHELF: BUILT-IN DEMO (8 TRACKS)<br>
-            Load Step 2's <strong>shelf_data.json</strong> to dig real tracks.
-          </div>
-          <button type="button" id="btn-entry-load" class="btn-top" style="border-color:var(--yellow);color:var(--yellow);padding:8px 10px;">
-            LOAD JSON
-          </button>
-        </div>
-      </div>
-
-      <div class="btn-stack">
-        <button type="button" id="btn-start-dig" class="btn-raw-yellow">START DIGGING</button>
-        <button type="button" id="btn-skip-random" class="btn-raw-dark">SKIP → PURE RANDOM</button>
-      </div>
-    </section>
-
-    <!-- =====================================================================
-         6. SPOTIFY CONNECT MODAL (PKCE + 2026 API COMPLIANT)
-    ===================================================================== -->
-    <div id="spotify-modal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-label="Spotify Connect">
-      <div class="modal-sheet is-green-top">
-        <div class="modal-head">
-          <span class="modal-title">SPOTIFY AUTO-SYNC // PKCE OAUTH</span>
-          <button type="button" id="btn-close-spotify" class="btn-close" aria-label="Close">✕</button>
-        </div>
-
-        <div class="modal-body">
-          <!-- File protocol blocker warning -->
-          <div id="file-proto-warn" class="warn-box is-hidden">
-            <strong>WARNING: file:// URL BLOCKED BY SPOTIFY</strong>
-            Spotify OAuthはローカルの <code>file://</code> からは接続できません。GitHub Pages（<code>https://...</code>）またはローカルサーバー（<code>http://127.0.0.1</code>）で開いてから接続してください。
-          </div>
-
-          <!-- Connected user banner -->
-          <div id="sp-connected-box" class="conn-box is-hidden">
-            <div class="conn-box-title">● SPOTIFY CONNECTED</div>
-            <div id="sp-user-info" style="color:var(--text-white);margin-bottom:4px;">USER: ---</div>
-            <div id="sp-playlist-info" style="color:var(--text-muted);font-size:10px;">TARGET PLAYLIST: ---</div>
-          </div>
-
-          <!-- Redirect URI copy box -->
-          <div class="form-group">
-            <div class="field-label" style="margin:0;">
-              <span>YOUR REDIRECT URI (PASTE IN DASHBOARD)</span>
-            </div>
-            <div class="uri-row">
-              <div id="redirect-uri-display" class="uri-box">---</div>
-              <button type="button" id="btn-copy-uri" class="btn-copy-uri">COPY URI</button>
-            </div>
-            <div class="form-hint">
-              Spotify Developer Dashboard のアプリ設定 → Redirect URIs にこのURLをそのまま登録してください。
-            </div>
-          </div>
-
-          <!-- Client ID input -->
-          <div class="form-group">
-            <label for="sp-client-id" class="field-label" style="margin:0;">
-              <span>SPOTIFY CLIENT ID</span>
-              <span style="color:var(--text-muted);">SAVED LOCALLY</span>
-            </label>
-            <input
-              type="text"
-              id="sp-client-id"
-              class="raw-input"
-              placeholder="Paste 32-char Spotify Client ID..."
-              autocomplete="off"
-              spellcheck="false"
-            >
-          </div>
-
-          <!-- Target Playlist Name input -->
-          <div class="form-group">
-            <label for="sp-playlist-name" class="field-label" style="margin:0;">
-              <span>TARGET PLAYLIST NAME</span>
-              <span style="color:var(--text-muted);">AUTO-CREATED IF MISSING</span>
-            </label>
-            <input
-              type="text"
-              id="sp-playlist-name"
-              class="raw-input"
-              value="DIGSTATION BASKET"
-              autocomplete="off"
-            >
-            <div class="form-hint">
-              2026 API仕様準拠: <code>POST /v1/me/playlists</code> と <code>POST /v1/playlists/{id}/items</code> で自動作成・追加します（要Spotify Premium）。
-            </div>
-          </div>
-
-          <button type="button" id="btn-sp-connect" class="btn-sp-connect">CONNECT SPOTIFY</button>
-          <button type="button" id="btn-sp-disconnect" class="btn-sp-disconnect is-hidden">DISCONNECT SPOTIFY</button>
-        </div>
-      </div>
+<div class="app">
+  <header>
+    <div class="brand">DIGSTATION</div>
+    <div class="nav-btns">
+      <button onclick="openModal('seedModal')">SEED</button>
+      <button class="btn-y" onclick="openModal('loadModal')">LOAD JSON</button>
+      <button onclick="openBasket()">BASKET (<span id="bCount">0</span>)</button>
+      <button id="spBtn" class="btn-r" onclick="openSpotifyModal()">SPOTIFY: OFF</button>
     </div>
+  </header>
 
-    <!-- =====================================================================
-         7. BASKET & BEHAVIOR LOG MODAL
-    ===================================================================== -->
-    <div id="basket-modal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-label="Basket and Behavior Logs">
-      <div class="modal-sheet">
-        <div class="modal-head">
-          <span class="modal-title" id="basket-modal-title">BASKET (0) // BEHAVIOR LOGS</span>
-          <button type="button" id="btn-close-basket" class="btn-close" aria-label="Close">✕</button>
+  <div class="subbar mono">
+    <span id="seedLabel">MODE: RANDOM DIG</span>
+    <span id="deckLabel">DECK: 1 / 8</span>
+  </div>
+
+  <div class="stage">
+    <div class="card-wrap" id="cardWrap">
+      <div class="card" id="card">
+        <div class="face front">
+          <div class="cover-box">
+            <img id="cImg" alt="cover">
+            <div class="stickers">
+              <span class="stk" id="cTag1">OBSCURITY 94%</span>
+              <span class="stk dark mono" id="cTag2">-11.2 LUFS</span>
+            </div>
+            <div class="swipe-badge" id="swipeBadge">KEEP</div>
+          </div>
+          <div class="front-info">
+            <div>
+              <h1 class="t-title" id="cTitle">LOADING...</h1>
+              <div class="t-artist" id="cArtist">---</div>
+              <div class="t-meta mono" id="cMeta">ALBUM // YEAR // LABEL</div>
+            </div>
+            <div>
+              <div class="audio-strip">
+                <button id="muteBtn" onclick="event.stopPropagation();toggleMute()">SOUND: ON</button>
+                <div class="prog-wrap"><div class="prog-bar" id="progBar"></div></div>
+                <span class="mono" style="font-size:10px" id="timeTxt">00:00</span>
+              </div>
+              <div class="flip-hint mono">[ TAP JACKET TO FLIP -> ACOUSTIC SPEC ]</div>
+            </div>
+          </div>
         </div>
 
-        <div class="modal-body">
-          <div class="basket-toolbar">
-            <button type="button" id="btn-sync-pending" class="btn-sync-all">
-              SYNC ALL PENDING TO SPOTIFY
-            </button>
+        <div class="face back">
+          <div class="back-head mono">
+            <span style="font-weight:900;color:var(--yellow)">ACOUSTIC LINER NOTES</span>
+            <span id="bSrc">DEMO</span>
           </div>
-          <div id="basket-list" style="display:flex;flex-direction:column;gap:8px;"></div>
-        </div>
-
-        <!-- Behavior Log Telemetry & Export Footer -->
-        <div class="log-panel">
-          <div class="log-head">
-            <span>BEHAVIOR LOG TELEMETRY (FOR STEP 4/5)</span>
-            <span id="log-total-tag">0 EVENTS</span>
-          </div>
-          <div class="log-stats-grid">
-            <div class="log-stat">
-              <div id="stat-keeps" class="log-stat-num" style="color:var(--green);">0</div>
-              <div class="log-stat-lbl">KEEPS</div>
+          <div class="back-body">
+            <div class="wave-wrap">
+              <canvas id="wave" width="360" height="64"></canvas>
+              <div class="wave-legend mono">
+                <span>■ AMP WAVEFORM</span>
+                <span style="color:var(--yellow)">━ MELODY CONTOUR</span>
+              </div>
             </div>
-            <div class="log-stat">
-              <div id="stat-skips" class="log-stat-num">0</div>
-              <div class="log-stat-lbl">SKIPS</div>
+            <div class="spec-grid mono">
+              <div class="spec"><span class="spec-k">LOUDNESS</span><span class="spec-v" id="bLufs">-11.2</span></div>
+              <div class="spec"><span class="spec-k">DYN RANGE</span><span class="spec-v" id="bDr">9.5 dB</span></div>
+              <div class="spec"><span class="spec-k">TEMPO</span><span class="spec-v" id="bBpm">118</span></div>
+              <div class="spec"><span class="spec-k">MELODY</span><span class="spec-v" id="bMel">64</span></div>
             </div>
-            <div class="log-stat">
-              <div id="stat-avg-sec" class="log-stat-num" style="color:var(--yellow);">0.0s</div>
-              <div class="log-stat-lbl">AVG SEC</div>
+            <div class="eq-box mono">
+              <div class="eq-head">
+                <span id="bEqTxt">LOW 38% / MID 44% / HIGH 18%</span>
+                <span id="bCent">1850 Hz</span>
+              </div>
+              <div class="eq-bar">
+                <div class="eq-l" id="eqL" style="width:38%"></div>
+                <div class="eq-m" id="eqM" style="width:44%"></div>
+                <div class="eq-h" id="eqH" style="width:18%"></div>
+              </div>
             </div>
-            <div class="log-stat">
-              <div id="stat-flips" class="log-stat-num">0</div>
-              <div class="log-stat-lbl">FLIPS</div>
+            <div class="cred-box">
+              <div><b>COMPOSER:</b> <span id="bComp">---</span></div>
+              <div><b>MASTERING:</b> <span id="bEng">---</span></div>
+              <div class="tags" id="bInst"></div>
             </div>
-          </div>
-          <div class="log-actions">
-            <button type="button" id="btn-export-logs" class="btn-export-logs">EXPORT LOGS JSON</button>
-            <button type="button" id="btn-clear-data" class="btn-clear-data">CLEAR DATA</button>
+            <div class="pop-note" id="bNote">STAFF POP NOTE</div>
+            <div class="flip-hint mono">[ TAP TO RETURN FRONT ]</div>
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <script>
-    /* =========================================================================
-       1. STORAGE KEYS & BUILT-IN DEMO SHELF (8 INDIE/UNDERGROUND TRACKS)
-    ========================================================================= */
-    const STORAGE = {
-      CLIENT_ID: "digstation_sp_client_id",
-      PLAYLIST_NAME: "digstation_sp_playlist_name",
-      PLAYLIST_ID: "digstation_sp_playlist_id",
-      VERIFIER: "digstation_sp_pkce_verifier",
-      ACCESS_TOKEN: "digstation_sp_access_token",
-      REFRESH_TOKEN: "digstation_sp_refresh_token",
-      EXPIRES_AT: "digstation_sp_expires_at",
-      USER_PROFILE: "digstation_sp_user",
-      BASKET: "digstation_basket_v3",
-      LOGS: "digstation_logs_v3",
-      PROFILE: "digstation_taste_v3",
-      SHELF: "digstation_shelf_v3",
-      SEED: "digstation_seed_v3"
-    };
+  <div class="actions">
+    <button class="btn-r" onclick="decide('skip')">← SKIP</button>
+    <button class="btn-y" onclick="decide('keep')">↑ KEEP + SPOTIFY</button>
+    <button onclick="decide('next')">→ NEXT</button>
+  </div>
 
-    const DEMO_TRACKS = [
-      {
-        id: "demo_01",
-        title: "Moss Over Concrete",
-        artist: "Kuroda Tape Trio",
-        album: "Basement Reels Vol.2",
-        year: "2024",
-        label: "Kuroda Press",
-        instruments: ["Fender Rhodes", "Upright Bass", "Brush Drums", "Tape Delay"],
-        composer: "Ryo Kuroda",
-        mastering_engineer: "Satoshi Yamada",
-        lufs: -16.2,
-        dynamic_range: 14.5,
-        bpm: 84,
-        obscurity: 91,
-        pop_note: "極端に広いダイナミックレンジ。Rhodesの余韻とテープディレイの揺らぎが光る深夜向け盤。",
-        artwork_url: "",
-        preview_url: "",
-        spotify_query: "Kuroda Tape Trio Moss Over Concrete",
-        waveform: [0.20,0.34,0.48,0.38,0.62,0.74,0.52,0.35,0.66,0.82,0.68,0.44,0.30,0.58,0.76,0.88,0.64,0.46,0.52,0.70,0.60,0.40,0.56,0.78,0.65,0.42,0.33,0.49,0.36,0.24,0.30,0.21],
-        synth: { bpm: 84, root: 146.83, scale: [0,3,5,7,10,14], wave: "triangle", filter: 920, bass: true, drums: "jazz", delay: true }
-      },
-      {
-        id: "demo_02",
-        title: "Iron Filament",
-        artist: "K.V.K. Assembly",
-        album: "Voltage Discipline",
-        year: "2023",
-        label: "Werkraum Tapes",
-        instruments: ["Modular Synth", "Fuzz Bass", "Analog Drum Machine", "Spring Reverb"],
-        composer: "Marek Nowak",
-        mastering_engineer: "H. Takahashi",
-        lufs: -7.6,
-        dynamic_range: 6.0,
-        bpm: 132,
-        obscurity: 88,
-        pop_note: "音圧-7.6 LUFSの飽和モジュラー。歪んだ低域と機械的パルスが容赦なく押し寄せる。",
-        artwork_url: "",
-        preview_url: "",
-        spotify_query: "K.V.K. Assembly Iron Filament",
-        waveform: [0.85,0.92,0.88,0.96,0.91,0.86,0.95,0.90,0.88,0.94,0.98,0.89,0.85,0.93,0.96,0.90,0.97,0.92,0.86,0.94,0.91,0.96,0.88,0.93,0.95,0.89,0.91,0.85,0.92,0.87,0.90,0.82],
-        synth: { bpm: 132, root: 110.0, scale: [0,1,3,6,7,10], wave: "sawtooth", filter: 1380, bass: true, drums: "industrial", delay: false }
-      },
-      {
-        id: "demo_03",
-        title: "Nylon Study No. 4",
-        artist: "Soraia Mendes",
-        album: "Quarto Vazio",
-        year: "2025",
-        label: "Selo Sul",
-        instruments: ["Nylon Guitar", "Cello", "Room Mic"],
-        composer: "Soraia Mendes",
-        mastering_engineer: "Clara Lindqvist",
-        lufs: -15.4,
-        dynamic_range: 14.0,
-        bpm: 74,
-        obscurity: 94,
-        pop_note: "部屋の空気音まで丸ごと録った生々しいナイロン弦とチェロの対話。無圧縮寄りの極上マスタリング。",
-        artwork_url: "",
-        preview_url: "",
-        spotify_query: "Soraia Mendes Nylon Study",
-        waveform: [0.16,0.24,0.42,0.34,0.22,0.48,0.68,0.40,0.28,0.19,0.44,0.72,0.58,0.36,0.22,0.42,0.56,0.36,0.26,0.64,0.76,0.48,0.30,0.20,0.38,0.52,0.35,0.24,0.18,0.14,0.21,0.16],
-        synth: { bpm: 74, root: 196.0, scale: [0,2,4,7,9,12], wave: "sine", filter: 1550, bass: false, drums: "none", delay: true }
-      },
-      {
-        id: "demo_04",
-        title: "Sub-Zero Dubplate",
-        artist: "Oshima Sound System",
-        album: "Echo Chamber 10\"",
-        year: "2022",
-        label: "Deep Basin Dub",
-        instruments: ["Upright Bass", "Tape Delay", "Spring Reverb", "Rimshot Drums"],
-        composer: "Daichi Oshima",
-        mastering_engineer: "Satoshi Yamada",
-        lufs: -11.8,
-        dynamic_range: 10.5,
-        bpm: 92,
-        obscurity: 86,
-        pop_note: "太いサブベースとスプリングリバーブの空間設計。音の隙間を聴かせる国産ダブプレート。",
-        artwork_url: "",
-        preview_url: "",
-        spotify_query: "Oshima Sound System Sub-Zero Dubplate",
-        waveform: [0.38,0.66,0.49,0.72,0.45,0.64,0.78,0.51,0.60,0.81,0.48,0.67,0.74,0.55,0.62,0.82,0.52,0.68,0.75,0.49,0.64,0.80,0.54,0.61,0.73,0.48,0.65,0.58,0.46,0.40,0.50,0.36],
-        synth: { bpm: 92, root: 123.47, scale: [0,3,7,10], wave: "triangle", filter: 690, bass: true, drums: "dub", delay: true }
-      },
-      {
-        id: "demo_05",
-        title: "5/4 Voltage Drift",
-        artist: "Phase Bureau",
-        album: "Clock Divider",
-        year: "2024",
-        label: "Krautwerk 09",
-        instruments: ["Modular Synth", "Prophet-6", "Tape Loop", "Motorik Drums"],
-        composer: "E. Lindholm",
-        mastering_engineer: "M. Kowalski",
-        lufs: -9.4,
-        dynamic_range: 8.0,
-        bpm: 120,
-        obscurity: 83,
-        pop_note: "変拍子シーケンスとモトリックビートが噛み合う催眠的シンセトラック。中域の張り出しが絶妙。",
-        artwork_url: "",
-        preview_url: "",
-        spotify_query: "Phase Bureau Voltage Drift",
-        waveform: [0.62,0.80,0.68,0.86,0.74,0.60,0.84,0.90,0.72,0.78,0.88,0.66,0.82,0.86,0.70,0.91,0.77,0.64,0.83,0.89,0.75,0.80,0.87,0.69,0.82,0.76,0.67,0.79,0.71,0.62,0.74,0.60],
-        synth: { bpm: 120, root: 130.81, scale: [0,2,5,7,10], wave: "square", filter: 1120, bass: true, drums: "industrial", delay: true }
-      },
-      {
-        id: "demo_06",
-        title: "Rain on 4th Street",
-        artist: "Haru Nakagawa Quartet",
-        album: "Wet Asphalt",
-        year: "2021",
-        label: "Blue Lantern",
-        instruments: ["Fender Rhodes", "Upright Bass", "Jazz Drums", "Tenor Sax"],
-        composer: "Haru Nakagawa",
-        mastering_engineer: "Clara Lindqvist",
-        lufs: -13.6,
-        dynamic_range: 12.5,
-        bpm: 98,
-        obscurity: 79,
-        pop_note: "乾いたスネアと温かいRhodesの絡み。ワンテイク録音特有の緊張感がそのまま刻まれている。",
-        artwork_url: "",
-        preview_url: "",
-        spotify_query: "Haru Nakagawa Quartet Rain on 4th Street",
-        waveform: [0.30,0.52,0.64,0.46,0.70,0.79,0.56,0.42,0.68,0.84,0.72,0.50,0.59,0.77,0.66,0.47,0.73,0.86,0.60,0.44,0.63,0.78,0.68,0.49,0.65,0.75,0.57,0.43,0.36,0.28,0.41,0.30],
-        synth: { bpm: 98, root: 174.61, scale: [0,2,4,7,9,11], wave: "triangle", filter: 1180, bass: true, drums: "jazz", delay: false }
-      },
-      {
-        id: "demo_07",
-        title: "Ferrous Oxide",
-        artist: "Bruit Blanc",
-        album: "Magnetic Dust",
-        year: "2023",
-        label: "Cassette Noir",
-        instruments: ["Baritone Guitar", "Fuzz Bass", "Dry Snare", "Tape Loop"],
-        composer: "L. Moreau",
-        mastering_engineer: "H. Takahashi",
-        lufs: -8.3,
-        dynamic_range: 7.0,
-        bpm: 126,
-        obscurity: 90,
-        pop_note: "バリトンギターの金属的なローとカセット飽和ノイズ。荒削りながら立体感のある音像。",
-        artwork_url: "",
-        preview_url: "",
-        spotify_query: "Bruit Blanc Ferrous Oxide",
-        waveform: [0.76,0.89,0.82,0.93,0.85,0.78,0.91,0.87,0.80,0.92,0.95,0.83,0.79,0.88,0.92,0.84,0.94,0.88,0.81,0.90,0.86,0.92,0.83,0.89,0.91,0.84,0.87,0.80,0.85,0.77,0.82,0.74],
-        synth: { bpm: 126, root: 116.54, scale: [0,1,5,6,8,10], wave: "sawtooth", filter: 980, bass: true, drums: "industrial", delay: false }
-      },
-      {
-        id: "demo_08",
-        title: "Glass Kiln",
-        artist: "Aoi & The Wires",
-        album: "Ceramic Feedback",
-        year: "2025",
-        label: "Kyoto Sound Lab",
-        instruments: ["Clavinet", "Nylon Guitar", "Tape Delay", "Modular Synth"],
-        composer: "Aoi Fujimoto",
-        mastering_engineer: "Satoshi Yamada",
-        lufs: -12.1,
-        dynamic_range: 11.0,
-        bpm: 108,
-        obscurity: 95,
-        pop_note: "クラビネットの硬質なアタックとナイロン弦の対比。山田聡マスタリングらしい抜けの良い高域。",
-        artwork_url: "",
-        preview_url: "",
-        spotify_query: "Aoi & The Wires Glass Kiln",
-        waveform: [0.42,0.60,0.54,0.74,0.66,0.48,0.70,0.82,0.60,0.52,0.76,0.68,0.55,0.72,0.84,0.64,0.50,0.68,0.78,0.61,0.47,0.65,0.79,0.66,0.53,0.62,0.71,0.58,0.46,0.39,0.48,0.35],
-        synth: { bpm: 108, root: 164.81, scale: [0,3,5,7,10], wave: "square", filter: 1050, bass: true, drums: "dub", delay: true }
-      }
-    ];
+  <div class="fader-box">
+    <div class="fader-labels mono">
+      <span>PURE SYNC (0%)</span>
+      <span style="color:var(--yellow)">DIGGER STYLE: <span id="chaosVal">50</span>%</span>
+      <span>CHAOS (100%)</span>
+    </div>
+    <input type="range" id="chaosSlider" min="0" max="100" value="50" oninput="onChaosChange(this.value)">
+  </div>
+</div>
 
-    /* =========================================================================
-       2. APPLICATION STATE & PERSISTENCE
-    ========================================================================= */
-    const state = {
-      tracks: [...DEMO_TRACKS],
-      isCustomShelf: false,
-      seedRaw: "",
-      seedTerms: [],
-      chaos: 35,
-      currentTrack: null,
-      currentFlippedBack: false,
-      isFlipped: false,
-      isPlaying: false,
-      audioProgressPct: 0,
-      trackStartedAt: 0,
-      historyIds: [],
-      prefetchedTracks: [],
-      basket: [],
-      logs: [],
-      profile: {
-        lufsSum: 0,
-        lufsWeight: 0,
-        bpmSum: 0,
-        bpmWeight: 0,
-        instruments: {},
-        engineers: {}
-      },
-      spotify: {
-        clientId: "",
-        playlistName: "DIGSTATION BASKET",
-        playlistId: "",
-        accessToken: "",
-        refreshToken: "",
-        expiresAt: 0,
-        user: null
-      },
-      clearArmed: false
-    };
+<div class="global-drop mono" id="globalDrop">DROP shelf_data.json HERE<br>TO LOAD RECORD SHELF</div>
 
-    function safeJsonParse(str, fallback) {
-      try {
-        return str ? JSON.parse(str) : fallback;
-      } catch (e) {
-        return fallback;
-      }
-    }
+<!-- LOAD JSON MODAL (DRAG & DROP + PASTE + GITHUB 1-TAP) -->
+<div class="modal" id="loadModal">
+  <div class="m-card">
+    <div class="m-head"><span>LOAD SHELF JSON</span><button onclick="closeModal('loadModal')">X</button></div>
+    <div class="m-body">
+      <div class="drop-zone mono" id="dropZone">
+        [ DRAG &amp; DROP shelf_data.json HERE ]<br>
+        <span style="font-size:10px;font-weight:400;color:#fef08a">Galaxy画面分割やPCフォルダからそのままドロップ可能</span>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button class="btn-g" style="flex:1" onclick="loadFromRepo()">1-TAP: GITHUB ./shelf_data.json</button>
+        <button onclick="document.getElementById('jsonFile').click()">FILE SELECT</button>
+      </div>
+      <input type="file" id="jsonFile" accept=".json,application/json,text/plain" style="display:none" onchange="handleJsonUpload(event)">
+      <div style="border-top:1px solid #3f3f46;padding-top:8px">
+        <div style="margin-bottom:4px;color:var(--muted);font-size:11px">メモリ不足でファイル選択が開けない時は中身を貼り付け：</div>
+        <textarea id="jsonPaste" rows="4" class="mono" placeholder='[{"id": ...}] の中身を貼り付け'></textarea>
+        <button class="btn-y" style="width:100%;margin-top:6px" onclick="loadFromPaste()">LOAD FROM PASTED TEXT</button>
+      </div>
+    </div>
+  </div>
+</div>
 
-    function savePersistentState() {
-      try {
-        localStorage.setItem(STORAGE.BASKET, JSON.stringify(state.basket));
-        localStorage.setItem(STORAGE.LOGS, JSON.stringify(state.logs));
-        localStorage.setItem(STORAGE.PROFILE, JSON.stringify(state.profile));
-        localStorage.setItem(STORAGE.SEED, state.seedRaw);
-      } catch (e) {
-        console.warn("localStorage save warning:", e);
-      }
-    }
+<!-- SEED MODAL -->
+<div class="modal" id="seedModal">
+  <div class="m-card">
+    <div class="m-head"><span>SET DIGGING SEED</span><button onclick="closeModal('seedModal')">X</button></div>
+    <div class="m-body">
+      <div>基準にしたい曲名・アーティスト・楽器を入力（空欄で完全ランダムディグ）：</div>
+      <input type="text" id="seedInput" placeholder="例: Fender Rhodes / サカナクション / 低音...">
+      <div style="display:flex;gap:8px">
+        <button class="btn-y" style="flex:1" onclick="applySeed()">START DIGGING</button>
+        <button onclick="clearSeed()">RANDOM</button>
+      </div>
+    </div>
+  </div>
+</div>
 
-    function saveCustomShelf(tracks) {
-      try {
-        localStorage.setItem(STORAGE.SHELF, JSON.stringify(tracks));
-      } catch (e) {
-        // Ignore quota error for oversized JSON files
-        console.warn("Shelf too large for localStorage persistence:", e);
-      }
-    }
+<!-- SPOTIFY MODAL -->
+<div class="modal" id="spModal">
+  <div class="m-card">
+    <div class="m-head"><span>SPOTIFY PLAYLIST SYNC</span><button onclick="closeModal('spModal')">X</button></div>
+    <div class="m-body">
+      <div>1. Spotify Developer Dashboard の Redirect URIs に以下を登録：</div>
+      <div style="display:flex;gap:6px">
+        <input type="text" id="redirUri" readonly class="mono" style="font-size:11px">
+        <button class="btn-y" onclick="copyUri()">COPY</button>
+      </div>
+      <div>2. 発行された <b>Client ID</b> を貼り付けて接続：</div>
+      <input type="text" id="clientIdInput" placeholder="32桁のClient IDを貼り付け" class="mono">
+      <div style="display:flex;gap:8px">
+        <button class="btn-g" style="flex:1" onclick="connectSpotify()">CONNECT SPOTIFY</button>
+        <button class="btn-r" onclick="disconnectSpotify()">DISCONNECT</button>
+      </div>
+      <div id="spStatusTxt" class="mono" style="color:var(--muted);font-size:11px">STATUS: NOT CONNECTED</div>
+    </div>
+  </div>
+</div>
 
-    function restorePersistentState() {
-      state.spotify.clientId = localStorage.getItem(STORAGE.CLIENT_ID) || "";
-      state.spotify.playlistName = localStorage.getItem(STORAGE.PLAYLIST_NAME) || "DIGSTATION BASKET";
-      state.spotify.playlistId = localStorage.getItem(STORAGE.PLAYLIST_ID) || "";
-      state.spotify.accessToken = localStorage.getItem(STORAGE.ACCESS_TOKEN) || "";
-      state.spotify.refreshToken = localStorage.getItem(STORAGE.REFRESH_TOKEN) || "";
-      state.spotify.expiresAt = Number(localStorage.getItem(STORAGE.EXPIRES_AT) || 0);
-      state.spotify.user = safeJsonParse(localStorage.getItem(STORAGE.USER_PROFILE), null);
+<!-- BASKET MODAL -->
+<div class="modal" id="basketModal">
+  <div class="m-card">
+    <div class="m-head"><span>KEPT BASKET (<span id="mBCount">0</span>)</span><button onclick="closeModal('basketModal')">X</button></div>
+    <div class="m-body">
+      <div id="basketList" style="display:flex;flex-direction:column;gap:6px"></div>
+      <div style="display:flex;gap:8px;margin-top:6px">
+        <button class="btn-y" style="flex:1" onclick="exportLogs()">EXPORT LOGS JSON</button>
+        <button class="btn-r" onclick="clearBasket()">CLEAR</button>
+      </div>
+    </div>
+  </div>
+</div>
 
-      state.basket = safeJsonParse(localStorage.getItem(STORAGE.BASKET), []);
-      state.logs = safeJsonParse(localStorage.getItem(STORAGE.LOGS), []);
-      const savedProfile = safeJsonParse(localStorage.getItem(STORAGE.PROFILE), null);
-      if (savedProfile) state.profile = savedProfile;
+<div class="toast" id="toast"></div>
 
-      state.seedRaw = localStorage.getItem(STORAGE.SEED) || "";
-      if (state.seedRaw) {
-        state.seedTerms = state.seedRaw.split(/[\s,;/　]+/).filter(Boolean);
-      }
+<script>
+const DEFAULT_TRACKS=[
+  {id:"b1",title:"Midnight Tape Dub",artist:"Kuroda Trio",album:"Concrete Echoes",year:"2023",label:"Souterrain",bpm:92,lufs:-13.4,dynamic_range:11.2,eq:[52,36,12],centroid:1240,melody_score:48,melody_curve:[.3,.4,.35,.55,.5,.42,.38,.6,.52,.44,.4,.58,.48,.36,.3,.35],composer:"S. Kuroda",engineer:"Studio Mokume",instruments:["Fender Rhodes","Upright Bass","Spring Reverb"],obscurity:96,waveform:[.3,.5,.8,.4,.9,.6,.3,.7,.8,.5,.4,.9,.7,.3,.6,.8,.5,.4,.7,.9,.6,.4,.8,.5,.3,.7,.8,.6,.4,.7,.5,.3],pop_note:"テープエコーの深い揺らぎと生ベースの太い低音。音圧を抑えた立体的なマスタリング。",preview_url:""},
+  {id:"b2",title:"Nylon Rain Study",artist:"Mina Takahashi",album:"Quiet Rooms",year:"2024",label:"Haze Press",bpm:78,lufs:-16.1,dynamic_range:13.4,eq:[24,56,20],centroid:2180,melody_score:74,melody_curve:[.2,.35,.55,.72,.6,.45,.5,.82,.75,.52,.38,.65,.7,.48,.32,.25],composer:"M. Takahashi",engineer:"A. Lindqvist",instruments:["Nylon Guitar","Field Recording","Cello"],obscurity:98,waveform:[.2,.3,.4,.5,.4,.6,.5,.3,.4,.7,.6,.4,.3,.5,.6,.7,.5,.4,.3,.5,.6,.4,.3,.5,.4,.6,.5,.3,.4,.3,.2,.2],pop_note:"クラシックギターの指擦れ音まで生々しく残した超ダイナミック録音。",preview_url:""},
+  {id:"b3",title:"Motorik Grid 04",artist:"Schaltkreis",album:"Beton",year:"2022",label:"Klangwerk",bpm:132,lufs:-9.2,dynamic_range:6.8,eq:[40,42,18],centroid:2410,melody_score:26,melody_curve:[.45,.48,.46,.52,.45,.47,.5,.46,.48,.52,.47,.46,.5,.48,.45,.44],composer:"H. Weber",engineer:"T. Becker",instruments:["Modular Synth","Motorik Drums","Baritone Guitar"],obscurity:91,waveform:[.7,.8,.9,.8,.9,.9,.8,.7,.9,.8,.9,.9,.8,.8,.9,.7,.8,.9,.9,.8,.7,.9,.8,.9,.8,.9,.8,.7,.9,.8,.7,.6],pop_note:"反復するアナログシーケンスと硬質なスネアが押し寄せるクラウトロック系譜。",preview_url:""},
+  {id:"b4",title:"Glass Marimba",artist:"Ensemble Kiri",album:"Subzero",year:"2025",label:"North Pole",bpm:114,lufs:-14.5,dynamic_range:12.0,eq:[18,54,28],centroid:2890,melody_score:81,melody_curve:[.3,.7,.4,.85,.5,.78,.32,.68,.88,.45,.72,.55,.8,.4,.62,.35],composer:"R. Sato",engineer:"K. Nomura",instruments:["Marimba","Vibraphone","Clarinet"],obscurity:95,waveform:[.4,.6,.3,.7,.5,.8,.4,.6,.3,.7,.8,.5,.4,.6,.7,.4,.3,.8,.6,.5,.7,.4,.6,.8,.5,.3,.7,.6,.4,.5,.3,.2],pop_note:"マリンバとクラリネットの倍音が重なるミニマル室内楽トラック。",preview_url:""}
+];
 
-      const savedShelf = safeJsonParse(localStorage.getItem(STORAGE.SHELF), null);
-      if (Array.isArray(savedShelf) && savedShelf.length > 0) {
-        state.tracks = savedShelf.map((item, i) => normalizeTrack(item, i));
-        state.isCustomShelf = true;
-      }
-    }
+let shelf=JSON.parse(localStorage.getItem("dig_shelf")||"null")||DEFAULT_TRACKS;
+let basket=JSON.parse(localStorage.getItem("dig_basket")||"[]");
+let logs=JSON.parse(localStorage.getItem("dig_logs")||"[]");
+let seedQuery=localStorage.getItem("dig_seed")||"";
+let chaos=50,idx=0,muted=false,cardStartMs=Date.now(),flipped=false;
+let audioEl=new Audio(),prefetchCache={},synthTimer=null,actx=null,progTimer=null;
+audioEl.crossOrigin="anonymous";
 
-    /* =========================================================================
-       3. TRACK NORMALIZATION (FULL STEP 2 shelf_data.json COMPATIBILITY)
-    ========================================================================= */
-    function hashStr(str) {
-      let h = 2166136261;
-      for (let i = 0; i < str.length; i++) {
-        h ^= str.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
-      return Math.abs(h);
-    }
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.style.display="block";clearTimeout(t._t);t._t=setTimeout(()=>t.style.display="none",2600)}
+function openModal(id){document.getElementById(id).classList.add("open")}
+function closeModal(id){document.getElementById(id).classList.remove("open")}
 
-    function normalizeTrack(raw, idx) {
-      const title = String(raw.title || raw.name || `Untitled #${idx + 1}`).trim();
-      const artist = String(raw.artist || raw.artist_name || "Unknown Artist").trim();
-      const album = String(raw.album || "Single / Unknown").trim();
-      const year = String(raw.year || "----").slice(0, 4);
-      const label = String(raw.label || "Independent").trim();
+function makeCoverSvg(t){
+  const hue=Math.abs([...t.title].reduce((a,c)=>a+c.charCodeAt(0)*17,0))%360;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><rect width="400" height="400" fill="#111"/><circle cx="200" cy="200" r="155" fill="none" stroke="hsl(${hue},85%,55%)" stroke-width="18"/><circle cx="200" cy="200" r="105" fill="none" stroke="#facc15" stroke-width="4" stroke-dasharray="14 8"/><circle cx="200" cy="200" r="42" fill="hsl(${hue},85%,55%)"/><circle cx="200" cy="200" r="10" fill="#000"/><text x="24" y="376" fill="#fff" font-family="monospace" font-size="18" font-weight="bold">${(t.label||"INDIE").slice(0,18).toUpperCase()}</text></svg>`;
+  return "data:image/svg+xml;utf8,"+encodeURIComponent(svg);
+}
 
-      const lufs = Number.isFinite(Number(raw.lufs)) ? Number(raw.lufs) : -12.0;
-      const drRaw = raw.dynamic_range ?? raw.dr ?? raw.dynamicRange;
-      const dynamic_range = Number.isFinite(Number(drRaw)) ? Number(drRaw) : 10.0;
-      const bpm = Number.isFinite(Number(raw.bpm)) && Number(raw.bpm) > 0 ? Math.round(Number(raw.bpm)) : 108;
-      const obsRaw = raw.obscurity ?? raw.chaos_score ?? raw.dig_score;
-      const obscurity = Number.isFinite(Number(obsRaw)) ? Math.round(Number(obsRaw)) : 80;
-      let instruments = raw.instruments;
-      if (typeof instruments === "string") {
-        instruments = instruments.split(",").map(s => s.trim()).filter(Boolean);
-      } else if (!Array.isArray(instruments) || instruments.length === 0) {
-        instruments = ["Studio Ensemble"];
-      }
+function getOrderedDeck(){
+  let list=[...shelf];
+  if(seedQuery){
+    const q=seedQuery.toLowerCase();
+    list.sort((a,b)=>(JSON.stringify(b).toLowerCase().includes(q)?1:0)-(JSON.stringify(a).toLowerCase().includes(q)?1:0));
+  }
+  const cRatio=chaos/100;
+  if(cRatio>0.2){
+    const keepCount=Math.max(1,Math.floor(list.length*(1-cRatio)));
+    list=[...list.slice(0,keepCount),...list.slice(keepCount).sort(()=>Math.random()-0.5)];
+  }
+  return list;
+}
 
-      const mastering_engineer = String(
-        raw.mastering_engineer || raw.engineer || raw.mastering || "Uncredited"
-      ).trim();
-      const composer = String(raw.composer || artist).trim();
-      const artwork_url = String(
-        raw.artwork_url || raw.artwork || raw.cover || raw.cover_url || ""
-      ).trim();
-      const preview_url = String(
-        raw.preview_url || raw.audio_url || raw.previewUrl || ""
-      ).trim();
-      const spotify_query = String(
-        raw.spotify_query || `${artist} ${title}`
-      ).trim();
-      const pop_note = String(
-        raw.pop_note || `${label} (${year}) / ${lufs.toFixed(1)} LUFS · ${instruments.slice(0, 2).join(", ")}`
-      ).trim();
+let deck=getOrderedDeck();
 
-      const wfRaw = raw.waveform || raw.waveform_points;
-      let waveform;
-      if (Array.isArray(wfRaw) && wfRaw.length >= 6) {
-        waveform = wfRaw.slice(0, 40).map(v => Math.max(0.1, Math.min(1, Number(v) || 0.4)));
-      } else {
-        const h = hashStr(title + artist);
-        waveform = Array.from({ length: 32 }, (_, i) => {
-          const v = Math.abs(Math.sin((i + 1) * 0.56 + (h % 13)) * Math.cos(i * 0.21 + dynamic_range));
-          const floor = dynamic_range <= 7 ? 0.52 : 0.18;
-          return Number(Math.max(0.12, Math.min(0.96, floor + v * (1 - floor))).toFixed(2));
-        });
-      }
+function renderCard(){
+  if(!deck.length)deck=DEFAULT_TRACKS;
+  if(idx>=deck.length)idx=0;
+  const t=deck[idx];
+  flipped=false;cardStartMs=Date.now();
+  document.getElementById("card").classList.remove("flipped");
+  document.getElementById("deckLabel").textContent=`DECK: ${idx+1} / ${deck.length}`;
+  document.getElementById("seedLabel").textContent=seedQuery?`SEED: ${seedQuery.slice(0,14)}`:`MODE: RANDOM DIG`;
+  document.getElementById("bCount").textContent=basket.length;
 
-      return {
-        id: String(raw.id || `trk_${idx}_${hashStr(artist + title)}`),
-        title,
-        artist,
-        album,
-        year,
-        label,
-        instruments: instruments.map(String),
-        composer,
-        mastering_engineer,
-        lufs,
-        dynamic_range,
-        bpm,
-        obscurity,
-        pop_note,
-        artwork_url,
-        preview_url,
-        spotify_query,
-        waveform,
-        synth: raw.synth || null
-      };
-    }
+  const img=document.getElementById("cImg");
+  img.onerror=()=>{img.src=makeCoverSvg(t)};
+  img.src=t.cover||t.artwork||t.artwork_url||makeCoverSvg(t);
 
-    /* =========================================================================
-       4. PROCEDURAL BRUTALIST COVER ART (FALLBACK WHEN NO COVER URL)
-    ========================================================================= */
-    function generateBrutalistSVG(track) {
-      const h = hashStr((track.id || "") + track.title + track.artist);
-      const palettes = [
-        { bg: "#101010", fg1: "#ffe600", fg2: "#f5f5f5", fg3: "#2a2a2a" },
-        { bg: "#0c0c0c", fg1: "#ff2a2a", fg2: "#f5f5f5", fg3: "#301214" },
-        { bg: "#e8e8e8", fg1: "#080808", fg2: "#ff2a2a", fg3: "#999999" },
-        { bg: "#141414", fg1: "#f5f5f5", fg2: "#ffe600", fg3: "#353535" },
-        { bg: "#ffe600", fg1: "#080808", fg2: "#ff2a2a", fg3: "#c9b400" }
-      ];
-      const pal = palettes[h % palettes.length];
-      const variant = h % 5;
-      let shapes = "";
+  document.getElementById("cTag1").textContent=`OBSCURITY ${t.obscurity||90}%`;
+  document.getElementById("cTag2").textContent=`${t.lufs||-12.0} LUFS`;
+  document.getElementById("cTitle").textContent=t.title;
+  document.getElementById("cArtist").textContent=t.artist;
+  document.getElementById("cMeta").textContent=`${t.album||"SINGLE"} // ${t.year||"----"} // ${t.label||"INDIE"}`;
 
-      if (variant === 0) {
-        shapes = `
-          <rect x="18" y="18" width="264" height="264" fill="none" stroke="${pal.fg3}" stroke-width="5"/>
-          <circle cx="150" cy="150" r="106" fill="none" stroke="${pal.fg2}" stroke-width="22"/>
-          <circle cx="150" cy="150" r="58" fill="${pal.fg1}"/>
-          <circle cx="150" cy="150" r="14" fill="${pal.bg}"/>
-          <line x1="0" y1="260" x2="260" y2="0" stroke="${pal.bg}" stroke-width="10"/>
-          <line x1="0" y1="260" x2="260" y2="0" stroke="${pal.fg1}" stroke-width="3"/>
-        `;
-      } else if (variant === 1) {
-        shapes = `
-          <rect x="20" y="20" width="150" height="190" fill="${pal.fg1}"/>
-          <rect x="120" y="88" width="160" height="190" fill="${pal.fg3}"/>
-          <rect x="150" y="42" width="108" height="108" fill="none" stroke="${pal.fg2}" stroke-width="8"/>
-          <rect x="34" y="232" width="232" height="18" fill="${pal.fg2}"/>
-        `;
-      } else if (variant === 2) {
-        for (let i = 0; i < 12; i++) {
-          const y = 20 + i * 22;
-          const w = 68 + ((h + i * 53) % 192);
-          const col = i % 4 === 0 ? pal.fg1 : (i % 2 === 0 ? pal.fg2 : pal.fg3);
-          shapes += `<rect x="20" y="${y}" width="${w}" height="12" fill="${col}"/>`;
-        }
-      } else if (variant === 3) {
-        for (let r = 0; r < 6; r++) {
-          for (let c = 0; c < 6; c++) {
-            const fill = (r + c + h) % 4 === 0 ? pal.fg1 : ((r * 3 + c) % 2 === 0 ? pal.fg2 : pal.fg3);
-            shapes += `<rect x="${18 + c * 44}" y="${18 + r * 44}" width="36" height="36" fill="${fill}"/>`;
-          }
-        }
-      } else {
-        shapes = `
-          <polygon points="0,300 300,0 300,104 104,300" fill="${pal.fg1}"/>
-          <polygon points="0,188 188,0 244,0 0,244" fill="${pal.fg2}"/>
-          <circle cx="212" cy="212" r="56" fill="${pal.bg}" stroke="${pal.fg2}" stroke-width="8"/>
-          <circle cx="212" cy="212" r="18" fill="${pal.fg1}"/>
-        `;
-      }
+  document.getElementById("bSrc").textContent=t.analyzed?"REAL MEASURED":(t.source||"ARCHIVE");
+  document.getElementById("bLufs").textContent=`${t.lufs||-12.0}`;
+  document.getElementById("bDr").textContent=`${t.dynamic_range||9.0} dB`;
+  document.getElementById("bBpm").textContent=`${t.bpm||120}`;
+  document.getElementById("bMel").textContent=`${t.melody_score||50}/100`;
 
-      return `<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><rect width="300" height="300" fill="${pal.bg}"/>${shapes}</svg>`;
-    }
+  const eq=Array.isArray(t.eq)&&t.eq.length===3?t.eq:[35,45,20];
+  document.getElementById("bEqTxt").textContent=`LOW ${eq[0]}% / MID ${eq[1]}% / HIGH ${eq[2]}%`;
+  document.getElementById("bCent").textContent=`${t.centroid||1800} Hz`;
+  document.getElementById("eqL").style.width=eq[0]+"%";
+  document.getElementById("eqM").style.width=eq[1]+"%";
+  document.getElementById("eqH").style.width=eq[2]+"%";
 
-    function renderArtworkInto(container, track) {
-      const svg = generateBrutalistSVG(track);
-      if (track.artwork_url) {
-        container.innerHTML = "";
-        const img = document.createElement("img");
-        img.src = track.artwork_url;
-        img.alt = `${track.title} cover`;
-        img.onerror = () => { container.innerHTML = svg; };
-        container.appendChild(img);
-      } else {
-        container.innerHTML = svg;
-      }
-    }
+  document.getElementById("bComp").textContent=t.composer||t.artist;
+  document.getElementById("bEng").textContent=t.engineer||t.mastering_engineer||"Independent";
+  document.getElementById("bNote").textContent=t.pop_note||"ディグ向けセレクトトラック。";
+  document.getElementById("bInst").innerHTML=(t.instruments||["Synth","Drums"]).map(i=>`<span class="tag">${i}</span>`).join("");
 
-    /* =========================================================================
-       5. DUAL-MODE AUDIO ENGINE + 3-TRACK BACKGROUND PRE-FETCHER
-    ========================================================================= */
-    const liveAudio = document.getElementById("live-audio");
-    const prefetchAudios = [0, 1, 2].map(() => {
-      const a = new Audio();
-      a.preload = "metadata";
-      a.muted = true;
-      return a;
+  drawWave(t.waveform||[],t.melody_curve||[]);
+  startPreview(t);
+  prefetchNext();
+}
+
+function drawWave(arr,melody){
+  const cv=document.getElementById("wave"),ctx=cv.getContext("2d");
+  ctx.fillStyle="#050505";ctx.fillRect(0,0,cv.width,cv.height);
+  const bars=arr.length?arr:Array.from({length:32},()=>.4);
+  const w=cv.width/bars.length;
+  bars.forEach((v,i)=>{
+    const h=Math.max(4,v*(cv.height-10));
+    ctx.fillStyle="#52525b";
+    ctx.fillRect(i*w+2,(cv.height-h)/2,w-4,h);
+  });
+  if(melody&&melody.length>1){
+    ctx.beginPath();ctx.strokeStyle="#facc15";ctx.lineWidth=2.5;
+    melody.forEach((v,i)=>{
+      const x=(i/(melody.length-1))*(cv.width-12)+6;
+      const y=cv.height-6-(v*(cv.height-12));
+      if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
     });
+    ctx.stroke();
+  }
+}
 
-    const AudioEngine = {
-      ctx: null,
-      masterGain: null,
-      stepTimer: null,
-      progTimer: null,
-      fadeTimer: null,
-      activeNodes: [],
-      elapsed: 0,
-      duration: 30,
-      stepIdx: 0,
+function stopAudio(){
+  audioEl.pause();audioEl.currentTime=0;
+  clearInterval(synthTimer);clearInterval(progTimer);
+  document.getElementById("progBar").style.width="0%";
+  document.getElementById("timeTxt").textContent="00:00";
+}
 
-      unlock() {
-        try {
-          if (!this.ctx) {
-            const AC = window.AudioContext || window.webkitAudioContext;
-            this.ctx = new AC();
-            this.masterGain = this.ctx.createGain();
-            this.masterGain.gain.value = 0.0001;
-            this.masterGain.connect(this.ctx.destination);
-          }
-          if (this.ctx.state === "suspended") {
-            this.ctx.resume();
-          }
-        } catch (e) {
-          console.warn("Audio unlock skipped:", e);
-        }
-      },
+function startPreview(t){
+  stopAudio();if(muted)return;
+  const url=t.preview_url||t.audio_url,startMs=Date.now();
+  progTimer=setInterval(()=>{
+    const sec=Math.min(30,Math.floor((Date.now()-startMs)/1000));
+    document.getElementById("progBar").style.width=`${(sec/30)*100}%`;
+    document.getElementById("timeTxt").textContent=`00:${String(sec).padStart(2,"0")}`;
+  },250);
+  if(url){
+    audioEl.src=url;audioEl.volume=0.2;
+    audioEl.play().then(()=>{
+      let v=0.2;const fi=setInterval(()=>{v=Math.min(1,v+0.15);audioEl.volume=v;if(v>=1)clearInterval(fi)},80);
+    }).catch(()=>playSynthFallback(t));
+  }else playSynthFallback(t);
+}
 
-      stop() {
-        clearInterval(this.stepTimer);
-        clearInterval(this.progTimer);
-        clearInterval(this.fadeTimer);
-        this.stepTimer = null;
-        this.progTimer = null;
-        this.fadeTimer = null;
+function playSynthFallback(t){
+  try{
+    if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==="suspended")actx.resume();
+    const stepMs=(60/(t.bpm||110)/2)*1000;
+    const base=[110,130.8,146.8,164.8,196][Math.abs(t.title.charCodeAt(0))%5];
+    let step=0;
+    synthTimer=setInterval(()=>{
+      if(muted)return;
+      const o=actx.createOscillator(),g=actx.createGain();
+      o.type=step%4===0?"triangle":"sine";
+      o.frequency.value=base*[1,1.5,1.25,2,1.5,1,1.75,1.25][step%8];
+      g.gain.setValueAtTime(0.08,actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+0.18);
+      o.connect(g);g.connect(actx.destination);
+      o.start();o.stop(actx.currentTime+0.19);step++;
+    },stepMs);
+  }catch(e){}
+}
 
-        try {
-          liveAudio.pause();
-          liveAudio.currentTime = 0;
-        } catch (e) {}
-
-        this.activeNodes.forEach(n => {
-          try { n.stop(); n.disconnect(); } catch (e) {}
-        });
-        this.activeNodes = [];
-
-        if (this.ctx && this.masterGain) {
-          const now = this.ctx.currentTime;
-          this.masterGain.gain.cancelScheduledValues(now);
-          this.masterGain.gain.setTargetAtTime(0.0001, now, 0.03);
-        }
-
-        state.isPlaying = false;
-        updateAudioControls(false);
-      },
-
-      play(track) {
-        this.stop();
-        this.elapsed = 0;
-        this.duration = 30;
-        this.stepIdx = 0;
-        state.audioProgressPct = 0;
-        updateAudioProgress(0, 30);
-
-        if (track.preview_url) {
-          this.playStream(track);
-        } else {
-          this.playSynth(track);
-        }
-      },
-
-      playStream(track) {
-        document.getElementById("audio-src-tag").textContent = "STREAM";
-        try {
-          liveAudio.src = track.preview_url;
-          liveAudio.loop = true;
-          liveAudio.volume = 0.03;
-
-          const playPromise = liveAudio.play();
-          if (playPromise) {
-            playPromise.then(() => {
-              state.isPlaying = true;
-              updateAudioControls(true);
-
-              let vol = 0.03;
-              this.fadeTimer = setInterval(() => {
-                vol = Math.min(0.88, vol + 0.07);
-                liveAudio.volume = vol;
-                if (vol >= 0.88) clearInterval(this.fadeTimer);
-              }, 35);
-
-              this.progTimer = setInterval(() => {
-                const dur = isFinite(liveAudio.duration) && liveAudio.duration > 0 ? liveAudio.duration : 30;
-                this.duration = dur;
-                this.elapsed = liveAudio.currentTime || 0;
-                updateAudioProgress(this.elapsed, dur);
-              }, 80);
-            }).catch(() => {
-              showToast("STREAM BLOCKED // SYNTH FALLBACK");
-              this.playSynth(track);
-            });
-          }
-        } catch (e) {
-          this.playSynth(track);
-        }
-      },
-      playSynth(track) {
-        document.getElementById("audio-src-tag").textContent = "SYNTH";
-        this.unlock();
-        if (!this.ctx) return;
-
-        state.isPlaying = true;
-        updateAudioControls(true);
-
-        const patch = track.synth || deriveSynthPatch(track);
-        const normLufs = Math.max(0, Math.min(1, ((track.lufs || -12) + 17) / 10));
-        const targetGain = 0.14 + normLufs * 0.2;
-
-        const now = this.ctx.currentTime;
-        this.masterGain.gain.cancelScheduledValues(now);
-        this.masterGain.gain.setValueAtTime(0.0001, now);
-        this.masterGain.gain.linearRampToValueAtTime(targetGain, now + 0.3);
-
-        const stepMs = (60 / patch.bpm / 2) * 1000;
-
-        const tick = () => {
-          if (!state.isPlaying || !this.ctx) return;
-          const t = this.ctx.currentTime;
-          const idx = this.stepIdx++;
-          const swing = patch.drums === "jazz" && idx % 2 === 1 ? (stepMs / 1000) * 0.14 : 0;
-          const start = t + swing;
-
-          if (idx % 2 === 0 || idx % 5 === 0) {
-            const osc = this.ctx.createOscillator();
-            const flt = this.ctx.createBiquadFilter();
-            const env = this.ctx.createGain();
-            const semi = patch.scale[(idx * 2 + (idx % 3)) % patch.scale.length];
-            const oct = idx % 8 === 6 ? 2 : 1;
-
-            osc.type = patch.wave;
-            osc.frequency.setValueAtTime(patch.root * Math.pow(2, semi / 12) * oct, start);
-
-            flt.type = "lowpass";
-            flt.frequency.setValueAtTime(patch.filter, start);
-            flt.Q.value = patch.wave === "sawtooth" ? 3.2 : 1.4;
-
-            const dur = (stepMs / 1000) * (patch.delay ? 2.1 : 1.3);
-            env.gain.setValueAtTime(0.0001, start);
-            env.gain.linearRampToValueAtTime(0.28, start + 0.015);
-            env.gain.exponentialRampToValueAtTime(0.0001, start + dur);
-
-            osc.connect(flt);
-            flt.connect(env);
-            env.connect(this.masterGain);
-            osc.start(start);
-            osc.stop(start + dur + 0.05);
-            this.trackNode(osc);
-          }
-
-          if (patch.bass && (idx % 4 === 0 || (patch.drums === "dub" && idx % 8 === 6))) {
-            const bOsc = this.ctx.createOscillator();
-            const bEnv = this.ctx.createGain();
-            bOsc.type = patch.drums === "industrial" ? "sawtooth" : "sine";
-            const freq = idx % 8 === 6 ? patch.root * 0.75 : patch.root * 0.5;
-            bOsc.frequency.setValueAtTime(freq, start);
-            bOsc.frequency.exponentialRampToValueAtTime(freq * 0.94, start + 0.25);
-
-            bEnv.gain.setValueAtTime(0.0001, start);
-            bEnv.gain.linearRampToValueAtTime(0.46, start + 0.012);
-            bEnv.gain.exponentialRampToValueAtTime(0.0001, start + 0.32);
-
-            bOsc.connect(bEnv);
-            bEnv.connect(this.masterGain);
-            bOsc.start(start);
-            bOsc.stop(start + 0.35);
-            this.trackNode(bOsc);
-          }
-
-          if (patch.drums !== "none" && (idx % 2 === 1 || (patch.drums === "industrial" && idx % 4 === 2))) {
-            const len = Math.floor(this.ctx.sampleRate * (patch.drums === "industrial" ? 0.07 : 0.032));
-            const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
-            const ch = buf.getChannelData(0);
-            for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
-
-            const src = this.ctx.createBufferSource();
-            src.buffer = buf;
-
-            const hp = this.ctx.createBiquadFilter();
-            hp.type = "highpass";
-            hp.frequency.value = patch.drums === "industrial" ? 1800 : 5400;
-
-            const nEnv = this.ctx.createGain();
-            nEnv.gain.setValueAtTime(patch.drums === "industrial" ? 0.16 : 0.08, start);
-            nEnv.gain.exponentialRampToValueAtTime(0.0001, start + len / this.ctx.sampleRate);
-
-            src.connect(hp);
-            hp.connect(nEnv);
-            nEnv.connect(this.masterGain);
-            src.start(start);
-            this.trackNode(src);
-          }
-        };
-
-        tick();
-        this.stepTimer = setInterval(tick, stepMs);
-        this.progTimer = setInterval(() => {
-          this.elapsed += 0.08;
-          if (this.elapsed >= 30) this.elapsed = 0;
-          updateAudioProgress(this.elapsed, 30);
-        }, 80);
-      },
-
-      toggle() {
-        if (!state.currentTrack) return;
-        if (state.isPlaying) this.stop();
-        else this.play(state.currentTrack);
-      },
-
-      trackNode(node) {
-        this.activeNodes.push(node);
-        node.onended = () => {
-          this.activeNodes = this.activeNodes.filter(n => n !== node);
-        };
-      }
-    };
-
-    function deriveSynthPatch(track) {
-      const h = hashStr(track.title + track.artist);
-      const roots = [110, 123.47, 130.81, 146.83, 164.81, 174.61, 196];
-      return {
-        bpm: track.bpm || (78 + (h % 52)),
-        root: roots[h % roots.length],
-        scale: h % 2 === 0 ? [0,3,5,7,10] : [0,2,4,7,9],
-        wave: track.lufs > -9.5 ? "sawtooth" : (h % 2 === 0 ? "triangle" : "sine"),
-        filter: 740 + (h % 780),
-        bass: track.lufs > -14.5,
-        drums: track.lufs > -9.5 ? "industrial" : (h % 3 === 0 ? "jazz" : "dub"),
-        delay: h % 2 === 1
-      };
+function prefetchNext(){
+  for(let i=1;i<=3;i++){
+    const nt=deck[(idx+i)%deck.length];
+    if(nt&&(nt.preview_url||nt.audio_url)&&!prefetchCache[nt.id]){
+      const a=new Audio();a.preload="auto";a.src=nt.preview_url||nt.audio_url;prefetchCache[nt.id]=a;
     }
+  }
+}
 
-    function prefetchNextThree(excludeId) {
-      const candidates = pickRankedCandidates(excludeId, 3);
-      state.prefetchedTracks = candidates;
-      candidates.forEach((trk, i) => {
-        try {
-          if (trk.artwork_url) {
-            const img = new Image();
-            img.src = trk.artwork_url;
-          }
-          if (trk.preview_url && prefetchAudios[i]) {
-            if (prefetchAudios[i].src !== trk.preview_url) {
-              prefetchAudios[i].src = trk.preview_url;
-              prefetchAudios[i].load();
-            }
-          }
-        } catch (e) {}
-      });
+function toggleMute(){
+  muted=!muted;document.getElementById("muteBtn").textContent=muted?"SOUND: OFF":"SOUND: ON";
+  if(muted)stopAudio();else startPreview(deck[idx]);
+}
+
+function decide(action){
+  const t=deck[idx];
+  logs.push({track_id:t.id,title:t.title,artist:t.artist,action,listen_ms:Date.now()-cardStartMs,flipped,chaos,lufs:t.lufs,dynamic_range:t.dynamic_range,eq:t.eq,centroid:t.centroid,melody_score:t.melody_score,instruments:t.instruments,engineer:t.engineer,ts:new Date().toISOString()});
+  localStorage.setItem("dig_logs",JSON.stringify(logs));
+  if(action==="keep"){
+    if(!basket.some(x=>x.id===t.id)){basket.unshift(t);localStorage.setItem("dig_basket",JSON.stringify(basket));}
+    toast("KEPT TO BASKET!");syncTrackToSpotify(t);
+  }
+  idx=(idx+1)%deck.length;renderCard();
+}
+
+function onChaosChange(v){chaos=Number(v);document.getElementById("chaosVal").textContent=v;deck=getOrderedDeck()}
+function applySeed(){seedQuery=document.getElementById("seedInput").value.trim();localStorage.setItem("dig_seed",seedQuery);deck=getOrderedDeck();idx=0;closeModal("seedModal");renderCard()}
+function clearSeed(){seedQuery="";document.getElementById("seedInput").value="";localStorage.removeItem("dig_seed");deck=getOrderedDeck();idx=0;closeModal("seedModal");renderCard()}
+
+// --- JSON LOADER (DRAG&DROP / PASTE / GITHUB 1-TAP / FILE) ---
+function applyLoadedShelf(arr){
+  if(!Array.isArray(arr)||!arr.length)return toast("INVALID SHELF JSON");
+  shelf=arr;localStorage.setItem("dig_shelf",JSON.stringify(shelf));
+  deck=getOrderedDeck();idx=0;closeModal("loadModal");renderCard();
+  toast(`LOADED ${arr.length} TRACKS!`);
+}
+function readJsonFile(f){
+  if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{try{applyLoadedShelf(JSON.parse(r.result))}catch(e){toast("JSON FORMAT ERROR")}};
+  r.readAsText(f);
+}
+function handleJsonUpload(ev){readJsonFile(ev.target.files[0])}
+function loadFromPaste(){
+  const txt=document.getElementById("jsonPaste").value.trim();
+  if(!txt)return toast("PASTE JSON FIRST");
+  try{applyLoadedShelf(JSON.parse(txt));document.getElementById("jsonPaste").value=""}catch(e){toast("JSON FORMAT ERROR")}
+}
+async function loadFromRepo(){
+  try{
+    toast("FETCHING ./shelf_data.json...");
+    const r=await fetch("./shelf_data.json?t="+Date.now());
+    if(!r.ok)throw new Error("404");
+    applyLoadedShelf(await r.json());
+  }catch(e){toast("shelf_data.json NOT IN GITHUB REPO")}
+}
+
+// Drag & Drop handlers (both DropZone and whole window)
+const dz=document.getElementById("dropZone"),gd=document.getElementById("globalDrop");
+["dragenter","dragover"].forEach(ev=>{
+  window.addEventListener(ev,e=>{e.preventDefault();gd.classList.add("show");dz.classList.add("over")});
+});
+["dragleave","drop"].forEach(ev=>{
+  window.addEventListener(ev,e=>{e.preventDefault();if(ev==="drop"||e.target===document.documentElement||e.target===gd){gd.classList.remove("show");dz.classList.remove("over")}});
+});
+window.addEventListener("drop",e=>{
+  e.preventDefault();gd.classList.remove("show");dz.classList.remove("over");
+  const file=e.dataTransfer?.files?.[0];
+  if(file)readJsonFile(file);
+  else{
+    const txt=e.dataTransfer?.getData("text");
+    if(txt){try{applyLoadedShelf(JSON.parse(txt))}catch(err){toast("DROP A .json FILE")}}
+  }
+});
+
+// --- TOUCH SWIPE & FLIP ---
+let sx=0,sy=0,dragging=false;
+const wrap=document.getElementById("cardWrap"),cardEl=document.getElementById("card"),badge=document.getElementById("swipeBadge");
+wrap.addEventListener("pointerdown",e=>{if(e.target.tagName==="BUTTON")return;sx=e.clientX;sy=e.clientY;dragging=true;cardEl.style.transition="none"});
+wrap.addEventListener("pointermove",e=>{
+  if(!dragging)return;
+  const dx=e.clientX-sx,dy=e.clientY-sy;
+  cardEl.style.transform=`translate(${dx}px,${dy}px) rotate(${dx*0.04}deg) ${flipped?"rotateY(180deg)":""}`;
+  if(dy<-55&&Math.abs(dy)>Math.abs(dx)){badge.textContent="KEEP ↑";badge.style.background="var(--yellow)";badge.style.color="#000";badge.style.opacity=1}
+  else if(dx<-55){badge.textContent="SKIP ←";badge.style.background="var(--red)";badge.style.color="#fff";badge.style.opacity=1}
+  else if(dx>55){badge.textContent="NEXT →";badge.style.background="#fff";badge.style.color="#000";badge.style.opacity=1}
+  else badge.style.opacity=0;
+});
+wrap.addEventListener("pointerup",e=>{
+  if(!dragging)return;dragging=false;badge.style.opacity=0;
+  cardEl.style.transition="transform .35s cubic-bezier(.2,.8,.2,1)";
+  const dx=e.clientX-sx,dy=e.clientY-sy;
+  cardEl.style.transform=flipped?"rotateY(180deg)":"";
+  if(Math.abs(dx)<12&&Math.abs(dy)<12){flipped=!flipped;cardEl.classList.toggle("flipped",flipped)}
+  else if(dy<-75&&Math.abs(dy)>Math.abs(dx))decide("keep");
+  else if(dx<-75)decide("skip");
+  else if(dx>75)decide("next");
+});
+
+// --- SPOTIFY PKCE OAUTH ---
+function getRedirectUri(){return location.origin+location.pathname}
+function openSpotifyModal(){document.getElementById("redirUri").value=getRedirectUri();document.getElementById("clientIdInput").value=localStorage.getItem("sp_client_id")||"";updateSpotifyUI();openModal("spModal")}
+function copyUri(){navigator.clipboard.writeText(getRedirectUri());toast("REDIRECT URI COPIED")}
+function updateSpotifyUI(){
+  const tok=localStorage.getItem("sp_token"),btn=document.getElementById("spBtn"),st=document.getElementById("spStatusTxt");
+  if(tok){btn.textContent="SPOTIFY: ON";btn.className="btn-g";st.textContent="STATUS: CONNECTED (READY TO SYNC)"}
+  else{btn.textContent="SPOTIFY: OFF";btn.className="btn-r";st.textContent="STATUS: NOT CONNECTED"}
+}
+function disconnectSpotify(){["sp_token","sp_playlist_id"].forEach(k=>localStorage.removeItem(k));updateSpotifyUI();toast("DISCONNECTED")}
+async function connectSpotify(){
+  const cid=document.getElementById("clientIdInput").value.trim();if(!cid)return toast("CLIENT ID REQUIRED");
+  localStorage.setItem("sp_client_id",cid);
+  const arr=new Uint8Array(32);crypto.getRandomValues(arr);
+  const ver=btoa(String.fromCharCode(...arr)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  localStorage.setItem("sp_verifier",ver);
+  const dig=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(ver));
+  const chal=btoa(String.fromCharCode(...new Uint8Array(dig))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  const p=new URLSearchParams({client_id:cid,response_type:"code",redirect_uri:getRedirectUri(),code_challenge_method:"S256",code_challenge:chal,scope:"playlist-modify-public playlist-modify-private user-read-private"});
+  location.href="https://accounts.spotify.com/authorize?"+p.toString();
+}
+async function handleOAuthCallback(){
+  const code=new URLSearchParams(location.search).get("code");if(!code)return;
+  const cid=localStorage.getItem("sp_client_id"),ver=localStorage.getItem("sp_verifier");if(!cid||!ver)return;
+  try{
+    const d=await fetch("https://accounts.spotify.com/api/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({client_id:cid,grant_type:"authorization_code",code,redirect_uri:getRedirectUri(),code_verifier:ver})}).then(r=>r.json());
+    if(d.access_token){localStorage.setItem("sp_token",d.access_token);history.replaceState({},document.title,getRedirectUri());toast("SPOTIFY CONNECTED!")}
+  }catch(e){}
+}
+async function syncTrackToSpotify(t){
+  const tok=localStorage.getItem("sp_token");if(!tok)return;
+  const h={Authorization:"Bearer "+tok,"Content-Type":"application/json"};
+  try{
+    const sr=await fetch(`https://api.spotify.com/v1/search?q=${encodeURIComponent(t.spotify_query||`${t.artist} ${t.title}`)}&type=track&limit=1`,{headers:h}).then(r=>r.json());
+    const uri=sr?.tracks?.items?.[0]?.uri;if(!uri)return toast("NOT FOUND ON SPOTIFY");
+    let pid=localStorage.getItem("sp_playlist_id");
+    if(!pid){
+      const pls=await fetch("https://api.spotify.com/v1/me/playlists?limit=20",{headers:h}).then(r=>r.json());
+      const found=(pls.items||[]).find(p=>p.name==="DIGSTATION BASKET");
+      if(found)pid=found.id;
+      else{const cr=await fetch("https://api.spotify.com/v1/me/playlists",{method:"POST",headers:h,body:JSON.stringify({name:"DIGSTATION BASKET",description:"Auto-curated via DIGSTATION",public:false})}).then(r=>r.json());pid=cr.id}
+      if(pid)localStorage.setItem("sp_playlist_id",pid);
     }
-
-    /* =========================================================================
-       6. WAVEFORM CANVAS RENDERER
-    ========================================================================= */
-    const wfCanvas = document.getElementById("waveform-canvas");
-    const wfCtx = wfCanvas.getContext("2d");
-
-    function drawWaveform() {
-      const rect = wfCanvas.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) return;
-
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.floor(rect.width * dpr);
-      const h = Math.floor(rect.height * dpr);
-      if (wfCanvas.width !== w || wfCanvas.height !== h) {
-        wfCanvas.width = w;
-        wfCanvas.height = h;
-      }
-
-      wfCtx.clearRect(0, 0, w, h);
-      wfCtx.fillStyle = "#1d1d1d";
-      wfCtx.fillRect(0, Math.floor(h / 2), w, Math.max(1, dpr));
-
-      const pts = (state.currentTrack && state.currentTrack.waveform) || [];
-      if (!pts.length) return;
-
-      const count = pts.length;
-      const gap = Math.max(1, Math.floor(2 * dpr));
-      const barW = Math.max(2, (w - gap * (count - 1)) / count);
-      const playX = (state.audioProgressPct / 100) * w;
-
-      for (let i = 0; i < count; i++) {
-        const val = Math.max(0.1, Math.min(1, pts[i]));
-        const barH = Math.max(4 * dpr, val * (h - 5 * dpr));
-        const x = i * (barW + gap);
-        const y = (h - barH) / 2;
-        wfCtx.fillStyle = (x + barW * 0.5) <= playX ? "#ffe600" : "#444444";
-        wfCtx.fillRect(x, y, barW, barH);
-      }
-
-      wfCtx.beginPath();
-      wfCtx.strokeStyle = "#f5f5f5";
-      wfCtx.lineWidth = Math.max(1, 1.15 * dpr);
-      for (let i = 0; i < count; i++) {
-        const x = i * (barW + gap) + barW / 2;
-        const y = h - pts[i] * (h - 6 * dpr) - 3 * dpr;
-        if (i === 0) wfCtx.moveTo(x, y);
-        else wfCtx.lineTo(x, y);
-      }
-      wfCtx.stroke();
-
-      wfCtx.fillStyle = "#ff2a2a";
-      wfCtx.fillRect(Math.max(0, Math.min(w - 2 * dpr, playX)), 0, Math.max(2, 2 * dpr), h);
+    if(pid){
+      let add=await fetch(`https://api.spotify.com/v1/playlists/${pid}/items`,{method:"POST",headers:h,body:JSON.stringify({uris:[uri]})});
+      if(!add.ok)await fetch(`https://api.spotify.com/v1/playlists/${pid}/tracks`,{method:"POST",headers:h,body:JSON.stringify({uris:[uri]})});
+      toast("ADDED TO SPOTIFY BASKET!");
     }
-
-    window.addEventListener("resize", drawWaveform);
-
-    /* =========================================================================
-       7. DIGGER STYLE SCORING & BEHAVIOR LOGGER
-    ========================================================================= */
-    function logBehaviorAndLearn(track, action, listenSec, flippedBack) {
-      if (!track) return;
-
-      const entry = {
-        timestamp: new Date().toISOString(),
-        track_id: track.id,
-        title: track.title,
-        artist: track.artist,
-        action: action, // "keep" | "skip"
-        listen_sec: Number(listenSec.toFixed(2)),
-        flipped_back: Boolean(flippedBack),
-        digger_chaos_pct: state.chaos,
-        features: {
-          lufs: track.lufs,
-          dynamic_range: track.dynamic_range,
-          bpm: track.bpm,
-          obscurity: track.obscurity,
-          instruments: track.instruments,
-          composer: track.composer,
-          mastering_engineer: track.mastering_engineer
-        }
-      };
-      state.logs.push(entry);
-       // Update implicit acoustic preference profile
-      let weight = 0;
-      if (action === "keep") {
-        weight = 3.5;
-      } else if (listenSec >= 10) {
-        weight = 0.8;
-      } else if (listenSec <= 3) {
-        weight = -0.85;
-      }
-
-      if (weight > 0) {
-        state.profile.lufsSum += track.lufs * weight;
-        state.profile.lufsWeight += weight;
-        state.profile.bpmSum += track.bpm * weight;
-        state.profile.bpmWeight += weight;
-      }
-      if (weight !== 0) {
-        (track.instruments || []).forEach(inst => {
-          state.profile.instruments[inst] = (state.profile.instruments[inst] || 0) + weight;
-        });
-        if (track.mastering_engineer && track.mastering_engineer !== "Uncredited") {
-          state.profile.engineers[track.mastering_engineer] =
-            (state.profile.engineers[track.mastering_engineer] || 0) + weight;
-        }
-      }
-
-      savePersistentState();
-    }
-
-    function computeTasteScore(track) {
-      let score = 0;
-
-      // Seed matching
-      if (state.seedTerms.length > 0) {
-        const hay = [
-          track.title, track.artist, track.album, track.composer,
-          track.mastering_engineer, ...(track.instruments || [])
-        ].join(" ").toLowerCase();
-        state.seedTerms.forEach(term => {
-          if (hay.includes(term.toLowerCase())) score += 3.0;
-        });
-      }
-
-      // LUFS proximity
-      if (state.profile.lufsWeight > 0) {
-        const avgLufs = state.profile.lufsSum / state.profile.lufsWeight;
-        score += Math.max(0, 3.0 - Math.abs(track.lufs - avgLufs) * 0.45);
-      }
-
-      // BPM proximity
-      if (state.profile.bpmWeight > 0) {
-        const avgBpm = state.profile.bpmSum / state.profile.bpmWeight;
-        score += Math.max(0, 2.2 - Math.abs(track.bpm - avgBpm) * 0.05);
-      }
-
-      // Instrument overlap
-      (track.instruments || []).forEach(inst => {
-        score += (state.profile.instruments[inst] || 0) * 0.55;
-      });
-
-      // Mastering engineer overlap
-      if (track.mastering_engineer && state.profile.engineers[track.mastering_engineer] > 0) {
-        score += state.profile.engineers[track.mastering_engineer] * 1.0;
-      }
-
-      return score;
-    }
-
-    function pickRankedCandidates(excludeId, count = 3) {
-      const recentWindow = Math.min(5, Math.max(1, state.tracks.length - 1));
-      const recent = new Set(state.historyIds.slice(-recentWindow));
-      if (excludeId) recent.add(excludeId);
-
-      let pool = state.tracks.filter(t => !recent.has(t.id));
-      if (pool.length === 0) pool = state.tracks.filter(t => t.id !== excludeId);
-      if (pool.length === 0) pool = [...state.tracks];
-
-      const chaosRatio = state.chaos / 100;
-      const scored = pool.map(track => {
-        const taste = computeTasteScore(track);
-        const rand = Math.random() * 9.0;
-        const blended = taste * (1 - chaosRatio) + rand * chaosRatio;
-        return { track, blended };
-      });
-
-      scored.sort((a, b) => b.blended - a.blended);
-      return scored.slice(0, count).map(x => x.track);
-    }
-
-    /* =========================================================================
-       8. SPOTIFY PKCE OAUTH 2.0 + FEB 2026 WEB API CLIENT
-       Endpoints used:
-         - GET  /v1/me
-         - GET  /v1/me/playlists?limit=50
-         - POST /v1/me/playlists
-         - GET  /v1/search?q=...&type=track&limit=5  (limit <= 10)
-         - POST /v1/playlists/{playlist_id}/items
-    ========================================================================= */
-    const SpotifyClient = {
-      getRedirectUri() {
-        return window.location.origin + window.location.pathname;
-      },
-
-      isFileProtocol() {
-        return window.location.protocol === "file:";
-      },
-
-      isConnected() {
-        return Boolean(state.spotify.accessToken && state.spotify.clientId);
-      },
-
-      generateRandomString(length) {
-        const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~";
-        const vals = new Uint8Array(length);
-        window.crypto.getRandomValues(vals);
-        return Array.from(vals, v => chars[v % chars.length]).join("");
-      },
-
-      async sha256Base64Url(plain) {
-        const encoder = new TextEncoder();
-        const data = encoder.encode(plain);
-        const digest = await window.crypto.subtle.digest("SHA-256", data);
-        const bytes = new Uint8Array(digest);
-        let bin = "";
-        for (let i = 0; i < bytes.byteLength; i++) {
-          bin += String.fromCharCode(bytes[i]);
-        }
-        return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-      },
-
-      async startAuthFlow(clientId, playlistName) {
-        if (this.isFileProtocol()) {
-          showToast("HOST ON HTTPS OR 127.0.0.1 FIRST", "red");
-          return;
-        }
-        if (!window.crypto || !window.crypto.subtle) {
-          showToast("HTTPS REQUIRED FOR PKCE CRYPTO", "red");
-          return;
-        }
-        const cleanId = clientId.trim();
-        if (!cleanId) {
-          showToast("ENTER SPOTIFY CLIENT ID", "red");
-          return;
-        }
-
-        const cleanPlaylist = playlistName.trim() || "DIGSTATION BASKET";
-        state.spotify.clientId = cleanId;
-        state.spotify.playlistName = cleanPlaylist;
-        localStorage.setItem(STORAGE.CLIENT_ID, cleanId);
-        localStorage.setItem(STORAGE.PLAYLIST_NAME, cleanPlaylist);
-        localStorage.removeItem(STORAGE.PLAYLIST_ID);
-
-        const verifier = this.generateRandomString(64);
-        const challenge = await this.sha256Base64Url(verifier);
-        localStorage.setItem(STORAGE.VERIFIER, verifier);
-
-        const params = new URLSearchParams({
-          response_type: "code",
-          client_id: cleanId,
-          scope: "playlist-modify-private playlist-modify-public playlist-read-private",
-          code_challenge_method: "S256",
-          code_challenge: challenge,
-          redirect_uri: this.getRedirectUri()
-        });
-
-        window.location.href = `https://accounts.spotify.com/authorize?${params.toString()}`;
-      },
-
-      async handleOAuthCallbackIfPresent() {
-        const urlParams = new URLSearchParams(window.location.search);
-        const code = urlParams.get("code");
-        const error = urlParams.get("error");
-
-        if (error) {
-          window.history.replaceState({}, document.title, window.location.pathname);
-          showToast(`SPOTIFY AUTH ERROR: ${error}`, "red");
-          return false;
-        }
-        if (!code) return false;
-
-        // Clean URL immediately
-        window.history.replaceState({}, document.title, window.location.pathname);
-
-        const verifier = localStorage.getItem(STORAGE.VERIFIER);
-        const clientId = localStorage.getItem(STORAGE.CLIENT_ID);
-        if (!verifier || !clientId) {
-          showToast("PKCE VERIFIER MISSING — RECONNECT", "red");
-          return false;
-        }
-
-        try {
-          const body = new URLSearchParams({
-            grant_type: "authorization_code",
-            client_id: clientId,
-            code: code,
-            redirect_uri: this.getRedirectUri(),
-            code_verifier: verifier
-          });
-
-          const res = await fetch("https://accounts.spotify.com/api/token", {
-            method: "POST",
-            headers: { "Content-Type": "application/x-www-form-urlencoded" },
-            body: body.toString()
-          });
-
-          const data = await res.json();
-          if (!res.ok || !data.access_token) {
-            throw new Error(data.error_description || data.error || `HTTP ${res.status}`);
-          }
-
-          this.storeTokens(data);
-          localStorage.removeItem(STORAGE.VERIFIER);
-          await this.fetchCurrentUser();
-          updateSpotifyUI();
-          showToast(`SPOTIFY CONNECTED: ${state.spotify.user?.display_name || "OK"}`, "green");
-          return true;
-        } catch (err) {
-          showToast(`TOKEN ERROR: ${err.message}`, "red");
-          return false;
-        }
-      },
-
-      storeTokens(data) {
-        const expiresIn = Number(data.expires_in || 3600);
-        state.spotify.accessToken = data.access_token;
-        state.spotify.expiresAt = Date.now() + expiresIn * 1000;
-        localStorage.setItem(STORAGE.ACCESS_TOKEN, state.spotify.accessToken);
-        localStorage.setItem(STORAGE.EXPIRES_AT, String(state.spotify.expiresAt));
-        if (data.refresh_token) {
-          state.spotify.refreshToken = data.refresh_token;
-          localStorage.setItem(STORAGE.REFRESH_TOKEN, data.refresh_token);
-        }
-      },
-
-      async ensureValidToken() {
-        if (!state.spotify.accessToken) return null;
-        if (Date.now() < state.spotify.expiresAt - 60000) {
-          return state.spotify.accessToken;
-        }
-        if (!state.spotify.refreshToken || !state.spotify.clientId) {
-          return null;
-        }
-
-        try {
-          const body = new URLSearchParams({
-            grant_type: "refresh_token",
-            refresh_token: state.spotify.refreshToken,
-            client_id: state.spotify.clientId
-          });
-          const res = await fetch("https://accounts.spotify.com/api/token", {
-            method: "POST",
-            headers: { "Content-Type": "application/x-www-form-urlencoded" },
-            body: body.toString()
-          });
-          const data = await res.json();
-          if (!res.ok || !data.access_token) {
-            throw new Error(`HTTP ${res.status}`);
-          }
-          this.storeTokens(data);
-          return state.spotify.accessToken;
-        } catch (err) {
-          console.warn("Token refresh failed:", err);
-          return null;
-        }
-      },
-
-      async apiFetch(path, options = {}) {
-        const token = await this.ensureValidToken();
-        if (!token) throw new Error("NO_TOKEN");
-
-        const headers = Object.assign(
-          { Authorization: `Bearer ${token}` },
-          options.headers || {}
-        );
-        const res = await fetch(`https://api.spotify.com/v1${path}`, {
-          ...options,
-          headers
-        });
-
-        let payload = null;
-        try { payload = await res.json(); } catch (e) {}
-
-        if (!res.ok) {
-          const msg = payload?.error?.message || `HTTP ${res.status}`;
-          const err = new Error(msg);
-          err.status = res.status;
-          throw err;
-        }
-        return payload;
-      },
-
-      async fetchCurrentUser() {
-        try {
-          const me = await this.apiFetch("/me");
-          state.spotify.user = {
-            id: me.id,
-            display_name: me.display_name || me.id,
-            product: me.product || ""
-          };
-          localStorage.setItem(STORAGE.USER_PROFILE, JSON.stringify(state.spotify.user));
-        } catch (err) {
-          console.warn("Fetch /v1/me failed:", err);
-        }
-      },
-
-      async ensureTargetPlaylist() {
-        const targetName = (state.spotify.playlistName || "DIGSTATION BASKET").trim();
-        if (state.spotify.playlistId) {
-          return state.spotify.playlistId;
-        }
-
-        // 1. Search user's playlists (GET /v1/me/playlists?limit=50)
-        const list = await this.apiFetch("/me/playlists?limit=50");
-        const existing = (list.items || []).find(
-          p => p && p.name && p.name.toLowerCase() === targetName.toLowerCase()
-        );
-        if (existing && existing.id) {
-          state.spotify.playlistId = existing.id;
-          localStorage.setItem(STORAGE.PLAYLIST_ID, existing.id);
-          return existing.id;
-        }
-
-        // 2. Create playlist via 2026 endpoint: POST /v1/me/playlists
-        const created = await this.apiFetch("/me/playlists", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            name: targetName,
-            description: "Auto-dug via DIGSTATION",
-            public: false
-          })
-        });
-
-        state.spotify.playlistId = created.id;
-        localStorage.setItem(STORAGE.PLAYLIST_ID, created.id);
-        return created.id;
-      },
-
-      async searchTrackUri(track) {
-        const clean = (s) => String(s || "")
-          .replace(/\(.*?\)|\[.*?\]/g, "")
-          .replace(/feat\.|ft\./gi, "")
-          .replace(/[^\w\s\u3040-\u30ff\u4e00-\u9faf'-]/g, " ")
-          .replace(/\s+/g, " ")
-          .trim();
-
-        const cArtist = clean(track.artist);
-        const cTitle = clean(track.title);
-
-        // Query 1: Structured artist + title (strictly limit <= 10 per Feb 2026 rules)
-        const q1 = `track:${cTitle} artist:${cArtist}`;
-        const res1 = await this.apiFetch(`/search?q=${encodeURIComponent(q1)}&type=track&limit=5`);
-        if (res1?.tracks?.items?.length > 0) {
-          const hit = res1.tracks.items[0];
-          return { uri: hit.uri, url: hit.external_urls?.spotify || `https://open.spotify.com/track/${hit.id}` };
-        }
-
-        // Query 2: Fallback stripped plain query
-        const q2 = clean(track.spotify_query || `${cArtist} ${cTitle}`);
-        const res2 = await this.apiFetch(`/search?q=${encodeURIComponent(q2)}&type=track&limit=5`);
-        if (res2?.tracks?.items?.length > 0) {
-          const hit = res2.tracks.items[0];
-          return { uri: hit.uri, url: hit.external_urls?.spotify || `https://open.spotify.com/track/${hit.id}` };
-        }
-
-        return null;
-      },
-
-      async syncBasketItem(item, silent = false) {
-        if (!this.isConnected()) {
-          item.spotify_status = "OFFLINE";
-          savePersistentState();
-          renderBasketModal();
-          return false;
-        }
-
-        item.spotify_status = "SYNCING...";
-        item.spotify_error = "";
-        renderBasketModal();
-
-        try {
-          const playlistId = await this.ensureTargetPlaylist();
-          const found = await this.searchTrackUri(item);
-
-          if (!found) {
-            item.spotify_status = "NOT FOUND";
-            savePersistentState();
-            renderBasketModal();
-            if (!silent) showToast(`NOT ON SPOTIFY: ${item.title}`, "red");
-            return false;
-          }
-// Add item via 2026 endpoint: POST /v1/playlists/{playlist_id}/items
-          await this.apiFetch(`/playlists/${playlistId}/items`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ uris: [found.uri] })
-          });
-
-          item.spotify_status = "SYNCED";
-          item.spotify_uri = found.uri;
-          item.spotify_url = found.url;
-          savePersistentState();
-          renderBasketModal();
-          if (!silent) showToast(`SYNCED TO SPOTIFY ✓ ${item.title}`, "green");
-          return true;
-        } catch (err) {
-          const code = err.status ? `ERR ${err.status}` : "SYNC ERR";
-          item.spotify_status = code;
-          item.spotify_error = err.message || "";
-          // If playlist was deleted externally, clear cached playlistId
-          if (err.status === 404) {
-            state.spotify.playlistId = "";
-            localStorage.removeItem(STORAGE.PLAYLIST_ID);
-          }
-          savePersistentState();
-          renderBasketModal();
-          if (!silent) showToast(`SPOTIFY ${code}: ${err.message}`, "red");
-          return false;
-        }
-      },
-
-      disconnect() {
-        state.spotify.accessToken = "";
-        state.spotify.refreshToken = "";
-        state.spotify.expiresAt = 0;
-        state.spotify.user = null;
-        state.spotify.playlistId = "";
-        [
-          STORAGE.ACCESS_TOKEN,
-          STORAGE.REFRESH_TOKEN,
-          STORAGE.EXPIRES_AT,
-          STORAGE.USER_PROFILE,
-          STORAGE.PLAYLIST_ID,
-          STORAGE.VERIFIER
-        ].forEach(k => localStorage.removeItem(k));
-        updateSpotifyUI();
-        showToast("SPOTIFY DISCONNECTED");
-      }
-    };
-
-    /* =========================================================================
-       9. UI RENDERING & CARD TRANSITIONS
-    ========================================================================= */
-    const dom = {
-      toast: document.getElementById("toast"),
-      shelfPill: document.getElementById("shelf-pill"),
-      entryShelfStatus: document.getElementById("entry-shelf-status"),
-      btnSpotify: document.getElementById("btn-spotify"),
-      spBtnTxt: document.getElementById("sp-btn-txt"),
-      btnBasket: document.getElementById("btn-basket"),
-      seedOverlay: document.getElementById("seed-overlay"),
-      seedInput: document.getElementById("seed-input"),
-      sleeveDrag: document.getElementById("sleeve-drag"),
-      sleeveFlipper: document.getElementById("sleeve-flipper"),
-      stampSkip: document.getElementById("stamp-skip"),
-      stampKeep: document.getElementById("stamp-keep"),
-      audioLed: document.getElementById("audio-led"),
-      progFill: document.getElementById("prog-fill"),
-      audioClock: document.getElementById("audio-clock"),
-      btnPlay: document.getElementById("btn-play"),
-      fader: document.getElementById("digger-fader"),
-      faderVal: document.getElementById("fader-val"),
-      spotifyModal: document.getElementById("spotify-modal"),
-      basketModal: document.getElementById("basket-modal")
-    };
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function showToast(msg, variant = "") {
-      dom.toast.textContent = msg;
-      dom.toast.classList.remove("is-green", "is-red");
-      if (variant === "green") dom.toast.classList.add("is-green");
-      if (variant === "red") dom.toast.classList.add("is-red");
-      dom.toast.classList.add("is-visible");
-      clearTimeout(dom.toast._timer);
-      dom.toast._timer = setTimeout(() => {
-        dom.toast.classList.remove("is-visible");
-      }, 2200);
-    }
-
-    function copyTextSafe(text) {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.focus();
-      ta.select();
-      let ok = false;
-      try { ok = document.execCommand("copy"); } catch (e) {}
-      ta.remove();
-      return ok;
-    }
-
-    function updateShelfBadge() {
-      if (state.isCustomShelf) {
-        dom.shelfPill.textContent = `JSON:${state.tracks.length}`;
-        dom.shelfPill.classList.add("is-custom");
-        dom.entryShelfStatus.innerHTML = `SHELF: <strong style="color:var(--yellow);">CUSTOM JSON (${state.tracks.length} TRACKS)</strong><br>Ready to dig real previews.`;
-      } else {
-        dom.shelfPill.textContent = `DEMO:${state.tracks.length}`;
-        dom.shelfPill.classList.remove("is-custom");
-        dom.entryShelfStatus.innerHTML = `SHELF: BUILT-IN DEMO (${state.tracks.length} TRACKS)<br>Load Step 2's <strong>shelf_data.json</strong> to dig real tracks.`;
-      }
-    }
-
-    function updateBasketCounter() {
-      dom.btnBasket.textContent = `BASKET (${state.basket.length})`;
-    }
-
-    function updateSpotifyUI() {
-      const connected = SpotifyClient.isConnected();
-      dom.btnSpotify.classList.toggle("is-connected", connected);
-      dom.spBtnTxt.textContent = connected ? "SPOTIFY: ON" : "SPOTIFY: OFF";
-
-      document.getElementById("redirect-uri-display").textContent = SpotifyClient.getRedirectUri();
-      document.getElementById("file-proto-warn").classList.toggle("is-hidden", !SpotifyClient.isFileProtocol());
-      document.getElementById("sp-client-id").value = state.spotify.clientId;
-      document.getElementById("sp-playlist-name").value = state.spotify.playlistName || "DIGSTATION BASKET";
-
-      const connBox = document.getElementById("sp-connected-box");
-      const btnConnect = document.getElementById("btn-sp-connect");
-      const btnDisconnect = document.getElementById("btn-sp-disconnect");
-
-      if (connected) {
-        connBox.classList.remove("is-hidden");
-        const uName = state.spotify.user?.display_name || state.spotify.user?.id || "AUTHENTICATED";
-        document.getElementById("sp-user-info").textContent = `USER: ${uName}`;
-        document.getElementById("sp-playlist-info").textContent = `TARGET PLAYLIST: ${state.spotify.playlistName}`;
-        btnConnect.textContent = "RECONNECT SPOTIFY";
-        btnDisconnect.classList.remove("is-hidden");
-      } else {
-        connBox.classList.add("is-hidden");
-        btnConnect.textContent = "CONNECT SPOTIFY";
-        btnDisconnect.classList.add("is-hidden");
-      }
-    }
-
-    function updateAudioControls(playing) {
-      dom.audioLed.classList.toggle("is-on", playing);
-      dom.btnPlay.classList.toggle("is-playing", playing);
-      dom.btnPlay.textContent = playing ? "[⏸]" : "[▶]";
-    }
-
-    function updateAudioProgress(sec, dur) {
-      const safeDur = dur > 0 ? dur : 30;
-      const pct = Math.min(100, (sec / safeDur) * 100);
-      state.audioProgressPct = pct;
-      dom.progFill.style.width = `${pct}%`;
-
-      const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
-      dom.audioClock.textContent = `${fmt(sec)} / ${fmt(safeDur)}`;
-
-      if (state.isFlipped) drawWaveform();
-    }
-
-    function updateFaderReadout() {
-      const v = state.chaos;
-      dom.faderVal.textContent = v === 0 ? "SYNC 0%" : (v === 100 ? "CHAOS 100%" : `CHAOS ${v}%`);
-    }
-
-    function loadTrack(track) {
-      if (!track) return;
-      state.currentTrack = track;
-      state.historyIds.push(track.id);
-      state.isFlipped = false;
-      state.currentFlippedBack = false;
-      state.trackStartedAt = Date.now();
-      dom.sleeveFlipper.classList.remove("is-flipped");
-
-      // Front Sleeve
-      renderArtworkInto(document.getElementById("art-box"), track);
-      document.getElementById("front-title").textContent = track.title;
-      document.getElementById("front-artist").textContent = track.artist;
-
-      // Back Sleeve (Liner Notes)
-      document.getElementById("back-title").textContent = track.title;
-      document.getElementById("back-sub").textContent = `${track.artist} — ${track.album}`;
-      document.getElementById("back-instruments").innerHTML = (track.instruments || [])
-        .map(inst => `<span class="inst-chip">${escapeHtml(inst)}</span>`)
-        .join("");
-      document.getElementById("back-composer").textContent = track.composer;
-      document.getElementById("back-engineer").textContent = track.mastering_engineer;
-      document.getElementById("back-lufs").textContent = `${Number(track.lufs).toFixed(1)}`;
-      document.getElementById("back-dr").textContent = `DR ${Number(track.dynamic_range).toFixed(0)}`;
-      document.getElementById("back-bpm").textContent = `${track.bpm}`;
-      document.getElementById("back-dig").textContent = `${track.obscurity}%`;
-      document.getElementById("back-pop-note").textContent = track.pop_note;
-      document.getElementById("back-label-year").textContent = `${track.label} (${track.year})`;
-
-      AudioEngine.play(track);
-      requestAnimationFrame(drawWaveform);
-      prefetchNextThree(track.id);
-              }
-function toggleFlip() {
-      state.isFlipped = !state.isFlipped;
-      if (state.isFlipped) {
-        state.currentFlippedBack = true;
-      }
-      dom.sleeveFlipper.classList.toggle("is-flipped", state.isFlipped);
-      if (state.isFlipped) requestAnimationFrame(drawWaveform);
-    }
-
-    function handleTrackAction(direction) {
-      if (!state.currentTrack) return;
-      const track = state.currentTrack;
-      const listenSec = Math.max(0.2, (Date.now() - state.trackStartedAt) / 1000);
-      const flipped = state.currentFlippedBack;
-
-      if (direction === "up") {
-        logBehaviorAndLearn(track, "keep", listenSec, flipped);
-
-        let basketItem = state.basket.find(b => b.id === track.id);
-        if (!basketItem) {
-          basketItem = {
-            ...track,
-            synth: undefined,
-            kept_at: new Date().toISOString(),
-            spotify_status: SpotifyClient.isConnected() ? "SYNCING..." : "OFFLINE",
-            spotify_uri: "",
-            spotify_url: "",
-            spotify_error: ""
-          };
-          state.basket.unshift(basketItem);
-          savePersistentState();
-          updateBasketCounter();
-        }
-
-        if (SpotifyClient.isConnected()) {
-          showToast(`KEPT → SYNCING TO SPOTIFY...`, "green");
-          SpotifyClient.syncBasketItem(basketItem, false);
-        } else {
-          showToast(`KEPT → BASKET (${state.basket.length})`);
-        }
-      } else {
-        logBehaviorAndLearn(track, "skip", listenSec, flipped);
-      }
-
-      // Select next track (re-evaluate if taste profile changed, else use prefetched #1)
-      const nextTrack = (direction === "up" || listenSec <= 3 || listenSec >= 10 || !state.prefetchedTracks.length)
-        ? pickRankedCandidates(track.id, 1)[0]
-        : state.prefetchedTracks[0];
-
-      // Card fly-out animation
-      dom.sleeveDrag.classList.add("is-spring");
-      if (direction === "up") {
-        dom.stampKeep.style.opacity = "1";
-        dom.sleeveDrag.style.transform = "translate3d(0, -135%, 0) scale(0.9)";
-      } else if (direction === "left") {
-        dom.stampSkip.style.opacity = "1";
-        dom.sleeveDrag.style.transform = "translate3d(-135%, 16px, 0) rotate(-14deg)";
-      } else {
-        dom.stampSkip.style.opacity = "1";
-        dom.sleeveDrag.style.transform = "translate3d(135%, 16px, 0) rotate(14deg)";
-      }
-      dom.sleeveDrag.style.opacity = "0";
-
-      setTimeout(() => {
-        dom.sleeveDrag.classList.remove("is-spring");
-        dom.stampKeep.style.opacity = "0";
-        dom.stampSkip.style.opacity = "0";
-        dom.sleeveDrag.style.transform = "translate3d(0, 12px, 0) scale(0.94)";
-
-        loadTrack(nextTrack);
-
-        requestAnimationFrame(() => {
-          dom.sleeveDrag.classList.add("is-spring");
-          dom.sleeveDrag.style.transform = "translate3d(0, 0, 0) scale(1)";
-          dom.sleeveDrag.style.opacity = "1";
-        });
-      }, 210);
-    }
-
-    /* =========================================================================
-       10. BASKET & BEHAVIOR LOG MODAL RENDERING
-    ========================================================================= */
-    function renderBasketModal() {
-      document.getElementById("basket-modal-title").textContent = `BASKET (${state.basket.length}) // BEHAVIOR LOGS`;
-      const listEl = document.getElementById("basket-list");
-
-      const pendingCount = state.basket.filter(item => item.spotify_status !== "SYNCED").length;
-      const syncBtn = document.getElementById("btn-sync-pending");
-      syncBtn.disabled = !SpotifyClient.isConnected() || pendingCount === 0;
-      syncBtn.textContent = !SpotifyClient.isConnected()
-        ? "CONNECT SPOTIFY TO BATCH SYNC"
-        : (pendingCount > 0 ? `SYNC ALL PENDING TO SPOTIFY (${pendingCount})` : "ALL TRACKS SYNCED ✓");
-
-      if (state.basket.length === 0) {
-        listEl.innerHTML = `
-          <div class="empty-box">
-            BASKET IS EMPTY.<br>
-            SWIPE UP OR PRESS [↑ KEEP] TO COLLECT TRACKS AND AUTO-SYNC TO SPOTIFY.
-          </div>
-        `;
-      } else {
-        listEl.innerHTML = state.basket.map((item, idx) => {
-          const st = item.spotify_status || "OFFLINE";
-          let badgeCls = "st-offline";
-          if (st === "SYNCED") badgeCls = "st-synced";
-          else if (st === "SYNCING...") badgeCls = "st-syncing";
-          else if (st === "NOT FOUND" || st.startsWith("ERR") || st === "SYNC ERR") badgeCls = "st-error";
-
-          const isDirect = Boolean(item.spotify_url);
-          const href = isDirect
-            ? item.spotify_url
-            : `https://open.spotify.com/search/${encodeURIComponent(item.spotify_query || `${item.artist} ${item.title}`)}`;
-
-          const thumbHtml = item.artwork_url
-            ? `<img src="${escapeHtml(item.artwork_url)}" alt="" onerror="this.parentNode.innerHTML=generateBrutalistSVG(state.basket[${idx}])">`
-            : generateBrutalistSVG(item);
-
-          return `
-            <div class="basket-card">
-              <div class="basket-thumb">${thumbHtml}</div>
-              <div class="basket-meta">
-                <div class="basket-title">${escapeHtml(item.title)}</div>
-                <div class="basket-artist">${escapeHtml(item.artist)}</div>
-                <div class="basket-specs">
-                  <span>${Number(item.lufs).toFixed(1)} LUFS · DR ${Number(item.dynamic_range).toFixed(0)}</span>
-                  <span class="sync-badge ${badgeCls}" title="${escapeHtml(item.spotify_error || st)}">${escapeHtml(st)}</span>
-                </div>
-              </div>
-              <a href="${href}" target="_blank" rel="noopener noreferrer" class="btn-open-sp ${isDirect ? "is-direct" : ""}">
-                OPEN IN<br>SPOTIFY ↗
-              </a>
-            </div>
-          `;
-        }).join("");
-      }
-
-      // Behavior Log Stats
-      const total = state.logs.length;
-      const keeps = state.logs.filter(l => l.action === "keep").length;
-      const skips = state.logs.filter(l => l.action === "skip").length;
-      const flips = state.logs.filter(l => l.flipped_back).length;
-      const avgSec = total > 0
-        ? (state.logs.reduce((sum, l) => sum + (Number(l.listen_sec) || 0), 0) / total).toFixed(1)
-        : "0.0";
-
-      document.getElementById("log-total-tag").textContent = `${total} EVENTS`;
-      document.getElementById("stat-keeps").textContent = String(keeps);
-      document.getElementById("stat-skips").textContent = String(skips);
-      document.getElementById("stat-avg-sec").textContent = `${avgSec}s`;
-      document.getElementById("stat-flips").textContent = String(flips);
-                              }
-    function exportBehaviorLogsJSON() {
-      const total = state.logs.length;
-      const payload = {
-        exported_at: new Date().toISOString(),
-        app: "DIGSTATION_STEP3",
-        seed: state.seedRaw,
-        summary: {
-          total_events: total,
-          keeps: state.logs.filter(l => l.action === "keep").length,
-          skips: state.logs.filter(l => l.action === "skip").length,
-          back_sleeve_flips: state.logs.filter(l => l.flipped_back).length,
-          avg_listen_sec: total ? Number((state.logs.reduce((a, b) => a + b.listen_sec, 0) / total).toFixed(2)) : 0
-        },
-        taste_profile: state.profile,
-        logs: state.logs,
-        basket: state.basket
-      };
-
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "digstation_logs.json";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      showToast(`EXPORTED digstation_logs.json (${total} LOGS)`, "green");
-    }
-
-    /* =========================================================================
-       11. POINTER DRAG & TAP-TO-FLIP PHYSICS (TOUCH + MOUSE UNIFIED)
-    ========================================================================= */
-    const drag = { active: false, pointerId: null, sx: 0, sy: 0, dx: 0, dy: 0, moved: false };
-
-    dom.sleeveDrag.addEventListener("pointerdown", (e) => {
-      if (e.target.closest("button, a")) return;
-      drag.active = true;
-      drag.pointerId = e.pointerId;
-      drag.moved = false;
-      drag.sx = e.clientX;
-      drag.sy = e.clientY;
-      drag.dx = 0;
-      drag.dy = 0;
-      dom.sleeveDrag.classList.remove("is-spring");
-      try { dom.sleeveDrag.setPointerCapture(e.pointerId); } catch (err) {}
-    });
-
-    dom.sleeveDrag.addEventListener("pointermove", (e) => {
-      if (!drag.active || e.pointerId !== drag.pointerId) return;
-      drag.dx = e.clientX - drag.sx;
-      drag.dy = e.clientY - drag.sy;
-
-      if (Math.hypot(drag.dx, drag.dy) > 10) {
-        drag.moved = true;
-      }
-      if (!drag.moved) return;
-
-      const tilt = drag.dx * 0.05;
-      dom.sleeveDrag.style.transform = `translate3d(${drag.dx}px, ${drag.dy}px, 0) rotate(${tilt}deg)`;
-
-      if (drag.dy < -42 && Math.abs(drag.dy) > Math.abs(drag.dx)) {
-        dom.stampKeep.style.opacity = String(Math.min(1, Math.abs(drag.dy) / 92));
-        dom.stampSkip.style.opacity = "0";
-      } else if (Math.abs(drag.dx) > 38) {
-        dom.stampSkip.style.opacity = String(Math.min(1, Math.abs(drag.dx) / 92));
-        dom.stampKeep.style.opacity = "0";
-      } else {
-        dom.stampKeep.style.opacity = "0";
-        dom.stampSkip.style.opacity = "0";
-      }
-    });
-
-    function finishPointerDrag(e) {
-      if (!drag.active || (e && e.pointerId !== drag.pointerId)) return;
-      drag.active = false;
-      try { dom.sleeveDrag.releasePointerCapture(drag.pointerId); } catch (err) {}
-
-      if (!drag.moved) {
-        toggleFlip();
-        return;
-      }
-
-      if (drag.dy < -76 && Math.abs(drag.dy) > Math.abs(drag.dx)) {
-        handleTrackAction("up");
-      } else if (drag.dx < -76) {
-        handleTrackAction("left");
-      } else if (drag.dx > 76) {
-        handleTrackAction("right");
-      } else {
-        dom.sleeveDrag.classList.add("is-spring");
-        dom.sleeveDrag.style.transform = "translate3d(0, 0, 0) rotate(0deg)";
-        dom.stampKeep.style.opacity = "0";
-        dom.stampSkip.style.opacity = "0";
-      }
-    }
-
-    dom.sleeveDrag.addEventListener("pointerup", finishPointerDrag);
-    dom.sleeveDrag.addEventListener("pointercancel", finishPointerDrag);
-
-    /* =========================================================================
-       12. FILE LOADER & ALL EVENT LISTENERS
-    ========================================================================= */
-    const jsonFileInput = document.getElementById("json-file-input");
-
-    jsonFileInput.addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result));
-          const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.tracks) ? parsed.tracks : null);
-          if (!arr || arr.length === 0) {
-            showToast("INVALID JSON: NO TRACKS", "red");
-            return;
-          }
-          state.tracks = arr.map((item, i) => normalizeTrack(item, i));
-          state.isCustomShelf = true;
-          state.historyIds = [];
-          state.prefetchedTracks = [];
-          saveCustomShelf(state.tracks);
-          updateShelfBadge();
-          showToast(`LOADED ${state.tracks.length} TRACKS`, "green");
-
-          if (dom.seedOverlay.classList.contains("is-hidden")) {
-            loadTrack(pickRankedCandidates(null, 1)[0]);
-          }
-        } catch (err) {
-          showToast("JSON PARSE ERROR", "red");
-        } finally {
-          e.target.value = "";
-        }
-      };
-      reader.readAsText(file);
-    });
-
-    function startSession(pureRandom) {
-      AudioEngine.unlock();
-      if (pureRandom) {
-        state.seedRaw = "";
-        state.seedTerms = [];
-        state.chaos = 100;
-      } else {
-        const val = dom.seedInput.value.trim();
-        state.seedRaw = val;
-        state.seedTerms = val ? val.split(/[\s,;/　]+/).filter(Boolean) : [];
-        state.chaos = val ? 25 : 100;
-      }
-      savePersistentState();
-      dom.fader.value = String(state.chaos);
-      updateFaderReadout();
-      dom.seedOverlay.classList.add("is-hidden");
-      loadTrack(pickRankedCandidates(null, 1)[0]);
-    }
-
-    // Seed screen controls
-    document.getElementById("btn-start-dig").addEventListener("click", () => startSession(false));
-    document.getElementById("btn-skip-random").addEventListener("click", () => startSession(true));
-    document.getElementById("btn-entry-load").addEventListener("click", () => jsonFileInput.click());
-    dom.seedInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") startSession(false);
-    });
-    document.querySelectorAll(".seed-chip").forEach(btn => {
-      btn.addEventListener("click", () => { dom.seedInput.value = btn.dataset.seed; });
-    });
-
-    // Top bar controls
-    document.getElementById("btn-brand").addEventListener("click", () => {
-      AudioEngine.stop();
-      dom.seedInput.value = state.seedRaw;
-      dom.seedOverlay.classList.remove("is-hidden");
-    });
-    document.getElementById("btn-load-json").addEventListener("click", () => jsonFileInput.click());
-    dom.btnSpotify.addEventListener("click", () => {
-      updateSpotifyUI();
-      dom.spotifyModal.classList.remove("is-hidden");
-    });
-    dom.btnBasket.addEventListener("click", () => {
-      state.clearArmed = false;
-      const clearBtn = document.getElementById("btn-clear-data");
-      clearBtn.classList.remove("is-armed");
-      clearBtn.textContent = "CLEAR DATA";
-      renderBasketModal();
-      dom.basketModal.classList.remove("is-hidden");
-    });
-
-    // Deck action buttons
-    document.getElementById("btn-skip").addEventListener("click", () => handleTrackAction("left"));
-    document.getElementById("btn-flip").addEventListener("click", toggleFlip);
-    document.getElementById("btn-keep").addEventListener("click", () => handleTrackAction("up"));
-    dom.btnPlay.addEventListener("click", () => AudioEngine.toggle());
-
-    // DIGGER STYLE Fader
-    dom.fader.addEventListener("input", (e) => {
-      state.chaos = Number(e.target.value);
-      updateFaderReadout();
-      if (state.currentTrack) {
-        prefetchNextThree(state.currentTrack.id);
-      }
-    });
-
-    // Spotify Modal Controls
-    document.getElementById("btn-close-spotify").addEventListener("click", () => {
-      dom.spotifyModal.classList.add("is-hidden");
-    });
-    dom.spotifyModal.addEventListener("click", (e) => {
-      if (e.target === dom.spotifyModal) dom.spotifyModal.classList.add("is-hidden");
-    });
-    document.getElementById("btn-copy-uri").addEventListener("click", () => {
-      const ok = copyTextSafe(SpotifyClient.getRedirectUri());
-      showToast(ok ? "REDIRECT URI COPIED" : "COPY FAILED", ok ? "green" : "red");
-    });
-    document.getElementById("sp-playlist-name").addEventListener("change", (e) => {
-      const val = e.target.value.trim() || "DIGSTATION BASKET";
-      state.spotify.playlistName = val;
-      state.spotify.playlistId = "";
-      localStorage.setItem(STORAGE.PLAYLIST_NAME, val);
-      localStorage.removeItem(STORAGE.PLAYLIST_ID);
-      updateSpotifyUI();
-    });
-    document.getElementById("btn-sp-connect").addEventListener("click", () => {
-      const cid = document.getElementById("sp-client-id").value;
-      const pname = document.getElementById("sp-playlist-name").value;
-      SpotifyClient.startAuthFlow(cid, pname);
-    });
-    document.getElementById("btn-sp-disconnect").addEventListener("click", () => {
-      SpotifyClient.disconnect();
-    });
-
-    // Basket & Behavior Logs Modal Controls
-    document.getElementById("btn-close-basket").addEventListener("click", () => {
-      dom.basketModal.classList.add("is-hidden");
-    });
-    dom.basketModal.addEventListener("click", (e) => {
-      if (e.target === dom.basketModal) dom.basketModal.classList.add("is-hidden");
-    });
-
-    document.getElementById("btn-sync-pending").addEventListener("click", async () => {
-      if (!SpotifyClient.isConnected()) return;
-      const pending = state.basket.filter(item => item.spotify_status !== "SYNCED");
-      if (pending.length === 0) return;
-
-      const btn = document.getElementById("btn-sync-pending");
-      btn.disabled = true;
-      btn.textContent = `SYNCING ${pending.length} TRACKS...`;
-
-      let okCount = 0;
-      for (const item of pending) {
-        const ok = await SpotifyClient.syncBasketItem(item, true);
-        if (ok) okCount++;
-        await new Promise(r => setTimeout(r, 260));
-      }
-      renderBasketModal();
-      showToast(`BATCH SYNC DONE: ${okCount}/${pending.length} SYNCED`, okCount > 0 ? "green" : "red");
-    });
-
-    document.getElementById("btn-export-logs").addEventListener("click", exportBehaviorLogsJSON);
-
-    // Two-tap inline Clear Data confirmation (zero native confirm())
-    document.getElementById("btn-clear-data").addEventListener("click", (e) => {
-      const btn = e.currentTarget;
-      if (!state.clearArmed) {
-        state.clearArmed = true;
-        btn.classList.add("is-armed");
-        btn.textContent = "CONFIRM WIPE?";
-        return;
-      }
-      state.clearArmed = false;
-      btn.classList.remove("is-armed");
-      btn.textContent = "CLEAR DATA";
-
-      state.basket = [];
-      state.logs = [];
-      state.profile = { lufsSum: 0, lufsWeight: 0, bpmSum: 0, bpmWeight: 0, instruments: {}, engineers: {} };
-      savePersistentState();
-      updateBasketCounter();
-      renderBasketModal();
-      showToast("BASKET & LOGS CLEARED", "red");
-    });
-
-    // Desktop keyboard shortcuts
-    window.addEventListener("keydown", (e) => {
-      if (
-        !dom.seedOverlay.classList.contains("is-hidden") ||
-        !dom.spotifyModal.classList.contains("is-hidden") ||
-        !dom.basketModal.classList.contains("is-hidden")
-      ) return;
-      if (document.activeElement && document.activeElement.tagName === "INPUT") return;
-
-      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
-        e.preventDefault();
-        handleTrackAction(e.key === "ArrowLeft" ? "left" : "right");
-      } else if (e.key === "ArrowUp") {
-        e.preventDefault();
-        handleTrackAction("up");
-      } else if (e.key === " ") {
-        e.preventDefault();
-        AudioEngine.toggle();
-      } else if (e.key.toLowerCase() === "f") {
-        toggleFlip();
-      }
-    });
-
-    /* =========================================================================
-       13. BOOTSTRAP
-    ========================================================================= */
-    async function init() {
-      restorePersistentState();
-      dom.seedInput.value = state.seedRaw;
-      updateShelfBadge();
-      updateBasketCounter();
-      updateFaderReadout();
-      updateSpotifyUI();
-
-      // Complete PKCE exchange if redirected back from Spotify
-      const justAuthed = await SpotifyClient.handleOAuthCallbackIfPresent();
-      if (justAuthed) {
-        dom.spotifyModal.classList.remove("is-hidden");
-      } else if (SpotifyClient.isConnected() && !state.spotify.user) {
-        await SpotifyClient.fetchCurrentUser();
-        updateSpotifyUI();
-      }
-    }
-
-    init();
-  </script>
+  }catch(e){toast("SPOTIFY SYNC ERROR")}
+}
+
+function openBasket(){
+  document.getElementById("mBCount").textContent=basket.length;
+  document.getElementById("basketList").innerHTML=basket.length?basket.map(t=>`<div class="list-item"><div><b>${t.title}</b><br><span style="color:var(--muted);font-size:11px">${t.artist} (${t.lufs||-12} LUFS)</span></div><a href="https://open.spotify.com/search/${encodeURIComponent(t.artist+" "+t.title)}" target="_blank"><button class="btn-g">OPEN</button></a></div>`).join(""):"<div style='color:var(--muted)'>まだキープした曲はありません。</div>";
+  openModal("basketModal");
+}
+function clearBasket(){basket=[];localStorage.setItem("dig_basket","[]");document.getElementById("bCount").textContent="0";openBasket()}
+function exportLogs(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(logs,null,2)],{type:"application/json"}));a.download="digstation_logs.json";a.click()}
+
+(async()=>{await handleOAuthCallback();updateSpotifyUI();renderCard()})();
+</script>
 </body>
 </html>
