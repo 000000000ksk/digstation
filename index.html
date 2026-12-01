@@ -3,228 +3,933 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>DIGSTATION // STEP 5 TASTE ENGINE</title>
+<title>DIGSTATION // COMPLETE ACOUSTIC BOOTH</title>
 <style>
-:root{--bg:#0b0b0b;--panel:#141414;--ink:#f4f4f5;--muted:#a1a1aa;--yellow:#facc15;--red:#ef4444;--green:#22c55e;--b:2px solid #f4f4f5;--sh:4px 4px 0 #000}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;border-radius:0!important}
-html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;height:100%;overflow:hidden;user-select:none}
-.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
-.app{display:flex;flex-direction:column;height:100dvh;max-width:480px;margin:0 auto;border-left:var(--b);border-right:var(--b);background:var(--bg);position:relative}
-header{display:flex;align-items:center;justify-content:space-between;padding:7px 8px;border-bottom:var(--b);background:var(--panel);gap:4px}
-.brand{background:var(--yellow);color:#000;font-weight:900;font-size:12px;padding:3px 6px;letter-spacing:.05em;border:2px solid #000;flex-shrink:0}
-.nav-btns{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
-button{background:var(--panel);color:var(--ink);border:var(--b);padding:5px 7px;font-size:10px;font-weight:800;cursor:pointer;text-transform:uppercase;letter-spacing:.03em}
-button:active{transform:translate(2px,2px)}
-.btn-y{background:var(--yellow);color:#000;border-color:#000}
-.btn-g{background:var(--green);color:#000;border-color:#000}
-.btn-r{background:var(--red);color:#fff;border-color:#000}
-.subbar{display:flex;justify-content:space-between;align-items:center;padding:5px 10px;border-bottom:1px solid #27272a;font-size:10px;color:var(--muted);background:#0f0f11;gap:6px}
-.stage{flex:1;position:relative;padding:10px 12px;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.card-wrap{width:100%;height:100%;max-height:480px;perspective:1200px;-webkit-perspective:1200px;touch-action:none}
-.card-drag{width:100%;height:100%;position:relative;will-change:transform}
-.card{width:100%;height:100%;position:relative;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform .42s cubic-bezier(.2,.8,.2,1)}
-.card.flipped{transform:rotateY(180deg);-webkit-transform:rotateY(180deg)}
-.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:var(--b);background:var(--panel);box-shadow:var(--sh);display:flex;flex-direction:column;overflow:hidden}
-.front{transform:rotateY(0deg);-webkit-transform:rotateY(0deg);z-index:2}
-.back{transform:rotateY(180deg);-webkit-transform:rotateY(180deg);background:#101012;z-index:1}
-.card.flipped .front{pointer-events:none}
-.card:not(.flipped) .back{pointer-events:none}
-.cover-box{position:relative;width:100%;flex:1;min-height:170px;max-height:245px;background:#000;border-bottom:var(--b);overflow:hidden;display:flex;align-items:center;justify-content:center}
-.cover-box img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
-.stickers{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;pointer-events:none;gap:4px}
-.stk{background:var(--yellow);color:#000;border:2px solid #000;padding:2px 6px;font-size:10px;font-weight:900}
-.stk.dark{background:#000;color:var(--yellow);border-color:var(--yellow)}
-.stk.match{background:var(--green);color:#000;border-color:#000}
-.swipe-badge{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);padding:8px 16px;font-size:20px;font-weight:900;border:3px solid #000;opacity:0;pointer-events:none;z-index:6}
-.front-info{padding:10px 11px;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
-.t-title{font-size:17px;font-weight:900;line-height:1.2;margin:0 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.t-artist{font-size:13px;font-weight:700;color:var(--yellow);margin:0 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.t-meta{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.audio-strip{display:flex;align-items:center;gap:6px;border-top:1px solid #27272a;padding-top:8px}
-.prog-wrap{flex:1;height:14px;background:#000;border:1px solid #52525b;position:relative;cursor:pointer;touch-action:manipulation}
-.prog-bar{height:100%;width:0%;background:var(--yellow);pointer-events:none}
-.flip-row{display:flex;justify-content:space-between;align-items:center;font-size:10px;color:var(--muted)}
-.back-head{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-bottom:var(--b);background:#000;font-size:11px;gap:6px}
-.back-body{flex:1;padding:9px;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;display:flex;flex-direction:column;gap:7px}
-canvas#wave{width:100%;height:60px;background:#050505;border:1px solid #3f3f46;display:block}
-.wave-legend{display:flex;justify-content:space-between;font-size:9px;color:var(--muted);margin-top:2px}
-.spec-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
-.spec{border:1px solid #3f3f46;padding:4px 5px;background:#09090b}
-.spec-k{font-size:9px;color:var(--muted);display:block}
-.spec-v{font-size:11px;font-weight:900;color:var(--yellow)}
-.eq-box{border:1px solid #3f3f46;padding:6px;background:#09090b}
-.eq-head{display:flex;justify-content:space-between;font-size:9px;color:var(--muted);margin-bottom:4px}
-.eq-bar{display:flex;height:10px;border:1px solid #52525b;overflow:hidden}
-.eq-l{background:#ef4444}.eq-m{background:#facc15}.eq-h{background:#f4f4f5}
-.cred-box{border:1px solid #3f3f46;padding:6px 7px;background:#09090b;font-size:11px;line-height:1.4}
-.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
-.tag{background:#27272a;color:#fff;padding:2px 6px;font-size:10px;border:1px solid #52525b}
-.pop-note{border:2px dashed var(--yellow);padding:6px 7px;font-size:11px;color:#fef08a;background:#18160c;line-height:1.35}
-.actions{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:8px;padding:0 12px 9px}
-.actions button{padding:11px 4px;font-size:11px;box-shadow:3px 3px 0 #000}
-.fader-box{padding:7px 12px 11px;border-top:var(--b);background:var(--panel)}
-.fader-labels{display:flex;justify-content:space-between;font-size:10px;font-weight:900;margin-bottom:4px}
-input[type=range]{-webkit-appearance:none;width:100%;height:14px;background:#000;border:var(--b);outline:none}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:24px;background:var(--yellow);border:2px solid #000;cursor:pointer}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.86);display:none;align-items:center;justify-content:center;padding:12px;z-index:50}
-.modal.open{display:flex}
-.m-card{width:100%;max-width:440px;max-height:88dvh;background:var(--panel);border:var(--b);box-shadow:6px 6px 0 #000;display:flex;flex-direction:column}
-.m-head{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:var(--b);background:#000;font-weight:900;font-size:12px}
-.m-body{padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;font-size:12px}
-input[type=text],textarea{width:100%;padding:8px;background:#000;color:#fff;border:var(--b);font-size:12px;outline:none;user-select:text}
-.drop-zone{border:3px dashed var(--yellow);background:#18160c;padding:18px 10px;text-align:center;font-weight:900;color:var(--yellow)}
-.drop-zone.over{background:var(--yellow);color:#000;border-style:solid}
-.global-drop{position:fixed;inset:0;background:rgba(250,204,21,.92);color:#000;display:none;align-items:center;justify-content:center;font-size:19px;font-weight:900;z-index:90;border:6px dashed #000;pointer-events:none;text-align:center;padding:20px}
-.global-drop.show{display:flex}
-.list-item{border:1px solid #3f3f46;padding:7px;background:#09090b;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.diag-banner{border:2px solid var(--yellow);background:#18160c;padding:10px;text-align:center}
-.diag-type{font-size:16px;font-weight:900;color:var(--yellow);margin-bottom:3px}
-.toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:var(--yellow);color:#000;border:2px solid #000;padding:6px 12px;font-size:11px;font-weight:900;z-index:95;display:none;white-space:nowrap}
+:root {
+  --bg: #0a0a0b;
+  --panel: #141416;
+  --panel-2: #1c1c20;
+  --ink: #f4f4f5;
+  --muted: #a1a1aa;
+  --yellow: #facc15;
+  --red: #ef4444;
+  --green: #22c55e;
+  --border: 2px solid #f4f4f5;
+  --border-dim: 1px solid #3f3f46;
+  --shadow: 4px 4px 0 #000;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  border-radius: 0 !important;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.is-hidden {
+  display: none !important;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 500px;
+  height: 100dvh;
+  height: 100vh;
+  margin: 0 auto;
+  border-left: var(--border);
+  border-right: var(--border);
+  background: var(--bg);
+  position: relative;
+}
+
+@supports (height: 100dvh) {
+  .app { height: 100dvh; }
+}
+
+@media (max-width: 504px) {
+  .app {
+    border-left: none;
+    border-right: none;
+  }
+}
+
+button {
+  appearance: none;
+  -webkit-appearance: none;
+  background: var(--panel-2);
+  color: var(--ink);
+  border: var(--border);
+  padding: 6px 8px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+  touch-action: manipulation;
+}
+
+button:active {
+  transform: translate(2px, 2px);
+}
+
+.btn-y { background: var(--yellow); color: #000; border-color: #000; }
+.btn-g { background: var(--green); color: #000; border-color: #000; }
+.btn-r { background: var(--red); color: #fff; border-color: #000; }
+.btn-dim { background: #09090b; color: var(--muted); border: var(--border-dim); }
+
+/* HEADER (2-ROW NON-WRAPPING LAYOUT) */
+header {
+  flex-shrink: 0;
+  background: var(--panel);
+  border-bottom: var(--border);
+}
+
+.head-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  border-bottom: 1px solid #27272a;
+  gap: 8px;
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.brand {
+  background: var(--yellow);
+  color: #000;
+  font-weight: 900;
+  font-size: 13px;
+  padding: 3px 7px;
+  letter-spacing: 0.06em;
+  border: 2px solid #000;
+  flex-shrink: 0;
+}
+
+.stock-pill {
+  font-size: 10px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stock-pill b {
+  color: var(--yellow);
+}
+
+.head-nav {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  padding: 6px 8px;
+}
+
+.head-nav button {
+  padding: 7px 2px;
+  font-size: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* SUBBAR */
+.subbar {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 10px;
+  border-bottom: 1px solid #27272a;
+  font-size: 10px;
+  color: var(--muted);
+  background: #0d0d0f;
+  gap: 8px;
+}
+
+.subbar span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* CARD STAGE */
+.stage {
+  flex: 1;
+  min-height: 0;
+  padding: 10px 12px 8px;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+
+.card-shell {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  will-change: transform;
+  transition: transform 0.16s ease-out;
+}
+
+.card-shell.is-dragging {
+  transition: none !important;
+}
+
+.card-shell.is-flipping {
+  transform: scaleX(0.02) !important;
+  transition: transform 0.13s ease-in !important;
+}
+
+.face {
+  width: 100%;
+  height: 100%;
+  border: var(--border);
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+/* FRONT FACE */
+.cover-box {
+  flex: 1;
+  min-height: 120px;
+  position: relative;
+  background: #000;
+  border-bottom: var(--border);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.cover-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+.stickers {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  pointer-events: none;
+  gap: 6px;
+}
+
+.stk {
+  background: var(--yellow);
+  color: #000;
+  border: 2px solid #000;
+  padding: 2px 6px;
+  font-size: 10px;
+  font-weight: 900;
+  box-shadow: 2px 2px 0 #000;
+}
+
+.stk.dark {
+  background: #000;
+  color: var(--yellow);
+  border-color: var(--yellow);
+}
+
+.stk.green {
+  background: var(--green);
+  color: #000;
+  border-color: #000;
+}
+
+.swipe-badge {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 8px 18px;
+  font-size: 20px;
+  font-weight: 900;
+  border: 3px solid #000;
+  box-shadow: 4px 4px 0 #000;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 10;
+  white-space: nowrap;
+}
+
+.front-meta-area {
+  flex-shrink: 0;
+  padding: 9px 11px;
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.title-col {
+  min-width: 0;
+  flex: 1;
+}
+
+.t-title {
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1.2;
+  margin: 0 0 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.t-artist {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--yellow);
+  margin: 0 0 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.t-meta {
+  font-size: 10px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.flip-btn {
+  flex-shrink: 0;
+  padding: 7px 9px;
+  font-size: 10px;
+  background: #000;
+  color: var(--yellow);
+  border: 2px solid var(--yellow);
+}
+
+/* BACK FACE */
+.back-face {
+  background: #101012;
+}
+
+.back-head {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 10px;
+  border-bottom: var(--border);
+  background: #000;
+  gap: 8px;
+}
+
+.back-title {
+  font-size: 11px;
+  font-weight: 900;
+  color: var(--yellow);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.back-body {
+  flex: 1;
+  min-height: 0;
+  padding: 9px 10px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+canvas#wave {
+  width: 100%;
+  height: 62px;
+  background: #050505;
+  border: var(--border-dim);
+  display: block;
+}
+
+.wave-legend {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.spec-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+
+.spec {
+  border: var(--border-dim);
+  padding: 5px;
+  background: #09090b;
+}
+
+.spec-k {
+  font-size: 9px;
+  color: var(--muted);
+  display: block;
+  margin-bottom: 1px;
+}
+
+.spec-v {
+  font-size: 11px;
+  font-weight: 900;
+  color: var(--yellow);
+  white-space: nowrap;
+}
+
+.eq-box {
+  border: var(--border-dim);
+  padding: 6px 7px;
+  background: #09090b;
+}
+
+.eq-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.eq-bar {
+  display: flex;
+  height: 10px;
+  border: 1px solid #52525b;
+  overflow: hidden;
+}
+
+.eq-l { background: #ef4444; }
+.eq-m { background: #facc15; }
+.eq-h { background: #f4f4f5; }
+
+.cred-box {
+  border: var(--border-dim);
+  padding: 7px 8px;
+  background: #09090b;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 5px;
+}
+
+.tag {
+  background: #27272a;
+  color: #fff;
+  padding: 2px 6px;
+  font-size: 10px;
+  border: 1px solid #52525b;
+}
+
+.pop-note {
+  border: 2px dashed var(--yellow);
+  padding: 7px 8px;
+  font-size: 11px;
+  color: #fef08a;
+  background: #18160c;
+  line-height: 1.4;
+}
+
+/* PERMANENT AUDIO DECK (ALWAYS ACCESSIBLE FRONT & BACK) */
+.audio-deck {
+  flex-shrink: 0;
+  margin: 0 12px 8px;
+  padding: 7px 9px;
+  border: var(--border);
+  background: #0d0d10;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.deck-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.play-btn {
+  min-width: 78px;
+  padding: 7px 6px;
+  font-size: 11px;
+  flex-shrink: 0;
+}
+
+.rew-btn {
+  padding: 7px 8px;
+  font-size: 11px;
+  flex-shrink: 0;
+}
+
+.seek-wrap {
+  flex: 1;
+  height: 18px;
+  background: #000;
+  border: 1px solid #71717a;
+  position: relative;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.seek-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--yellow);
+  pointer-events: none;
+}
+
+.time-txt {
+  font-size: 10px;
+  color: var(--ink);
+  min-width: 64px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.deck-status-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 9.5px;
+  color: var(--muted);
+  gap: 8px;
+}
+
+.deck-status-row a {
+  color: var(--green);
+  text-decoration: underline;
+  font-weight: 800;
+}
+
+/* ACTIONS */
+.actions {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: 1fr 1.35fr 1fr;
+  gap: 8px;
+  padding: 0 12px 8px;
+}
+
+.actions button {
+  padding: 11px 4px;
+  font-size: 11px;
+  box-shadow: 3px 3px 0 #000;
+}
+
+/* DIGGER STYLE FADER */
+.fader-box {
+  flex-shrink: 0;
+  padding: 7px 12px 10px;
+  border-top: var(--border);
+  background: var(--panel);
+}
+.fader-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  font-weight: 900;
+  margin-bottom: 4px;
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 14px;
+  background: #000;
+  border: var(--border);
+  outline: none;
+  margin: 0;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 24px;
+  background: var(--yellow);
+  border: 2px solid #000;
+  cursor: pointer;
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 22px;
+  height: 24px;
+  background: var(--yellow);
+  border: 2px solid #000;
+  cursor: pointer;
+  border-radius: 0;
+}
+
+/* MODALS */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.88);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  z-index: 60;
+}
+
+.modal.open {
+  display: flex;
+}
+
+.m-card {
+  width: 100%;
+  max-width: 450px;
+  max-height: 88dvh;
+  background: var(--panel);
+  border: var(--border);
+  box-shadow: 6px 6px 0 #000;
+  display: flex;
+  flex-direction: column;
+}
+
+.m-head {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 12px;
+  border-bottom: var(--border);
+  background: #000;
+  font-weight: 900;
+  font-size: 12px;
+}
+
+.m-body {
+  padding: 12px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 12px;
+}
+
+input[type="text"], textarea {
+  width: 100%;
+  padding: 8px;
+  background: #000;
+  color: #fff;
+  border: var(--border);
+  font-size: 12px;
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.drop-zone {
+  border: 3px dashed var(--yellow);
+  background: #18160c;
+  padding: 18px 10px;
+  text-align: center;
+  font-weight: 900;
+  color: var(--yellow);
+  line-height: 1.4;
+}
+
+.drop-zone.over {
+  background: var(--yellow);
+  color: #000;
+  border-style: solid;
+}
+
+.global-drop {
+  position: fixed;
+  inset: 0;
+  background: rgba(250, 204, 21, 0.94);
+  color: #000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 19px;
+  font-weight: 900;
+  z-index: 90;
+  border: 6px dashed #000;
+  text-align: center;
+  padding: 20px;
+}
+
+.global-drop.show {
+  display: flex;
+}
+
+.list-item {
+  border: var(--border-dim);
+  padding: 7px 8px;
+  background: #09090b;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.diag-banner {
+  border: 2px solid var(--yellow);
+  background: #18160c;
+  padding: 10px;
+  text-align: center;
+}
+
+.diag-type {
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--yellow);
+  margin: 3px 0;
+}
+
+.toast {
+  position: fixed;
+  bottom: 84px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--yellow);
+  color: #000;
+  border: 2px solid #000;
+  box-shadow: 3px 3px 0 #000;
+  padding: 7px 12px;
+  font-size: 11px;
+  font-weight: 900;
+  z-index: 95;
+  display: none;
+  max-width: 92vw;
+  text-align: center;
+}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
-    <div class="brand">DIGSTATION</div>
-    <div class="nav-btns">
-      <button onclick="openModal('seedModal')">SEED</button>
-      <button class="btn-y" onclick="openLoadModal()">+JSON</button>
-      <button onclick="openTasteModal()">TASTE</button>
-      <button onclick="openBasket()">BASKET(<span id="bCount">0</span>)</button>
-      <button id="spBtn" class="btn-r" onclick="openSpotifyModal()">SP:OFF</button>
+    <div class="head-top">
+      <div class="brand-group">
+        <div class="brand">DIGSTATION</div>
+        <div class="stock-pill mono" id="stockPill">STOCK: <b>0</b></div>
+      </div>
+      <button id="spBtn" class="btn-r" type="button">SPOTIFY: OFF</button>
+    </div>
+    <div class="head-nav">
+      <button id="navSeed" type="button">SEED</button>
+      <button id="navJson" class="btn-y" type="button">+JSON</button>
+      <button id="navTaste" type="button">TASTE</button>
+      <button id="navBasket" type="button">BASKET (<span id="bCount">0</span>)</button>
     </div>
   </header>
 
   <div class="subbar mono">
     <span id="seedLabel">MODE: RANDOM DIG</span>
-    <span id="deckLabel">STOCK: 4 // #1</span>
+    <span id="deckLabel">DECK: #1 / 4</span>
   </div>
 
   <div class="stage">
-    <div class="card-wrap" id="cardWrap">
-      <div class="card-drag" id="cardDrag">
-        <div class="card" id="card">
-          <div class="face front">
-            <div class="cover-box" id="frontTapArea">
-              <img id="cImg" alt="cover">
-              <div class="stickers">
-                <span class="stk match mono" id="cMatch">MATCH --%</span>
-                <span class="stk dark mono" id="cTag2">-11.2 LUFS</span>
-              </div>
-              <div class="swipe-badge" id="swipeBadge">KEEP</div>
-            </div>
-            <div class="front-info">
-              <div>
-                <h1 class="t-title" id="cTitle">LOADING...</h1>
-                <div class="t-artist" id="cArtist">---</div>
-                <div class="t-meta mono" id="cMeta">ALBUM // YEAR // LABEL</div>
-              </div>
-              <div class="audio-strip">
-                <button id="playBtn" class="btn-y" onclick="event.stopPropagation();togglePlay()">▶ PLAY</button>
-                <div class="prog-wrap" id="progWrap" onclick="event.stopPropagation();seekAudio(event)">
-                  <div class="prog-bar" id="progBar"></div>
-                </div>
-                <span class="mono" style="font-size:10px;min-width:34px;text-align:right" id="timeTxt">00:00</span>
-              </div>
-              <div class="flip-row mono">
-                <span id="cObsTxt">OBSCURITY 94%</span>
-                <button onclick="event.stopPropagation();toggleFlip()">FLIP ↻ SPEC</button>
-              </div>
-            </div>
+    <div class="card-shell" id="cardShell">
+      <!-- FRONT FACE -->
+      <div class="face front-face" id="frontFace">
+        <div class="cover-box" id="coverTapArea">
+          <img id="cImg" alt="Album artwork">
+          <div class="stickers">
+            <span class="stk mono" id="cMatch">LEARNING</span>
+            <span class="stk dark mono" id="cTag2">-12.0 LUFS</span>
           </div>
+          <div class="swipe-badge" id="swipeBadge">KEEP</div>
+        </div>
+        <div class="front-meta-area">
+          <div class="title-row">
+            <div class="title-col">
+              <h1 class="t-title" id="cTitle">LOADING...</h1>
+              <div class="t-artist" id="cArtist">---</div>
+              <div class="t-meta mono" id="cMeta">ALBUM // YEAR // LABEL</div>
+            </div>
+            <button id="btnFlipFront" class="flip-btn mono" type="button">FLIP ↻<br>SPEC</button>
+          </div>
+        </div>
+      </div>
 
-          <div class="face back">
-            <div class="back-head mono">
-              <span style="font-weight:900;color:var(--yellow)" id="bSrc">ACOUSTIC SPEC</span>
-              <button class="btn-y" onclick="event.stopPropagation();toggleFlip()">FRONT ↻</button>
-            </div>
-            <div class="back-body" id="backBody">
-              <div>
-                <canvas id="wave" width="360" height="60"></canvas>
-                <div class="wave-legend mono">
-                  <span>■ AMP WAVEFORM</span>
-                  <span style="color:var(--yellow)">━ MELODY CONTOUR</span>
-                </div>
-              </div>
-              <div class="spec-grid mono">
-                <div class="spec"><span class="spec-k">LOUDNESS</span><span class="spec-v" id="bLufs">-11.2</span></div>
-                <div class="spec"><span class="spec-k">DYN RANGE</span><span class="spec-v" id="bDr">9.5 dB</span></div>
-                <div class="spec"><span class="spec-k">TEMPO</span><span class="spec-v" id="bBpm">118</span></div>
-                <div class="spec"><span class="spec-k">MELODY</span><span class="spec-v" id="bMel">64</span></div>
-              </div>
-              <div class="eq-box mono">
-                <div class="eq-head">
-                  <span id="bEqTxt">LOW 38% / MID 44% / HIGH 18%</span>
-                  <span id="bCent">1850 Hz</span>
-                </div>
-                <div class="eq-bar">
-                  <div class="eq-l" id="eqL" style="width:38%"></div>
-                  <div class="eq-m" id="eqM" style="width:44%"></div>
-                  <div class="eq-h" id="eqH" style="width:18%"></div>
-                </div>
-              </div>
-              <div class="cred-box">
-                <div><b>COMPOSER:</b> <span id="bComp">---</span></div>
-                <div><b>MASTERING:</b> <span id="bEng">---</span></div>
-                <div class="tags" id="bInst"></div>
-              </div>
-              <div class="pop-note" id="bNote">STAFF POP NOTE</div>
+      <!-- BACK FACE -->
+      <div class="face back-face is-hidden" id="backFace">
+        <div class="back-head mono">
+          <span class="back-title" id="bSrc">ACOUSTIC LINER NOTES</span>
+          <button id="btnFlipBack" class="btn-y" type="button">FRONT ↻</button>
+        </div>
+        <div class="back-body" id="backBody">
+          <div>
+            <canvas id="wave" width="360" height="62"></canvas>
+            <div class="wave-legend mono">
+              <span>■ AMP WAVEFORM</span>
+              <span style="color:var(--yellow)">━ MELODY CONTOUR</span>
             </div>
           </div>
+          <div class="spec-grid mono">
+            <div class="spec"><span class="spec-k">LOUDNESS</span><span class="spec-v" id="bLufs">-12.0</span></div>
+            <div class="spec"><span class="spec-k">DYN RANGE</span><span class="spec-v" id="bDr">9.5 dB</span></div>
+            <div class="spec"><span class="spec-k">TEMPO</span><span class="spec-v" id="bBpm">118</span></div>
+            <div class="spec"><span class="spec-k">MELODY</span><span class="spec-v" id="bMel">60/100</span></div>
+          </div>
+          <div class="eq-box mono">
+            <div class="eq-head">
+              <span id="bEqTxt">LOW 35% / MID 45% / HIGH 20%</span>
+              <span id="bCent">1800 Hz</span>
+            </div>
+            <div class="eq-bar">
+              <div class="eq-l" id="eqL" style="width:35%"></div>
+              <div class="eq-m" id="eqM" style="width:45%"></div>
+              <div class="eq-h" id="eqH" style="width:20%"></div>
+            </div>
+          </div>
+          <div class="cred-box">
+            <div><b>COMPOSER:</b> <span id="bComp">---</span></div>
+            <div><b>MASTERING:</b> <span id="bEng">---</span></div>
+            <div><b>OBSCURITY:</b> <span id="bObs" class="mono">90%</span></div>
+            <div class="tags" id="bInst"></div>
+          </div>
+          <div class="pop-note" id="bNote">STAFF POP NOTE</div>
         </div>
       </div>
     </div>
   </div>
 
-  <div class="actions">
-    <button class="btn-r" onclick="decide('skip')">← SKIP</button>
-    <button class="btn-y" onclick="decide('keep')">↑ KEEP + SP</button>
-    <button onclick="decide('next')">→ NEXT</button>
+  <!-- PERMANENT AUDIO DECK -->
+  <div class="audio-deck">
+    <div class="deck-controls">
+      <button id="playBtn" class="play-btn btn-y" type="button">▶ PLAY</button>
+      <button id="rewBtn" class="rew-btn" type="button" title="最初から再生 (R)">↺</button>
+      <div class="seek-wrap" id="seekWrap" title="タップまたはドラッグでシーク">
+        <div class="seek-fill" id="seekFill"></div>
+      </div>
+      <span class="time-txt mono" id="timeTxt">00:00/00:30</span>
+    </div>
+    <div class="deck-status-row mono">
+      <span id="audioStatus">READY // SPACE = PLAY/PAUSE</span>
+      <a id="openSpLink" href="#" target="_blank" rel="noopener">OPEN SPOTIFY ↗</a>
+    </div>
   </div>
 
+  <!-- MAIN ACTIONS -->
+  <div class="actions">
+    <button id="actSkip" class="btn-r" type="button">← SKIP</button>
+    <button id="actKeep" class="btn-y" type="button">↑ KEEP + SP</button>
+    <button id="actNext" type="button">→ NEXT</button>
+  </div>
+
+  <!-- DIGGER STYLE SLIDER -->
   <div class="fader-box">
     <div class="fader-labels mono">
       <span>PURE SYNC (0%)</span>
       <span style="color:var(--yellow)">DIGGER STYLE: <span id="chaosVal">50</span>%</span>
       <span>CHAOS (100%)</span>
     </div>
-    <input type="range" id="chaosSlider" min="0" max="100" value="50" oninput="onChaosChange(this.value)">
+    <input type="range" id="chaosSlider" min="0" max="100" value="50">
   </div>
 </div>
 
-<div class="global-drop mono" id="globalDrop">DROP shelf_data.json HERE<br>TO ADD TO RECORD SHELF</div>
+<!-- GLOBAL DROP OVERLAY -->
+<div class="global-drop mono" id="globalDrop">
+  <div>DROP shelf_data.json HERE<br>TO ACCUMULATE INTO SHELF</div>
+  <div style="font-size:12px;font-weight:700">（タップで閉じる）</div>
+</div>
 
-<!-- LOAD JSON MODAL (ACCUMULATE MODE) -->
+<!-- LOAD JSON MODAL -->
 <div class="modal" id="loadModal">
   <div class="m-card">
-    <div class="m-head"><span>ADD SHELF JSON (蓄積モード)</span><button onclick="closeModal('loadModal')">X</button></div>
+    <div class="m-head">
+      <span>ADD SHELF JSON（蓄積モード）</span>
+      <button type="button" data-close="loadModal">X</button>
+    </div>
     <div class="m-body">
-      <div class="mono" style="background:#000;border:1px solid #3f3f46;padding:6px 8px;display:flex;justify-content:space-between;align-items:center">
-        <span>STOCKED: <b style="color:var(--yellow)" id="stockCount">0</b> TRACKS</span>
-        <button id="resetShelfBtn" class="btn-r" onclick="resetShelf()">RESET SHELF</button>
+      <div class="mono" style="background:#000;border:1px solid #3f3f46;padding:7px 9px;display:flex;justify-content:space-between;align-items:center;gap:6px">
+        <span>STOCKED: <b style="color:var(--yellow)" id="modalStockCount">0</b> TRACKS</span>
+        <div style="display:flex;gap:4px">
+          <button id="btnExportShelf" class="btn-dim" type="button">BACKUP</button>
+          <button id="btnResetShelf" class="btn-r" type="button">RESET</button>
+        </div>
       </div>
+
       <div class="drop-zone mono" id="dropZone">
         [ DRAG &amp; DROP shelf_data.json HERE ]<br>
-        <span style="font-size:10px;font-weight:400;color:#fef08a">新しい曲だけを重複なしで棚に追加・蓄積します</span>
+        <span style="font-size:10px;font-weight:400;color:#fef08a">新しい曲だけ重複なしで蓄積 / 既存曲は最新URLで更新</span>
       </div>
+
       <div style="display:flex;gap:6px">
-        <button class="btn-g" style="flex:1" onclick="loadFromRepo()">1-TAP: ./shelf_data.json</button>
-        <button onclick="document.getElementById('jsonFile').click()">FILE SELECT</button>
+        <button id="btnLoadRepo" class="btn-g" style="flex:1" type="button">1-TAP: GITHUB ./shelf_data.json</button>
+        <button id="btnFileSelect" type="button">FILE SELECT</button>
       </div>
-      <input type="file" id="jsonFile" accept=".json,application/json,text/plain" style="display:none" onchange="handleJsonUpload(event)">
+      <input type="file" id="jsonFile" accept=".json,application/json,text/plain" multiple style="display:none">
+
       <div style="border-top:1px solid #3f3f46;padding-top:8px">
-        <div style="margin-bottom:4px;color:var(--muted);font-size:11px">Galaxyメモリ不足対策：テキスト貼り付けで追加</div>
-        <textarea id="jsonPaste" rows="3" class="mono" placeholder='[{"id": ...}] の中身を貼り付け'></textarea>
-        <button class="btn-y" style="width:100%;margin-top:6px" onclick="loadFromPaste()">ADD FROM PASTED TEXT</button>
+        <div style="margin-bottom:4px;color:var(--muted);font-size:11px">Galaxyメモリ不足対策：JSONの中身を貼り付けて蓄積</div>
+        <textarea id="jsonPaste" rows="4" class="mono" placeholder='[{"id": ...}] のテキストを貼り付け'></textarea>
+        <button id="btnLoadPaste" class="btn-y" style="width:100%;margin-top:6px" type="button">ADD FROM PASTED TEXT</button>
       </div>
     </div>
   </div>
 </div>
 
-<!-- TASTE DIAGNOSIS MODAL (STEP 5) -->
+<!-- TASTE DIAGNOSIS MODAL -->
 <div class="modal" id="tasteModal">
   <div class="m-card">
-    <div class="m-head"><span>ACOUSTIC TASTE DIAGNOSIS</span><button onclick="closeModal('tasteModal')">X</button></div>
+    <div class="m-head">
+      <span>ACOUSTIC TASTE DIAGNOSIS</span>
+      <button type="button" data-close="tasteModal">X</button>
+    </div>
     <div class="m-body" id="tasteBody"></div>
   </div>
 </div>
@@ -232,33 +937,38 @@ input[type=text],textarea{width:100%;padding:8px;background:#000;color:#fff;bord
 <!-- SEED MODAL -->
 <div class="modal" id="seedModal">
   <div class="m-card">
-    <div class="m-head"><span>SET DIGGING SEED</span><button onclick="closeModal('seedModal')">X</button></div>
+    <div class="m-head">
+      <span>SET DIGGING SEED</span>
+      <button type="button" data-close="seedModal">X</button>
+    </div>
     <div class="m-body">
-      <div>基準にしたい曲名・アーティスト・楽器を入力（空欄で学習ベース＋ランダム）：</div>
-      <input type="text" id="seedInput" placeholder="例: Fender Rhodes / サカナクション / 低音...">
+      <div>基準にしたい曲名・アーティスト・楽器・レーベルを入力（空欄で好み学習＋ランダム）：</div>
+      <input type="text" id="seedInput" placeholder="例: Fender Rhodes / Nylon / 低音...">
       <div style="display:flex;gap:8px">
-        <button class="btn-y" style="flex:1" onclick="applySeed()">START DIGGING</button>
-        <button onclick="clearSeed()">RANDOM</button>
+        <button id="btnApplySeed" class="btn-y" style="flex:1" type="button">START DIGGING</button>
+        <button id="btnClearSeed" type="button">CLEAR SEED</button>
       </div>
     </div>
   </div>
 </div>
-
 <!-- SPOTIFY MODAL -->
 <div class="modal" id="spModal">
   <div class="m-card">
-    <div class="m-head"><span>SPOTIFY PLAYLIST SYNC</span><button onclick="closeModal('spModal')">X</button></div>
+    <div class="m-head">
+      <span>SPOTIFY PLAYLIST SYNC</span>
+      <button type="button" data-close="spModal">X</button>
+    </div>
     <div class="m-body">
       <div>1. Spotify Developer Dashboard の Redirect URIs に以下を登録：</div>
       <div style="display:flex;gap:6px">
         <input type="text" id="redirUri" readonly class="mono" style="font-size:11px">
-        <button class="btn-y" onclick="copyUri()">COPY</button>
+        <button id="btnCopyUri" class="btn-y" type="button">COPY</button>
       </div>
       <div>2. 発行された <b>Client ID</b> を貼り付けて接続：</div>
       <input type="text" id="clientIdInput" placeholder="32桁のClient IDを貼り付け" class="mono">
       <div style="display:flex;gap:8px">
-        <button class="btn-g" style="flex:1" onclick="connectSpotify()">CONNECT SPOTIFY</button>
-        <button class="btn-r" onclick="disconnectSpotify()">DISCONNECT</button>
+        <button id="btnSpConnect" class="btn-g" style="flex:1" type="button">CONNECT SPOTIFY</button>
+        <button id="btnSpDisconnect" class="btn-r" type="button">DISCONNECT</button>
       </div>
       <div id="spStatusTxt" class="mono" style="color:var(--muted);font-size:11px">STATUS: NOT CONNECTED</div>
     </div>
@@ -268,554 +978,1431 @@ input[type=text],textarea{width:100%;padding:8px;background:#000;color:#fff;bord
 <!-- BASKET MODAL -->
 <div class="modal" id="basketModal">
   <div class="m-card">
-    <div class="m-head"><span>KEPT BASKET (<span id="mBCount">0</span>)</span><button onclick="closeModal('basketModal')">X</button></div>
+    <div class="m-head">
+      <span>KEPT BASKET (<span id="mBCount">0</span>)</span>
+      <button type="button" data-close="basketModal">X</button>
+    </div>
     <div class="m-body">
       <div id="basketList" style="display:flex;flex-direction:column;gap:6px"></div>
       <div style="display:flex;gap:8px;margin-top:6px">
-        <button class="btn-y" style="flex:1" onclick="exportLogs()">EXPORT LOGS</button>
-        <button class="btn-r" onclick="clearBasket()">CLEAR</button>
+        <button id="btnExportLogs" class="btn-y" style="flex:1" type="button">EXPORT LOGS JSON</button>
+        <button id="btnClearBasket" class="btn-r" type="button">CLEAR BASKET</button>
       </div>
     </div>
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast mono" id="toast"></div>
+<audio id="audioPlayer" preload="auto" playsinline></audio>
 
 <script>
-const DEFAULT_TRACKS=[
-  {id:"demo_1",title:"Midnight Tape Dub",artist:"Kuroda Trio",album:"Concrete Echoes",year:"2023",label:"Souterrain",bpm:92,lufs:-13.4,dynamic_range:11.2,eq:[52,36,12],centroid:1240,melody_score:48,melody_curve:[.3,.4,.35,.55,.5,.42,.38,.6,.52,.44,.4,.58,.48,.36,.3,.35],composer:"S. Kuroda",engineer:"Studio Mokume",instruments:["Fender Rhodes","Upright Bass","Spring Reverb"],obscurity:96,waveform:[.3,.5,.8,.4,.9,.6,.3,.7,.8,.5,.4,.9,.7,.3,.6,.8,.5,.4,.7,.9,.6,.4,.8,.5,.3,.7,.8,.6,.4,.7,.5,.3],pop_note:"テープエコーの深い揺らぎと生ベースの太い低音。音圧を抑えた立体的なマスタリング。",preview_url:""},
-  {id:"demo_2",title:"Nylon Rain Study",artist:"Mina Takahashi",album:"Quiet Rooms",year:"2024",label:"Haze Press",bpm:78,lufs:-16.1,dynamic_range:13.4,eq:[24,56,20],centroid:2180,melody_score:74,melody_curve:[.2,.35,.55,.72,.6,.45,.5,.82,.75,.52,.38,.65,.7,.48,.32,.25],composer:"M. Takahashi",engineer:"A. Lindqvist",instruments:["Nylon Guitar","Field Recording","Cello"],obscurity:98,waveform:[.2,.3,.4,.5,.4,.6,.5,.3,.4,.7,.6,.4,.3,.5,.6,.7,.5,.4,.3,.5,.6,.4,.3,.5,.4,.6,.5,.3,.4,.3,.2,.2],pop_note:"クラシックギターの指擦れ音まで生々しく残した超ダイナミック録音。",preview_url:""},
-  {id:"demo_3",title:"Motorik Grid 04",artist:"Schaltkreis",album:"Beton",year:"2022",label:"Klangwerk",bpm:132,lufs:-9.2,dynamic_range:6.8,eq:[40,42,18],centroid:2410,melody_score:26,melody_curve:[.45,.48,.46,.52,.45,.47,.5,.46,.48,.52,.47,.46,.5,.48,.45,.44],composer:"H. Weber",engineer:"T. Becker",instruments:["Modular Synth","Motorik Drums","Baritone Guitar"],obscurity:91,waveform:[.7,.8,.9,.8,.9,.9,.8,.7,.9,.8,.9,.9,.8,.8,.9,.7,.8,.9,.9,.8,.7,.9,.8,.9,.8,.9,.8,.7,.9,.8,.7,.6],pop_note:"反復するアナログシーケンスと硬質なスネアが押し寄せるクラウトロック系譜。",preview_url:""},
-  {id:"demo_4",title:"Glass Marimba",artist:"Ensemble Kiri",album:"Subzero",year:"2025",label:"North Pole",bpm:114,lufs:-14.5,dynamic_range:12.0,eq:[18,54,28],centroid:2890,melody_score:81,melody_curve:[.3,.7,.4,.85,.5,.78,.32,.68,.88,.45,.72,.55,.8,.4,.62,.35],composer:"R. Sato",engineer:"K. Nomura",instruments:["Marimba","Vibraphone","Clarinet"],obscurity:95,waveform:[.4,.6,.3,.7,.5,.8,.4,.6,.3,.7,.8,.5,.4,.6,.7,.4,.3,.8,.6,.5,.7,.4,.6,.8,.5,.3,.7,.6,.4,.5,.3,.2],pop_note:"マリンバとクラリネットの倍音が重なるミニマル室内楽トラック。",preview_url:""}
-];
+(() => {
+  "use strict";
 
-let shelf=JSON.parse(localStorage.getItem("dig_shelf")||"null")||DEFAULT_TRACKS;
-let basket=JSON.parse(localStorage.getItem("dig_basket")||"[]");
-let logs=JSON.parse(localStorage.getItem("dig_logs")||"[]");
-let seedQuery=localStorage.getItem("dig_seed")||"";
-let chaos=Number(localStorage.getItem("dig_chaos")||"50");
-let idx=0,flipped=false,cardStartMs=Date.now(),resetArmed=false;
-
-// --- AUDIO STATE (MOBILE SYNC FIXED) ---
-const audioEl=new Audio();
-audioEl.preload="auto";
-let prefetchCache={},actx=null,synthTimer=null,synthStartMs=0,synthPausedAt=0,isPlaying=false,playMode="idle",currentTrack=null;
-
-function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.style.display="block";clearTimeout(t._t);t._t=setTimeout(()=>t.style.display="none",2600)}
-function openModal(id){document.getElementById(id).classList.add("open")}
-function closeModal(id){document.getElementById(id).classList.remove("open")}
-
-// --- STEP 5: TASTE PROFILE & RECOMMENDATION ENGINE ---
-function computeTasteProfile(){
-  let wSum=0,lufsSum=0,drSum=0,bpmSum=0,melSum=0,centSum=0,eqL=0,eqM=0,eqH=0;
-  const instW={},engW={},compW={};
-  const trackMap=new Map(shelf.map(t=>[t.id,t]));
-  let keepCnt=0,skipCnt=0;
-
-  logs.forEach(l=>{
-    let w=0;
-    if(l.action==="keep"){w=3.0;keepCnt++}
-    else if(l.action==="next"){w=(l.listen_ms||0)>=8000?0.9:0.15}
-    else if(l.action==="skip"){w=(l.listen_ms||0)<3500?-1.8:-0.7;skipCnt++}
-    if(l.flipped&&w>0)w+=0.5;
-
-    const ref=trackMap.get(l.track_id)||l;
-    if(w>0){
-      wSum+=w;
-      lufsSum+=(ref.lufs??-12)*w;
-      drSum+=(ref.dynamic_range??9)*w;
-      bpmSum+=(ref.bpm??110)*w;
-      melSum+=(ref.melody_score??50)*w;
-      centSum+=(ref.centroid??1800)*w;
-      const eq=Array.isArray(ref.eq)&&ref.eq.length===3?ref.eq:[35,45,20];
-      eqL+=eq[0]*w;eqM+=eq[1]*w;eqH+=eq[2]*w;
+  const DEMO_IDS = new Set(["b1","b2","b3","b4","b5","b6","b7","b8","demo_1","demo_2","demo_3","demo_4"]);
+  const DEFAULT_TRACKS = [
+    {
+      id: "demo_1", is_demo: true,
+      title: "Midnight Tape Dub [DEMO]", artist: "Kuroda Trio", album: "Concrete Echoes",
+      year: "2023", label: "Souterrain", bpm: 92, lufs: -13.4, dynamic_range: 11.2,
+      eq: [52, 36, 12], centroid: 1240, melody_score: 48,
+      melody_curve: [.3,.4,.35,.55,.5,.42,.38,.6,.52,.44,.4,.58,.48,.36,.3,.35],
+      composer: "S. Kuroda", engineer: "Studio Mokume",
+      instruments: ["Fender Rhodes", "Upright Bass", "Spring Reverb"], obscurity: 96,
+      waveform: [.3,.5,.8,.4,.9,.6,.3,.7,.8,.5,.4,.9,.7,.3,.6,.8,.5,.4,.7,.9,.6,.4,.8,.5,.3,.7,.8,.6,.4,.7,.5,.3],
+      pop_note: "【デモ盤】右上の +JSON から shelf_data.json を読み込むと本物の試聴音源に切り替わります。",
+      preview_url: ""
+    },
+    {
+      id: "demo_2", is_demo: true,
+      title: "Nylon Rain Study [DEMO]", artist: "Mina Takahashi", album: "Quiet Rooms",
+      year: "2024", label: "Haze Press", bpm: 78, lufs: -16.1, dynamic_range: 13.4,
+      eq: [24, 56, 20], centroid: 2180, melody_score: 74,
+      melody_curve: [.2,.35,.55,.72,.6,.45,.5,.82,.75,.52,.38,.65,.7,.48,.32,.25],
+      composer: "M. Takahashi", engineer: "A. Lindqvist",
+      instruments: ["Nylon Guitar", "Field Recording", "Cello"], obscurity: 98,
+      waveform: [.2,.3,.4,.5,.4,.6,.5,.3,.4,.7,.6,.4,.3,.5,.6,.7,.5,.4,.3,.5,.6,.4,.3,.5,.4,.6,.5,.3,.4,.3,.2,.2],
+      pop_note: "【デモ盤】+JSON から Colab で作成した shelf_data.json を追加してください。",
+      preview_url: ""
+    },
+    {
+      id: "demo_3", is_demo: true,
+      title: "Motorik Grid 04 [DEMO]", artist: "Schaltkreis", album: "Beton",
+      year: "2022", label: "Klangwerk", bpm: 132, lufs: -9.2, dynamic_range: 6.8,
+      eq: [40, 42, 18], centroid: 2410, melody_score: 26,
+      melody_curve: [.45,.48,.46,.52,.45,.47,.5,.46,.48,.52,.47,.46,.5,.48,.45,.44],
+      composer: "H. Weber", engineer: "T. Becker",
+      instruments: ["Modular Synth", "Motorik Drums", "Baritone Guitar"], obscurity: 91,
+      waveform: [.7,.8,.9,.8,.9,.9,.8,.7,.9,.8,.9,.9,.8,.8,.9,.7,.8,.9,.9,.8,.7,.9,.8,.9,.8,.9,.8,.7,.9,.8,.7,.6],
+      pop_note: "【デモ盤】本物の曲を取り込むとデモ盤は自動で棚から外れます。",
+      preview_url: ""
+    },
+    {
+      id: "demo_4", is_demo: true,
+      title: "Glass Marimba [DEMO]", artist: "Ensemble Kiri", album: "Subzero",
+      year: "2025", label: "North Pole", bpm: 114, lufs: -14.5, dynamic_range: 12.0,
+      eq: [18, 54, 28], centroid: 2890, melody_score: 81,
+      melody_curve: [.3,.7,.4,.85,.5,.78,.32,.68,.88,.45,.72,.55,.8,.4,.62,.35],
+      composer: "R. Sato", engineer: "K. Nomura",
+      instruments: ["Marimba", "Vibraphone", "Clarinet"], obscurity: 95,
+      waveform: [.4,.6,.3,.7,.5,.8,.4,.6,.3,.7,.8,.5,.4,.6,.7,.4,.3,.8,.6,.5,.7,.4,.6,.8,.5,.3,.7,.6,.4,.5,.3,.2],
+      pop_note: "【デモ盤】JSONは何度読み込んでも重複なしで蓄積されます。",
+      preview_url: ""
     }
-    (ref.instruments||[]).forEach(i=>{instW[i]=(instW[i]||0)+w});
-    if(ref.engineer&&!ref.engineer.includes("Independent"))engW[ref.engineer]=(engW[ref.engineer]||0)+w;
-    if(ref.composer)compW[ref.composer]=(compW[ref.composer]||0)+w;
-  });
+  ];
 
-  const hasModel=wSum>=1.0;
-  const topOf=obj=>Object.entries(obj).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).slice(0,5);
-  return {
-    hasModel,totalLogs:logs.length,keepCnt,skipCnt,
-    lufs:hasModel?+(lufsSum/wSum).toFixed(1):-12.0,
-    dr:hasModel?+(drSum/wSum).toFixed(1):9.5,
-    bpm:hasModel?Math.round(bpmSum/wSum):110,
-    mel:hasModel?Math.round(melSum/wSum):50,
-    cent:hasModel?Math.round(centSum/wSum):1800,
-    eq:hasModel?[Math.round(eqL/wSum),Math.round(eqM/wSum),Math.round(eqH/wSum)]:[35,45,20],
-    instW,engW,compW,
-    topInst:topOf(instW),topEng:topOf(engW),topComp:topOf(compW)
+  // --- SAFE STORAGE HELPERS ---
+  function safeGet(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw === null || raw === "") return fallback;
+      return JSON.parse(raw);
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function safeSet(key, val) {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+      return true;
+    } catch (e) {
+      toast("STORAGE LIMIT WARNING: BACKUP SHELF");
+      return false;
+    }
+  }
+
+  function isDemoTrack(t) {
+    if (!t || typeof t !== "object") return true;
+    if (t.is_demo) return true;
+    const idStr = String(t.id || "");
+    if (DEMO_IDS.has(idStr) || idStr.startsWith("demo_")) return true;
+    return false;
+  }
+
+  function extractPreviewUrl(t) {
+    if (!t || typeof t !== "object") return "";
+    const candidates = [t.preview_url, t.preview, t.previewUrl, t.audio_url, t.audioUrl, t.audio];
+    for (const c of candidates) {
+      if (typeof c === "string" && c.trim().startsWith("http")) return c.trim();
+    }
+    return "";
+  }
+
+  function normalizeTrack(raw, fallbackIdx = 0) {
+    if (!raw || typeof raw !== "object") return null;
+    const title = String(raw.title || raw.trackName || raw.name || "").trim();
+    const artist = String(raw.artist || raw.artistName || "").trim();
+    if (!title || !artist) return null;
+
+    const previewUrl = extractPreviewUrl(raw);
+    const id = String(raw.id || `${artist.toLowerCase()}::${title.toLowerCase()}::${fallbackIdx}`);
+    const eq = (Array.isArray(raw.eq) && raw.eq.length === 3)
+      ? raw.eq.map(n => Math.max(0, Math.min(100, Number(n) || 0)))
+      : [35, 45, 20];
+
+    return {
+      id,
+      is_demo: Boolean(raw.is_demo || DEMO_IDS.has(id) || id.startsWith("demo_")),
+      title,
+      artist,
+      album: String(raw.album || raw.collectionName || "SINGLE"),
+      year: String(raw.year || "----").slice(0, 4),
+      label: String(raw.label || "Independent"),
+      cover: String(raw.cover || raw.artwork || raw.artwork_url || raw.artworkUrl100 || ""),
+      preview_url: previewUrl,
+      source: String(raw.source || (previewUrl ? "REAL AUDIO" : "DEMO")),
+      bpm: Number(raw.bpm) || 110,
+      lufs: (raw.lufs !== undefined && raw.lufs !== null && !isNaN(Number(raw.lufs))) ? Number(raw.lufs) : -12.0,
+      dynamic_range: (raw.dynamic_range !== undefined && raw.dynamic_range !== null && !isNaN(Number(raw.dynamic_range))) ? Number(raw.dynamic_range) : 9.0,
+      eq,
+      centroid: Number(raw.centroid) || 1800,
+      melody_score: (raw.melody_score !== undefined && !isNaN(Number(raw.melody_score))) ? Number(raw.melody_score) : 50,
+      melody_curve: Array.isArray(raw.melody_curve) ? raw.melody_curve : [],
+      waveform: Array.isArray(raw.waveform) ? raw.waveform : [],
+      analyzed: Boolean(raw.analyzed),
+      composer: String(raw.composer || artist),
+      engineer: String(raw.engineer || raw.mastering_engineer || "Independent"),
+      instruments: Array.isArray(raw.instruments) && raw.instruments.length ? raw.instruments.map(String) : ["Indie"],
+      obscurity: Number(raw.obscurity) || 90,
+      pop_note: String(raw.pop_note || "ディグ向けセレクトトラック。"),
+      spotify_query: String(raw.spotify_query || `${artist} ${title}`)
+    };
+  }
+
+  function loadInitialShelf() {
+    const raw = safeGet("dig_shelf", null);
+    if (!Array.isArray(raw) || !raw.length) return DEFAULT_TRACKS.map(t => ({ ...t }));
+    const cleaned = raw.map((t, i) => normalizeTrack(t, i)).filter(Boolean);
+    if (!cleaned.length) return DEFAULT_TRACKS.map(t => ({ ...t }));
+    // If real tracks exist, automatically remove leftover old demo tracks (b1..b8 / demo_*)
+    const realOnly = cleaned.filter(t => !isDemoTrack(t) && t.preview_url);
+    if (realOnly.length > 0) {
+      const merged = cleaned.filter(t => !isDemoTrack(t));
+      if (merged.length !== cleaned.length) safeSet("dig_shelf", merged);
+      return merged;
+    }
+    return cleaned;
+  }
+
+  // --- APP STATE ---
+  let shelf = loadInitialShelf();
+  let basket = Array.isArray(safeGet("dig_basket", [])) ? safeGet("dig_basket", []) : [];
+  let logs = Array.isArray(safeGet("dig_logs", [])) ? safeGet("dig_logs", []) : [];
+  let seedQuery = String(localStorage.getItem("dig_seed") || "");
+  let chaos = Number(localStorage.getItem("dig_chaos"));
+  if (isNaN(chaos) || chaos < 0 || chaos > 100) chaos = 50;
+
+  let deck = [];
+  let idx = 0;
+  let flipped = false;
+  let cardStartMs = Date.now();
+  let currentTrack = null;
+  let resetArmed = false;
+  let isSeeking = false;
+  let toastTimer = null;
+
+  // Audio state (NO automatic synth fallback on real tracks!)
+  const audioEl = document.getElementById("audioPlayer");
+  let isPlaying = false;
+  let synthCtx = null;
+  let synthTimer = null;
+  let synthStartMs = 0;
+  let synthOffsetSec = 0;
+  let audioMode = "none"; // "real" | "demo_synth" | "none"
+  const prefetchMap = new Map();
+
+  // --- DOM REFERENCES ---
+  const $ = id => document.getElementById(id);
+  const el = {
+    stockPill: $("stockPill"),
+    spBtn: $("spBtn"),
+    bCount: $("bCount"),
+    seedLabel: $("seedLabel"),
+    deckLabel: $("deckLabel"),
+    cardShell: $("cardShell"),
+    frontFace: $("frontFace"),
+    backFace: $("backFace"),
+    backBody: $("backBody"),
+    coverTapArea: $("coverTapArea"),
+    cImg: $("cImg"),
+    cMatch: $("cMatch"),
+    cTag2: $("cTag2"),
+    cTitle: $("cTitle"),
+    cArtist: $("cArtist"),
+    cMeta: $("cMeta"),
+    swipeBadge: $("swipeBadge"),
+    wave: $("wave"),
+    bSrc: $("bSrc"),
+    bLufs: $("bLufs"),
+    bDr: $("bDr"),
+    bBpm: $("bBpm"),
+    bMel: $("bMel"),
+    bEqTxt: $("bEqTxt"),
+    bCent: $("bCent"),
+    eqL: $("eqL"),
+    eqM: $("eqM"),
+    eqH: $("eqH"),
+    bComp: $("bComp"),
+    bEng: $("bEng"),
+    bObs: $("bObs"),
+    bInst: $("bInst"),
+    bNote: $("bNote"),
+    playBtn: $("playBtn"),
+    rewBtn: $("rewBtn"),
+    seekWrap: $("seekWrap"),
+    seekFill: $("seekFill"),
+    timeTxt: $("timeTxt"),
+    audioStatus: $("audioStatus"),
+    openSpLink: $("openSpLink"),
+    chaosSlider: $("chaosSlider"),
+    chaosVal: $("chaosVal"),
+    globalDrop: $("globalDrop"),
+    dropZone: $("dropZone"),
+    modalStockCount: $("modalStockCount"),
+    btnResetShelf: $("btnResetShelf"),
+    jsonFile: $("jsonFile"),
+    jsonPaste: $("jsonPaste"),
+    seedInput: $("seedInput"),
+    redirUri: $("redirUri"),
+    clientIdInput: $("clientIdInput"),
+    spStatusTxt: $("spStatusTxt"),
+    mBCount: $("mBCount"),
+    basketList: $("basketList"),
+    tasteBody: $("tasteBody"),
+    toast: $("toast")
   };
-}
 
-function scoreTrack(t,prof){
-  let score=50;
-  if(prof.hasModel){
-    const dLufs=Math.min(1,Math.abs((t.lufs??-12)-prof.lufs)/8);
-    const dDr=Math.min(1,Math.abs((t.dynamic_range??9)-prof.dr)/7);
-    const dMel=Math.min(1,Math.abs((t.melody_score??50)-prof.mel)/55);
-    const dBpm=Math.min(1,Math.abs((t.bpm??110)-prof.bpm)/55);
-    const eq=Array.isArray(t.eq)&&t.eq.length===3?t.eq:[35,45,20];
-    const dEq=Math.min(1,(Math.abs(eq[0]-prof.eq[0])+Math.abs(eq[1]-prof.eq[1])+Math.abs(eq[2]-prof.eq[2]))/80);
-    const acSim=1-(dLufs*0.26+dDr*0.24+dMel*0.20+dEq*0.18+dBpm*0.12);
-
-    let credBonus=0;
-    (t.instruments||[]).forEach(i=>{if(prof.instW[i])credBonus+=Math.max(-6,Math.min(12,prof.instW[i]*2.5))});
-    if(t.engineer&&prof.engW[t.engineer])credBonus+=Math.max(-5,Math.min(12,prof.engW[t.engineer]*3));
-    if(t.composer&&prof.compW[t.composer])credBonus+=Math.max(-5,Math.min(10,prof.compW[t.composer]*3));
-    score=Math.round(Math.max(5,Math.min(99,acSim*82+10+credBonus)));
+  function toast(msg) {
+    el.toast.textContent = msg;
+    el.toast.style.display = "block";
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.toast.style.display = "none"; }, 2800);
   }
-  if(seedQuery){
-    const q=seedQuery.toLowerCase();
-    const hit=JSON.stringify(t).toLowerCase().includes(q);
-    score=hit?Math.min(99,score+28):Math.max(5,score-12);
+
+  function openModal(id) {
+    const m = $(id);
+    if (m) m.classList.add("open");
   }
-  return score;
-}
 
-function buildSmartDeck(){
-  const prof=computeTasteProfile();
-  const seenIds=new Set(logs.slice(-Math.max(0,shelf.length-3)).map(l=>l.track_id));
-  const cRatio=chaos/100;
-  const scored=shelf.map(t=>{
-    const m=scoreTrack(t,prof);
-    const novelty=seenIds.has(t.id)?-30:15;
-    // chaos=0 -> pure taste match, chaos=100 -> pure random exploration
-    const blend=m*(1-cRatio)+(Math.random()*100)*cRatio+novelty;
-    return {...t,_match:m,_rank:blend};
-  });
-  scored.sort((a,b)=>b._rank-a._rank);
-  return scored;
-}
+  function closeModal(id) {
+    const m = $(id);
+    if (m) m.classList.remove("open");
+  }
 
-let deck=buildSmartDeck();
+  function isAnyModalOpen() {
+    return Boolean(document.querySelector(".modal.open"));
+  }
 
-function makeCoverSvg(t){
-  const hue=Math.abs([...(t.title||"X")].reduce((a,c)=>a+c.charCodeAt(0)*17,0))%360;
-  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><rect width="400" height="400" fill="#111"/><circle cx="200" cy="200" r="155" fill="none" stroke="hsl(${hue},85%,55%)" stroke-width="18"/><circle cx="200" cy="200" r="105" fill="none" stroke="#facc15" stroke-width="4" stroke-dasharray="14 8"/><circle cx="200" cy="200" r="42" fill="hsl(${hue},85%,55%)"/><circle cx="200" cy="200" r="10" fill="#000"/><text x="24" y="376" fill="#fff" font-family="monospace" font-size="18" font-weight="bold">${(t.label||"INDIE").slice(0,18).toUpperCase()}</text></svg>`;
-  return "data:image/svg+xml;utf8,"+encodeURIComponent(svg);
-}
+  function formatSec(sec) {
+    const s = Math.max(0, Math.floor(sec || 0));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+  }
 
-function renderCard(autoPlay=true){
-  if(!deck.length)deck=buildSmartDeck();
-  if(idx>=deck.length){deck=buildSmartDeck();idx=0}
-  const t=deck[idx];
-  currentTrack=t;
-  flipped=false;cardStartMs=Date.now();
-  document.getElementById("card").classList.remove("flipped");
-  document.getElementById("cardDrag").style.transform="";
-  document.getElementById("backBody").scrollTop=0;
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
 
-  const prof=computeTasteProfile();
-  document.getElementById("deckLabel").textContent=`STOCK: ${shelf.length} // #${idx+1}`;
-  document.getElementById("seedLabel").textContent=seedQuery?`SEED: ${seedQuery.slice(0,13)}`:(prof.hasModel?`AI-FREE TASTE SYNC`:`MODE: RANDOM DIG`);
-  document.getElementById("bCount").textContent=basket.length;
+  // --- STEP 5: TASTE LEARNING & SMART RANKING ---
+  function computeTasteProfile() {
+    let wSum = 0, lufsSum = 0, drSum = 0, bpmSum = 0, melSum = 0, centSum = 0;
+    let eqL = 0, eqM = 0, eqH = 0;
+    const instW = {}, engW = {}, compW = {};
+    const trackMap = new Map(shelf.map(t => [t.id, t]));
+    let keepCnt = 0, skipCnt = 0;
 
-  const img=document.getElementById("cImg");
-  img.onerror=()=>{img.src=makeCoverSvg(t)};
-  img.src=t.cover||t.artwork||t.artwork_url||makeCoverSvg(t);
+    for (const l of logs) {
+      let w = 0;
+      if (l.action === "keep") { w = 3.0; keepCnt++; }
+      else if (l.action === "next") { w = (l.listen_ms || 0) >= 8000 ? 0.9 : 0.15; }
+      else if (l.action === "skip") { w = (l.listen_ms || 0) < 3500 ? -1.8 : -0.7; skipCnt++; }
+      if (l.flipped && w > 0) w += 0.5;
 
-  const mBadge=document.getElementById("cMatch");
-  if(chaos>=90){mBadge.textContent="CHAOS DIG";mBadge.style.background="var(--yellow)"}
-  else if(prof.hasModel||seedQuery){mBadge.textContent=`MATCH ${t._match}%`;mBadge.style.background=t._match>=75?"var(--green)":"var(--yellow)"}
-  else{mBadge.textContent=`LEARNING (${logs.length})`;mBadge.style.background="var(--yellow)"}
+      const ref = trackMap.get(l.track_id) || l;
+      if (w > 0) {
+        wSum += w;
+        lufsSum += (ref.lufs ?? -12) * w;
+        drSum += (ref.dynamic_range ?? 9) * w;
+        bpmSum += (ref.bpm ?? 110) * w;
+        melSum += (ref.melody_score ?? 50) * w;
+        centSum += (ref.centroid ?? 1800) * w;
+        const eq = (Array.isArray(ref.eq) && ref.eq.length === 3) ? ref.eq : [35, 45, 20];
+        eqL += eq[0] * w; eqM += eq[1] * w; eqH += eq[2] * w;
+      }
+      if (Array.isArray(ref.instruments)) {
+        for (const inst of ref.instruments) instW[inst] = (instW[inst] || 0) + w;
+      }
+      if (ref.engineer && !String(ref.engineer).includes("Independent")) {
+        engW[ref.engineer] = (engW[ref.engineer] || 0) + w;
+      }
+      if (ref.composer) {
+        compW[ref.composer] = (compW[ref.composer] || 0) + w;
+      }
+    }
 
-  document.getElementById("cTag2").textContent=`${t.lufs??-12.0} LUFS`;
-  document.getElementById("cObsTxt").textContent=`OBSCURITY ${t.obscurity||90}%`;
-  document.getElementById("cTitle").textContent=t.title;
-  document.getElementById("cArtist").textContent=t.artist;
-  document.getElementById("cMeta").textContent=`${t.album||"SINGLE"} // ${t.year||"----"} // ${t.label||"INDIE"}`;
+    const hasModel = wSum >= 1.0;
+    const topOf = obj => Object.entries(obj).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 6);
 
-  document.getElementById("bSrc").textContent=t.analyzed?"REAL MEASURED":(t.source||"ARCHIVE");
-  document.getElementById("bLufs").textContent=`${t.lufs??-12.0}`;
-  document.getElementById("bDr").textContent=`${t.dynamic_range??9.0} dB`;
-  document.getElementById("bBpm").textContent=`${t.bpm||120}`;
-  document.getElementById("bMel").textContent=`${t.melody_score??50}/100`;
+    return {
+      hasModel,
+      totalLogs: logs.length,
+      keepCnt,
+      skipCnt,
+      lufs: hasModel ? Number((lufsSum / wSum).toFixed(1)) : -12.0,
+      dr: hasModel ? Number((drSum / wSum).toFixed(1)) : 9.5,
+      bpm: hasModel ? Math.round(bpmSum / wSum) : 110,
+      mel: hasModel ? Math.round(melSum / wSum) : 50,
+      cent: hasModel ? Math.round(centSum / wSum) : 1800,
+      eq: hasModel ? [Math.round(eqL / wSum), Math.round(eqM / wSum), Math.round(eqH / wSum)] : [35, 45, 20],
+      instW, engW, compW,
+      topInst: topOf(instW),
+      topEng: topOf(engW),
+      topComp: topOf(compW)
+    };
+  }
 
-  const eq=Array.isArray(t.eq)&&t.eq.length===3?t.eq:[35,45,20];
-  document.getElementById("bEqTxt").textContent=`LOW ${eq[0]}% / MID ${eq[1]}% / HIGH ${eq[2]}%`;
-  document.getElementById("bCent").textContent=`${t.centroid||1800} Hz`;
-  document.getElementById("eqL").style.width=eq[0]+"%";
-  document.getElementById("eqM").style.width=eq[1]+"%";
-  document.getElementById("eqH").style.width=eq[2]+"%";
+  function scoreTrack(t, prof) {
+    let score = 50;
+    if (prof.hasModel) {
+      const dLufs = Math.min(1, Math.abs((t.lufs ?? -12) - prof.lufs) / 8);
+      const dDr = Math.min(1, Math.abs((t.dynamic_range ?? 9) - prof.dr) / 7);
+      const dMel = Math.min(1, Math.abs((t.melody_score ?? 50) - prof.mel) / 55);
+      const dBpm = Math.min(1, Math.abs((t.bpm ?? 110) - prof.bpm) / 55);
+      const eq = (Array.isArray(t.eq) && t.eq.length === 3) ? t.eq : [35, 45, 20];
+      const dEq = Math.min(1, (Math.abs(eq[0] - prof.eq[0]) + Math.abs(eq[1] - prof.eq[1]) + Math.abs(eq[2] - prof.eq[2])) / 80);
+      const acousticSim = 1 - (dLufs * 0.26 + dDr * 0.24 + dMel * 0.20 + dEq * 0.18 + dBpm * 0.12);
+let credBonus = 0;
+      for (const inst of (t.instruments || [])) {
+        if (prof.instW[inst]) credBonus += Math.max(-6, Math.min(12, prof.instW[inst] * 2.5));
+      }
+      if (t.engineer && prof.engW[t.engineer]) credBonus += Math.max(-5, Math.min(12, prof.engW[t.engineer] * 3));
+      if (t.composer && prof.compW[t.composer]) credBonus += Math.max(-5, Math.min(10, prof.compW[t.composer] * 3));
 
-  document.getElementById("bComp").textContent=t.composer||t.artist;
-  document.getElementById("bEng").textContent=t.engineer||t.mastering_engineer||"Independent";
-  document.getElementById("bNote").textContent=t.pop_note||"ディグ向けセレクトトラック。";
-  document.getElementById("bInst").innerHTML=(t.instruments||["Synth","Drums"]).map(i=>`<span class="tag">${i}</span>`).join("");
+      score = Math.round(Math.max(5, Math.min(99, acousticSim * 82 + 10 + credBonus)));
+    }
 
-  drawWave(t.waveform||[],t.melody_curve||[]);
-  loadTrackAudio(t,autoPlay);
-  prefetchNext();
-}
+    if (seedQuery) {
+      const q = seedQuery.toLowerCase();
+      const hay = `${t.title} ${t.artist} ${t.album} ${t.label} ${t.composer} ${t.engineer} ${(t.instruments || []).join(" ")} ${t.pop_note}`.toLowerCase();
+      score = hay.includes(q) ? Math.min(99, score + 30) : Math.max(5, score - 12);
+    }
+    return score;
+  }
 
-function drawWave(arr,melody){
-  const cv=document.getElementById("wave"),ctx=cv.getContext("2d");
-  ctx.fillStyle="#050505";ctx.fillRect(0,0,cv.width,cv.height);
-  const bars=arr.length?arr:Array.from({length:32},()=>.4);
-  const w=cv.width/bars.length;
-  bars.forEach((v,i)=>{
-    const h=Math.max(4,v*(cv.height-10));
-    ctx.fillStyle="#52525b";
-    ctx.fillRect(i*w+2,(cv.height-h)/2,w-4,h);
-  });
-  if(melody&&melody.length>1){
-    ctx.beginPath();ctx.strokeStyle="#facc15";ctx.lineWidth=2.5;
-    melody.forEach((v,i)=>{
-      const x=(i/(melody.length-1))*(cv.width-12)+6;
-      const y=cv.height-6-(v*(cv.height-12));
-      if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+  function buildSmartDeck() {
+    const prof = computeTasteProfile();
+    const recentCount = Math.max(0, Math.min(logs.length, shelf.length - 3));
+    const recentIds = new Set(logs.slice(-recentCount).map(l => l.track_id));
+    const cRatio = chaos / 100;
+
+    const scored = shelf.map(t => {
+      const match = scoreTrack(t, prof);
+      const novelty = recentIds.has(t.id) ? -28 : 14;
+      const rank = match * (1 - cRatio) + (Math.random() * 100) * cRatio + novelty;
+      return { ...t, _match: match, _rank: rank };
     });
-    ctx.stroke();
+
+    scored.sort((a, b) => b._rank - a._rank);
+    return scored;
   }
-}
 
-// --- REAL-TIME MOBILE-SAFE AUDIO ENGINE ---
-function updatePlayBtnUI(){
-  const btn=document.getElementById("playBtn");
-  if(isPlaying){btn.textContent="❚❚ PAUSE";btn.className="btn-g"}
-  else{btn.textContent="▶ PLAY";btn.className="btn-y"}
-}
-
-function setProgressUI(curSec,durSec){
-  const d=durSec>0?durSec:30;
-  const pct=Math.max(0,Math.min(100,(curSec/d)*100));
-  document.getElementById("progBar").style.width=pct+"%";
-  const s=Math.floor(curSec);
-  document.getElementById("timeTxt").textContent=`00:${String(s).padStart(2,"0")}`;
-}
-
-function stopAllAudio(){
-  audioEl.pause();
-  clearInterval(synthTimer);synthTimer=null;
-  isPlaying=false;synthPausedAt=0;
-  setProgressUI(0,30);updatePlayBtnUI();
-}
-
-function loadTrackAudio(t,autoPlay){
-  stopAllAudio();
-  const url=t.preview_url||t.audio_url||"";
-  if(url){
-    playMode="audio";
-    audioEl.src=url;
-    audioEl.currentTime=0;
-    if(autoPlay)attemptAudioPlay();
-  }else{
-    playMode="synth";
-    if(autoPlay)startSynth(t,0);
+  // --- COVER SVG FALLBACK ---
+  function makeCoverSvg(t) {
+    const seed = [...String(t.title || "DIG")].reduce((a, c) => a + c.charCodeAt(0) * 17, 0);
+    const hue = Math.abs(seed) % 360;
+    const labelText = String(t.label || "INDIE").slice(0, 18).toUpperCase().replace(/[<>&"]/g, "");
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><rect width="400" height="400" fill="#101012"/><circle cx="200" cy="200" r="154" fill="none" stroke="hsl(${hue},82%,54%)" stroke-width="18"/><circle cx="200" cy="200" r="102" fill="none" stroke="#facc15" stroke-width="4" stroke-dasharray="14 8"/><circle cx="200" cy="200" r="42" fill="hsl(${hue},82%,54%)"/><circle cx="200" cy="200" r="10" fill="#000"/><text x="20" y="376" fill="#fff" font-family="monospace" font-size="18" font-weight="bold">${labelText}</text></svg>`;
+    return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
   }
-}
 
-function attemptAudioPlay(){
-  const p=audioEl.play();
-  if(p&&p.then){
-    p.then(()=>{isPlaying=true;updatePlayBtnUI()}).catch(()=>{isPlaying=false;updatePlayBtnUI()});
-  }
-}
+  // --- WAVEFORM + MELODY + PLAYHEAD CANVAS ---
+  function drawWave(arr, melody, progressRatio = 0) {
+    const cv = el.wave;
+    const ctx = cv.getContext("2d");
+    if (!ctx) return;
+    const W = cv.width, H = cv.height;
+    ctx.fillStyle = "#050505";
+    ctx.fillRect(0, 0, W, H);
 
-function startSynth(t,offsetSec=0){
-  try{
-    if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();
-    if(actx.state==="suspended")actx.resume();
-    if(actx.state!=="running"){isPlaying=false;updatePlayBtnUI();return}
-    clearInterval(synthTimer);
-    synthStartMs=Date.now()-offsetSec*1000;
-    isPlaying=true;updatePlayBtnUI();
-    const stepMs=(60/(t.bpm||110)/2)*1000;
-    const base=[110,130.8,146.8,164.8,196][Math.abs((t.title||"A").charCodeAt(0))%5];
-    let step=0;
-    synthTimer=setInterval(()=>{
-      const el=(Date.now()-synthStartMs)/1000;
-      if(el>=30){stopAllAudio();return}
-      setProgressUI(el,30);
-      const o=actx.createOscillator(),g=actx.createGain();
-      o.type=step%4===0?"triangle":"sine";
-      o.frequency.value=base*[1,1.5,1.25,2,1.5,1,1.75,1.25][step%8];
-      g.gain.setValueAtTime(0.08,actx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+0.18);
-      o.connect(g);g.connect(actx.destination);
-      o.start();o.stop(actx.currentTime+0.19);step++;
-    },stepMs);
-  }catch(e){isPlaying=false;updatePlayBtnUI()}
-}
+    const bars = (Array.isArray(arr) && arr.length) ? arr : Array.from({ length: 32 }, () => 0.35);
+    const stepW = W / bars.length;
+    const playX = Math.max(0, Math.min(W, progressRatio * W));
 
-function togglePlay(){
-  if(!currentTrack)return;
-  if(playMode==="audio"){
-    if(audioEl.paused)attemptAudioPlay();
-    else{audioEl.pause();isPlaying=false;updatePlayBtnUI()}
-  }else{
-    if(isPlaying){synthPausedAt=(Date.now()-synthStartMs)/1000;clearInterval(synthTimer);isPlaying=false;updatePlayBtnUI()}
-    else startSynth(currentTrack,synthPausedAt);
-  }
-}
+    bars.forEach((v, i) => {
+      const val = Math.max(0.08, Math.min(1, Number(v) || 0.3));
+      const h = Math.max(4, val * (H - 10));
+      const x = i * stepW + 2;
+      ctx.fillStyle = (x <= playX && progressRatio > 0) ? "#a1a1aa" : "#3f3f46";
+      ctx.fillRect(x, (H - h) / 2, Math.max(2, stepW - 4), h);
+    });
 
-function seekAudio(ev){
-  const rect=document.getElementById("progWrap").getBoundingClientRect();
-  const ratio=Math.max(0,Math.min(1,(ev.clientX-rect.left)/rect.width));
-  if(playMode==="audio"){
-    const dur=(audioEl.duration&&isFinite(audioEl.duration))?audioEl.duration:30;
-    audioEl.currentTime=ratio*dur;
-    setProgressUI(audioEl.currentTime,dur);
-    if(audioEl.paused)attemptAudioPlay();
-  }else if(currentTrack){
-    synthPausedAt=ratio*30;setProgressUI(synthPausedAt,30);
-    startSynth(currentTrack,synthPausedAt);
-  }
-}
+    if (Array.isArray(melody) && melody.length > 1) {
+      ctx.beginPath();
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = 2.5;
+      melody.forEach((v, i) => {
+        const val = Math.max(0, Math.min(1, Number(v) || 0.5));
+        const x = (i / (melody.length - 1)) * (W - 12) + 6;
+        const y = H - 6 - (val * (H - 12));
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    }
 
-audioEl.addEventListener("timeupdate",()=>{
-  if(playMode!=="audio")return;
-  const dur=(audioEl.duration&&isFinite(audioEl.duration))?audioEl.duration:30;
-  setProgressUI(audioEl.currentTime,dur);
-});
-audioEl.addEventListener("playing",()=>{isPlaying=true;updatePlayBtnUI()});
-audioEl.addEventListener("pause",()=>{isPlaying=false;updatePlayBtnUI()});
-audioEl.addEventListener("ended",()=>{isPlaying=false;updatePlayBtnUI()});
-
-function prefetchNext(){
-  for(let i=1;i<=3;i++){
-    const nt=deck[(idx+i)%deck.length];
-    if(nt&&(nt.preview_url||nt.audio_url)&&!prefetchCache[nt.id]){
-      const a=new Audio();a.preload="auto";a.src=nt.preview_url||nt.audio_url;prefetchCache[nt.id]=a;
+    if (progressRatio > 0 && progressRatio < 1) {
+      ctx.fillStyle = "#ef4444";
+      ctx.fillRect(playX, 0, 2, H);
     }
   }
-}
 
-// --- FLIP & SWIPE (SEPARATED LAYERS FOR ANDROID CHROME) ---
-function toggleFlip(){
-  flipped=!flipped;
-  document.getElementById("card").classList.toggle("flipped",flipped);
-}
-
-let sx=0,sy=0,dragging=false,activePid=null;
-const wrap=document.getElementById("cardWrap"),dragEl=document.getElementById("cardDrag"),badge=document.getElementById("swipeBadge");
-
-wrap.addEventListener("pointerdown",e=>{
-  if(e.target.closest("button")||e.target.closest(".prog-wrap"))return;
-  if(flipped&&e.target.closest("#backBody"))return;
-  sx=e.clientX;sy=e.clientY;dragging=true;activePid=e.pointerId;
-  dragEl.style.transition="none";
-});
-wrap.addEventListener("pointermove",e=>{
-  if(!dragging||e.pointerId!==activePid)return;
-  const dx=e.clientX-sx,dy=e.clientY-sy;
-  dragEl.style.transform=`translate3d(${dx}px,${dy}px,0) rotate(${dx*0.04}deg)`;
-  if(dy<-55&&Math.abs(dy)>Math.abs(dx)){badge.textContent="KEEP ↑";badge.style.background="var(--yellow)";badge.style.color="#000";badge.style.opacity=1}
-  else if(dx<-55){badge.textContent="SKIP ←";badge.style.background="var(--red)";badge.style.color="#fff";badge.style.opacity=1}
-  else if(dx>55){badge.textContent="NEXT →";badge.style.background="#fff";badge.style.color="#000";badge.style.opacity=1}
-  else badge.style.opacity=0;
-});
-function endSwipe(e,cancelled){
-  if(!dragging||e.pointerId!==activePid)return;
-  dragging=false;activePid=null;badge.style.opacity=0;
-  dragEl.style.transition="transform .3s cubic-bezier(.2,.8,.2,1)";
-  dragEl.style.transform="";
-  if(cancelled)return;
-  const dx=e.clientX-sx,dy=e.clientY-sy;
-  if(Math.abs(dx)<18&&Math.abs(dy)<18){toggleFlip()}
-  else if(dy<-70&&Math.abs(dy)>Math.abs(dx))decide("keep");
-  else if(dx<-70)decide("skip");
-  else if(dx>70)decide("next");
-}
-wrap.addEventListener("pointerup",e=>endSwipe(e,false));
-wrap.addEventListener("pointercancel",e=>endSwipe(e,true));
-
-// --- ACTIONS & DIGGER STYLE ---
-function decide(action){
-  const t=deck[idx];
-  logs.push({track_id:t.id,title:t.title,artist:t.artist,action,listen_ms:Date.now()-cardStartMs,flipped,chaos,lufs:t.lufs,dynamic_range:t.dynamic_range,bpm:t.bpm,eq:t.eq,centroid:t.centroid,melody_score:t.melody_score,instruments:t.instruments,engineer:t.engineer,composer:t.composer,ts:new Date().toISOString()});
-  localStorage.setItem("dig_logs",JSON.stringify(logs));
-  if(action==="keep"){
-    if(!basket.some(x=>x.id===t.id)){basket.unshift(t);localStorage.setItem("dig_basket",JSON.stringify(basket));}
-    toast("KEPT & TASTE UPDATED!");syncTrackToSpotify(t);
+  // --- RELIABLE AUDIO ENGINE (NO UNWANTED SYNTH ON REAL TRACKS) ---
+  function setPlayUI(playing, statusText) {
+    isPlaying = playing;
+    if (playing) {
+      el.playBtn.textContent = "❚❚ PAUSE";
+      el.playBtn.className = "play-btn btn-g";
+    } else {
+      el.playBtn.textContent = "▶ PLAY";
+      el.playBtn.className = "play-btn btn-y";
+    }
+    if (statusText !== undefined) {
+      el.audioStatus.textContent = statusText;
+    }
   }
-  idx++;
-  if(idx>=deck.length){deck=buildSmartDeck();idx=0}
-  renderCard(true);
-}
 
-function onChaosChange(v){
-  chaos=Number(v);localStorage.setItem("dig_chaos",String(chaos));
-  document.getElementById("chaosVal").textContent=v;
-  const curId=deck[idx]?.id;
-  deck=buildSmartDeck();
-  const keepPos=deck.findIndex(x=>x.id===curId);
-  if(keepPos>0){const [item]=deck.splice(keepPos,1);deck.unshift(item)}
-  idx=0;
-  document.getElementById("cMatch").textContent=chaos>=90?"CHAOS DIG":`MATCH ${deck[0]._match}%`;
-}
+  function setProgressUI(curSec, durSec) {
+    const dur = (durSec && isFinite(durSec) && durSec > 0) ? durSec : 30;
+    const cur = Math.max(0, Math.min(dur, curSec || 0));
+    const ratio = cur / dur;
+    el.seekFill.style.width = `${(ratio * 100).toFixed(2)}%`;
+    el.timeTxt.textContent = `${formatSec(cur)}/${formatSec(dur)}`;
+    if (flipped && currentTrack) {
+      drawWave(currentTrack.waveform, currentTrack.melody_curve, ratio);
+    }
+  }
 
-function applySeed(){seedQuery=document.getElementById("seedInput").value.trim();localStorage.setItem("dig_seed",seedQuery);deck=buildSmartDeck();idx=0;closeModal("seedModal");renderCard(true)}
-function clearSeed(){seedQuery="";document.getElementById("seedInput").value="";localStorage.removeItem("dig_seed");deck=buildSmartDeck();idx=0;closeModal("seedModal");renderCard(true)}
+  function stopDemoSynth() {
+    if (synthTimer) {
+      clearInterval(synthTimer);
+      synthTimer = null;
+    }
+  }
 
-// --- JSON ACCUMULATION (MERGE MODE) ---
-function openLoadModal(){
-  resetArmed=false;document.getElementById("resetShelfBtn").textContent="RESET SHELF";
-  document.getElementById("stockCount").textContent=shelf.length;
-  openModal("loadModal");
-}
+  function stopAllAudio() {
+    stopDemoSynth();
+    try {
+      audioEl.pause();
+    } catch (e) {}
+    synthOffsetSec = 0;
+    setPlayUI(false);
+    setProgressUI(0, 30);
+  }
 
-function mergeLoadedShelf(arr){
-  if(!Array.isArray(arr)||!arr.length)return toast("INVALID SHELF JSON");
-  const isDemoOnly=shelf.every(t=>String(t.id).startsWith("demo_"));
-  const base=isDemoOnly?[]:[...shelf];
-  const map=new Map();
-  const keyOf=t=>t.id||`${(t.artist||"").toLowerCase()}::${(t.title||"").toLowerCase()}`;
-  base.forEach(t=>map.set(keyOf(t),t));
+  function startDemoSynth(t, fromSec = 0) {
+    try {
+      if (!synthCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) {
+          setPlayUI(false, "DEMO TRACK // +JSON で本物を読込");
+          return;
+        }
+        synthCtx = new AC();
+      }
+      if (synthCtx.state === "suspended") {
+        synthCtx.resume();
+      }
+      stopDemoSynth();
+      synthStartMs = Date.now() - fromSec * 1000;
+      setPlayUI(true, "DEMO TONE (+JSON で実音源を再生)");
 
-  let added=0,updated=0;
-  arr.forEach(t=>{
-    if(!t||!t.title||!t.artist)return;
-    const k=keyOf(t);
-    if(!map.has(k)){map.set(k,t);added++}
-    else if(t.analyzed&&!map.get(k).analyzed){map.set(k,t);updated++}
+      const stepMs = Math.max(120, (60 / (t.bpm || 110) / 2) * 1000);
+      const base = [110, 130.8, 146.8, 164.8, 196][Math.abs((t.title || "A").charCodeAt(0)) % 5];
+      let step = Math.floor((fromSec * 1000) / stepMs);
+
+      synthTimer = setInterval(() => {
+        const elapsed = (Date.now() - synthStartMs) / 1000;
+        if (elapsed >= 30) {
+          stopAllAudio();
+          el.audioStatus.textContent = "DEMO FINISHED // +JSON で実音源を再生";
+          return;
+        }
+        if (!isSeeking) setProgressUI(elapsed, 30);
+        if (synthCtx && synthCtx.state === "running") {
+          const o = synthCtx.createOscillator();
+          const g = synthCtx.createGain();
+          o.type = step % 4 === 0 ? "triangle" : "sine";
+          o.frequency.value = base * [1, 1.5, 1.25, 2, 1.5, 1, 1.75, 1.25][step % 8];
+          g.gain.setValueAtTime(0.06, synthCtx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, synthCtx.currentTime + 0.16);
+          o.connect(g);
+          g.connect(synthCtx.destination);
+          o.start();
+          o.stop(synthCtx.currentTime + 0.17);
+        }
+        step++;
+      }, stepMs);
+    } catch (e) {
+      setPlayUI(false, "DEMO TRACK // +JSON で実音源を読込");
+    }
+  }
+
+  function loadTrackAudio(t, autoPlay) {
+    stopAllAudio();
+    const url = extractPreviewUrl(t);
+
+    if (url) {
+      audioMode = "real";
+      audioEl.src = url;
+      audioEl.load();
+      el.audioStatus.textContent = "LOADING PREVIEW...";
+      if (autoPlay) {
+        attemptRealPlay();
+      } else {
+        setPlayUI(false, "TAP ▶ PLAY (OR SPACE) TO LISTEN");
+      }
+    } else if (isDemoTrack(t)) {
+      audioMode = "demo_synth";
+      audioEl.removeAttribute("src");
+      setPlayUI(false, "DEMO TRACK // +JSON で本物の試聴音源を読込");
+    } else {
+      audioMode = "none";
+      audioEl.removeAttribute("src");
+      setPlayUI(false, "NO PREVIEW URL // OPEN SPOTIFY ↗");
+    }
+  }
+
+  function attemptRealPlay() {
+    if (audioMode !== "real" || !audioEl.src) return;
+    const p = audioEl.play();
+    if (p && typeof p.then === "function") {
+      p.then(() => {
+        setPlayUI(true, "PLAYING REAL 30s PREVIEW");
+      }).catch(err => {
+        if (err && err.name === "NotAllowedError") {
+          setPlayUI(false, "AUTOPLAY BLOCKED → TAP ▶ PLAY");
+        } else {
+          setPlayUI(false, "PREVIEW EXPIRED/ERROR → OPEN SPOTIFY ↗");
+        }
+      });
+    }
+  }
+
+  function togglePlay() {
+    if (!currentTrack) return;
+    if (audioMode === "real") {
+      if (audioEl.paused || audioEl.ended) {
+        if (audioEl.ended) audioEl.currentTime = 0;
+        attemptRealPlay();
+      } else {
+        audioEl.pause();
+        setPlayUI(false, "PAUSED // SPACE OR ▶ TO RESUME");
+      }
+    } else if (audioMode === "demo_synth") {
+      if (isPlaying) {
+        synthOffsetSec = (Date.now() - synthStartMs) / 1000;
+        stopDemoSynth();
+        setPlayUI(false, "DEMO PAUSED // +JSON で実音源を読込");
+      } else {
+        startDemoSynth(currentTrack, synthOffsetSec);
+      }
+    } else {
+      toast("試聴URLがないため Spotify で開いてください");
+    }
+  }
+
+  function restartAudio() {
+    if (!currentTrack) return;
+    if (audioMode === "real") {
+      audioEl.currentTime = 0;
+      setProgressUI(0, audioEl.duration || 30);
+      attemptRealPlay();
+    } else if (audioMode === "demo_synth") {
+      synthOffsetSec = 0;
+      startDemoSynth(currentTrack, 0);
+    }
+  }
+
+  function seekToClientX(clientX, playAfter = false) {
+    const rect = el.seekWrap.getBoundingClientRect();
+    if (!rect.width) return;
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+
+    if (audioMode === "real") {
+      const dur = (audioEl.duration && isFinite(audioEl.duration) && audioEl.duration > 0) ? audioEl.duration : 30;
+      try { audioEl.currentTime = ratio * dur; } catch (e) {}
+      setProgressUI(ratio * dur, dur);
+      if (playAfter && audioEl.paused) attemptRealPlay();
+    } else if (audioMode === "demo_synth" && currentTrack) {
+      synthOffsetSec = ratio * 30;
+      setProgressUI(synthOffsetSec, 30);
+      if (playAfter || isPlaying) startDemoSynth(currentTrack, synthOffsetSec);
+    }
+  }
+
+  audioEl.addEventListener("timeupdate", () => {
+    if (audioMode !== "real" || isSeeking) return;
+    setProgressUI(audioEl.currentTime, audioEl.duration || 30);
+  });
+  audioEl.addEventListener("loadedmetadata", () => {
+    if (audioMode !== "real") return;
+    setProgressUI(audioEl.currentTime, audioEl.duration || 30);
+  });
+  audioEl.addEventListener("playing", () => {
+    if (audioMode === "real") setPlayUI(true, "PLAYING REAL 30s PREVIEW");
+  });
+  audioEl.addEventListener("pause", () => {
+    if (audioMode === "real" && !audioEl.ended) setPlayUI(false, "PAUSED");
+  });
+  audioEl.addEventListener("ended", () => {
+    if (audioMode === "real") {
+      setPlayUI(false, "PREVIEW ENDED // ↺ REPLAY OR SWIPE");
+      setProgressUI(audioEl.duration || 30, audioEl.duration || 30);
+    }
+  });
+  audioEl.addEventListener("error", () => {
+    if (audioMode === "real") {
+      setPlayUI(false, "URL EXPIRED/FAILED → OPEN SPOTIFY ↗");
+    }
   });
 
-  shelf=Array.from(map.values());
-  localStorage.setItem("dig_shelf",JSON.stringify(shelf));
-  deck=buildSmartDeck();idx=0;
-  closeModal("loadModal");renderCard(true);
-  toast(`+${added} NEW / ${updated} UPD (TOTAL: ${shelf.length})`);
-}
+  // Smooth progress refresh fallback for Android Chrome
+  setInterval(() => {
+    if (audioMode === "real" && isPlaying && !audioEl.paused && !isSeeking) {
+      setProgressUI(audioEl.currentTime, audioEl.duration || 30);
+    }
+  }, 200);
 
-function resetShelf(){
-  if(!resetArmed){resetArmed=true;document.getElementById("resetShelfBtn").textContent="TAP AGAIN TO WIPE";return}
-  shelf=[...DEFAULT_TRACKS];localStorage.setItem("dig_shelf",JSON.stringify(shelf));
-  deck=buildSmartDeck();idx=0;closeModal("loadModal");renderCard(false);toast("SHELF RESET TO DEMO");
-}
-
-function readJsonFile(f){
-  if(!f)return;
-  const r=new FileReader();
-  r.onload=()=>{try{mergeLoadedShelf(JSON.parse(r.result))}catch(e){toast("JSON FORMAT ERROR")}};
-  r.readAsText(f);
-}
-function handleJsonUpload(ev){readJsonFile(ev.target.files[0]);ev.target.value=""}
-function loadFromPaste(){
-  const txt=document.getElementById("jsonPaste").value.trim();
-  if(!txt)return toast("PASTE JSON FIRST");
-  try{mergeLoadedShelf(JSON.parse(txt));document.getElementById("jsonPaste").value=""}catch(e){toast("JSON FORMAT ERROR")}
-}
-async function loadFromRepo(){
-  try{
-    toast("FETCHING ./shelf_data.json...");
-    const r=await fetch("./shelf_data.json?t="+Date.now());
-    if(!r.ok)throw new Error("404");
-    mergeLoadedShelf(await r.json());
-  }catch(e){toast("shelf_data.json NOT FOUND IN REPO")}
-}
-
-const dz=document.getElementById("dropZone"),gd=document.getElementById("globalDrop");
-["dragenter","dragover"].forEach(ev=>{window.addEventListener(ev,e=>{e.preventDefault();gd.classList.add("show");dz.classList.add("over")})});
-["dragleave","drop"].forEach(ev=>{window.addEventListener(ev,e=>{e.preventDefault();if(ev==="drop"||e.target===document.documentElement||e.target===gd){gd.classList.remove("show");dz.classList.remove("over")}})});
-window.addEventListener("drop",e=>{
-  e.preventDefault();gd.classList.remove("show");dz.classList.remove("over");
-  const file=e.dataTransfer?.files?.[0];
-  if(file)readJsonFile(file);
-  else{const txt=e.dataTransfer?.getData("text");if(txt){try{mergeLoadedShelf(JSON.parse(txt))}catch(err){toast("DROP A .json FILE")}}}
-});
-
-// --- STEP 5: TASTE DIAGNOSIS MODAL ---
-function openTasteModal(){
-  const p=computeTasteProfile();
-  const body=document.getElementById("tasteBody");
-  if(!p.hasModel){
-    body.innerHTML=`<div class="diag-banner"><div class="diag-type">データ収集中 (${p.totalLogs}件)</div><div style="font-size:11px;color:var(--muted)">気になる曲を <b>KEEP（上スワイプ）</b> するか、数曲めくるとあなたの音圧・楽器・メロディの好みを自動診断します。</div></div>`;
-  }else{
-    const dynTag=p.dr>=10.5?"余白・生音重視":(p.dr<=7.0?"高音圧・密度重視":"バランス音圧派");
-    const eqTag=p.eq[0]>=42?"ディープ低音":(p.eq[2]>=24?"ブライト高音":"ウォーム中域");
-    const melTag=p.mel>=60?"メロディ派":"反復グルーヴ派";
-    const chips=arr=>arr.length?arr.map(([k,v])=>`<span class="tag">${k} (+${v.toFixed(1)})</span>`).join(""):"<span style='color:var(--muted)'>まだデータ収集中</span>";
-    body.innerHTML=`
-      <div class="diag-banner">
-        <div class="mono" style="font-size:10px;color:var(--muted)">YOUR ACOUSTIC SIGNATURE</div>
-        <div class="diag-type">${dynTag} × ${eqTag} × ${melTag}</div>
-        <div class="mono" style="font-size:10px">LOGS: ${p.totalLogs} (KEEP ${p.keepCnt} / SKIP ${p.skipCnt})</div>
-      </div>
-      <div class="spec-grid mono">
-        <div class="spec"><span class="spec-k">好みの音圧</span><span class="spec-v">${p.lufs} LUFS</span></div>
-        <div class="spec"><span class="spec-k">好みのDR</span><span class="spec-v">${p.dr} dB</span></div>
-        <div class="spec"><span class="spec-k">好みのBPM</span><span class="spec-v">${p.bpm}</span></div>
-        <div class="spec"><span class="spec-k">メロディ起伏</span><span class="spec-v">${p.mel}/100</span></div>
-      </div>
-      <div class="eq-box mono">
-        <div class="eq-head"><span>好みの帯域 LOW ${p.eq[0]}% / MID ${p.eq[1]}% / HIGH ${p.eq[2]}%</span><span>${p.cent} Hz</span></div>
-        <div class="eq-bar"><div class="eq-l" style="width:${p.eq[0]}%"></div><div class="eq-m" style="width:${p.eq[1]}%"></div><div class="eq-h" style="width:${p.eq[2]}%"></div></div>
-      </div>
-      <div class="cred-box"><b>反応しやすい楽器構成:</b><div class="tags">${chips(p.topInst)}</div></div>
-      <div class="cred-box"><b>刺さったエンジニア / 作曲家:</b><div class="tags">${chips([...p.topEng,...p.topComp].slice(0,6))}</div></div>
-      <button class="btn-r" onclick="resetLogs()">学習ログをリセット</button>
-    `;
+  function prefetchNext() {
+    for (let i = 1; i <= 2; i++) {
+      const nt = deck[(idx + i) % deck.length];
+      if (!nt) continue;
+      const url = extractPreviewUrl(nt);
+      if (url && !prefetchMap.has(nt.id)) {
+        const a = new Audio();
+        a.preload = "metadata";
+        a.src = url;
+        prefetchMap.set(nt.id, a);
+        if (prefetchMap.size > 12) {
+          const firstKey = prefetchMap.keys().next().value;
+          prefetchMap.delete(firstKey);
+        }
+      }
+    }
   }
-  openModal("tasteModal");
-}
-function resetLogs(){logs=[];localStorage.setItem("dig_logs","[]");deck=buildSmartDeck();idx=0;closeModal("tasteModal");renderCard(false);toast("TASTE PROFILE RESET")}
 
-// --- SPOTIFY PKCE OAUTH ---
-function getRedirectUri(){return location.origin+location.pathname}
-function openSpotifyModal(){document.getElementById("redirUri").value=getRedirectUri();document.getElementById("clientIdInput").value=localStorage.getItem("sp_client_id")||"";updateSpotifyUI();openModal("spModal")}
-function copyUri(){navigator.clipboard.writeText(getRedirectUri());toast("REDIRECT URI COPIED")}
-function updateSpotifyUI(){
-  const tok=localStorage.getItem("sp_token"),btn=document.getElementById("spBtn"),st=document.getElementById("spStatusTxt");
-  if(tok){btn.textContent="SP:ON";btn.className="btn-g";st.textContent="STATUS: CONNECTED (READY TO SYNC)"}
-  else{btn.textContent="SP:OFF";btn.className="btn-r";st.textContent="STATUS: NOT CONNECTED"}
-}
-function disconnectSpotify(){["sp_token","sp_playlist_id"].forEach(k=>localStorage.removeItem(k));updateSpotifyUI();toast("DISCONNECTED")}
-async function connectSpotify(){
-  const cid=document.getElementById("clientIdInput").value.trim();if(!cid)return toast("CLIENT ID REQUIRED");
-  localStorage.setItem("sp_client_id",cid);
-  const arr=new Uint8Array(32);crypto.getRandomValues(arr);
-  const ver=btoa(String.fromCharCode(...arr)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
-  localStorage.setItem("sp_verifier",ver);
-  const dig=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(ver));
-  const chal=btoa(String.fromCharCode(...new Uint8Array(dig))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
-  const p=new URLSearchParams({client_id:cid,response_type:"code",redirect_uri:getRedirectUri(),code_challenge_method:"S256",code_challenge:chal,scope:"playlist-modify-public playlist-modify-private user-read-private"});
-  location.href="https://accounts.spotify.com/authorize?"+p.toString();
-}
-async function handleOAuthCallback(){
-  const code=new URLSearchParams(location.search).get("code");if(!code)return;
-  const cid=localStorage.getItem("sp_client_id"),ver=localStorage.getItem("sp_verifier");if(!cid||!ver)return;
-  try{
-    const d=await fetch("https://accounts.spotify.com/api/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({client_id:cid,grant_type:"authorization_code",code,redirect_uri:getRedirectUri(),code_verifier:ver})}).then(r=>r.json());
-    if(d.access_token){localStorage.setItem("sp_token",d.access_token);history.replaceState({},document.title,getRedirectUri());toast("SPOTIFY CONNECTED!")}
-  }catch(e){}
-}
-async function syncTrackToSpotify(t){
-  const tok=localStorage.getItem("sp_token");if(!tok)return;
-  const h={Authorization:"Bearer "+tok,"Content-Type":"application/json"};
-  try{
-    const sr=await fetch(`https://api.spotify.com/v1/search?q=${encodeURIComponent(t.spotify_query||`${t.artist} ${t.title}`)}&type=track&limit=1`,{headers:h}).then(r=>r.json());
-    const uri=sr?.tracks?.items?.[0]?.uri;if(!uri)return toast("NOT FOUND ON SPOTIFY");
-    let pid=localStorage.getItem("sp_playlist_id");
-    if(!pid){
-      const pls=await fetch("https://api.spotify.com/v1/me/playlists?limit=20",{headers:h}).then(r=>r.json());
-      const found=(pls.items||[]).find(p=>p.name==="DIGSTATION BASKET");
-      if(found)pid=found.id;
-      else{const cr=await fetch("https://api.spotify.com/v1/me/playlists",{method:"POST",headers:h,body:JSON.stringify({name:"DIGSTATION BASKET",description:"Auto-curated via DIGSTATION",public:false})}).then(r=>r.json());pid=cr.id}
-      if(pid)localStorage.setItem("sp_playlist_id",pid);
+  // --- CARD RENDERING ---
+  function setFaceVisible(showBack) {
+    flipped = showBack;
+    if (showBack) {
+      el.frontFace.classList.add("is-hidden");
+      el.backFace.classList.remove("is-hidden");
+      el.backBody.scrollTop = 0;
+      if (currentTrack) {
+        const dur = (audioEl.duration && isFinite(audioEl.duration)) ? audioEl.duration : 30;
+        const ratio = audioMode === "real" ? (audioEl.currentTime / dur) : (synthOffsetSec / 30);
+        drawWave(currentTrack.waveform, currentTrack.melody_curve, ratio);
+      }
+    } else {
+      el.backFace.classList.add("is-hidden");
+      el.frontFace.classList.remove("is-hidden");
     }
-    if(pid){
-      let add=await fetch(`https://api.spotify.com/v1/playlists/${pid}/items`,{method:"POST",headers:h,body:JSON.stringify({uris:[uri]})});
-      if(!add.ok)await fetch(`https://api.spotify.com/v1/playlists/${pid}/tracks`,{method:"POST",headers:h,body:JSON.stringify({uris:[uri]})});
-      toast("ADDED TO SPOTIFY BASKET!");
+  }
+
+  let flipLock = false;
+  function toggleFlip() {
+    if (flipLock) return;
+    flipLock = true;
+    el.cardShell.classList.add("is-flipping");
+    setTimeout(() => {
+      setFaceVisible(!flipped);
+      el.cardShell.classList.remove("is-flipping");
+      setTimeout(() => { flipLock = false; }, 140);
+    }, 130);
+  }
+
+  function renderCard(autoPlay = true) {
+    if (!deck.length) deck = buildSmartDeck();
+    if (idx >= deck.length) {
+      deck = buildSmartDeck();
+      idx = 0;
     }
-  }catch(e){toast("SPOTIFY SYNC ERROR")}
-}
+    const t = deck[idx];
+    currentTrack = t;
+    cardStartMs = Date.now();
 
-function openBasket(){
-  document.getElementById("mBCount").textContent=basket.length;
-  document.getElementById("basketList").innerHTML=basket.length?basket.map(t=>`<div class="list-item"><div><b>${t.title}</b><br><span style="color:var(--muted);font-size:11px">${t.artist} (${t.lufs??-12} LUFS)</span></div><a href="https://open.spotify.com/search/${encodeURIComponent(t.artist+" "+t.title)}" target="_blank"><button class="btn-g">OPEN</button></a></div>`).join(""):"<div style='color:var(--muted)'>まだキープした曲はありません。</div>";
-  openModal("basketModal);
-}
-function clearBasket(){basket=[];localStorage.setItem("dig_basket","[]");document.getElementById("bCount").textContent="0";openBasket()}
-function exportLogs(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(logs,null,2)],{type:"application/json"}));a.download="digstation_logs.json";a.click()}
+    el.cardShell.style.transform = "";
+    el.swipeBadge.style.opacity = "0";
+    setFaceVisible(false);
 
-document.getElementById("chaosSlider").value=chaos;
-document.getElementById("chaosVal").textContent=chaos;
-(async()=>{await handleOAuthCallback();updateSpotifyUI();renderCard(false)})();
+    const prof = computeTasteProfile();
+    el.stockPill.innerHTML = `STOCK: <b>${shelf.length}</b>`;
+    el.bCount.textContent = String(basket.length);
+    el.deckLabel.textContent = `DECK: #${idx + 1} / ${deck.length}`;
+    el.seedLabel.textContent = seedQuery
+      ? `SEED: ${seedQuery.slice(0, 16)}`
+      : (prof.hasModel ? `TASTE SYNC (${prof.totalLogs} LOGS)` : `MODE: RANDOM DIG`);
+
+    el.cImg.onerror = () => { el.cImg.src = makeCoverSvg(t); };
+    el.cImg.src = t.cover ? t.cover : makeCoverSvg(t);
+
+    if (chaos >= 90) {
+      el.cMatch.textContent = "CHAOS DIG";
+      el.cMatch.className = "stk mono";
+    } else if (prof.hasModel || seedQuery) {
+      el.cMatch.textContent = `MATCH ${t._match}%`;
+      el.cMatch.className = t._match >= 75 ? "stk green mono" : "stk mono";
+    } else {
+      el.cMatch.textContent = isDemoTrack(t) ? "DEMO" : `OBSCURITY ${t.obscurity}%`;
+      el.cMatch.className = "stk mono";
+    }
+
+    el.cTag2.textContent = `${t.lufs} LUFS`;
+    el.cTitle.textContent = t.title;
+    el.cArtist.textContent = t.artist;
+    el.cMeta.textContent = `${t.album} // ${t.year} // ${t.label}`;
+
+    el.bSrc.textContent = t.analyzed ? "REAL MEASURED SPEC" : (t.source || "ARCHIVE SPEC");
+    el.bLufs.textContent = `${t.lufs}`;
+    el.bDr.textContent = `${t.dynamic_range} dB`;
+    el.bBpm.textContent = `${t.bpm}`;
+    el.bMel.textContent = `${t.melody_score}/100`;
+
+    const eq = (Array.isArray(t.eq) && t.eq.length === 3) ? t.eq : [35, 45, 20];
+    el.bEqTxt.textContent = `LOW ${eq[0]}% / MID ${eq[1]}% / HIGH ${eq[2]}%`;
+    el.bCent.textContent = `${t.centroid} Hz`;
+    el.eqL.style.width = `${eq[0]}%`;
+    el.eqM.style.width = `${eq[1]}%`;
+    el.eqH.style.width = `${eq[2]}%`;
+
+    el.bComp.textContent = t.composer;
+    el.bEng.textContent = t.engineer;
+    el.bObs.textContent = `${t.obscurity}%`;
+    el.bNote.textContent = t.pop_note;
+    el.bInst.innerHTML = (t.instruments || []).map(i => `<span class="tag">${escapeHtml(i)}</span>`).join("");
+
+    el.openSpLink.href = `https://open.spotify.com/search/${encodeURIComponent(t.spotify_query || `${t.artist} ${t.title}`)}`;
+
+    drawWave(t.waveform, t.melody_curve, 0);
+    loadTrackAudio(t, autoPlay);
+    prefetchNext();
+  }
+
+  // --- SWIPE GESTURE (FRONT FACE ONLY SO BACK SCROLL NEVER CONFLICTS) ---
+  let dragStartX = 0, dragStartY = 0, isDragging = false, dragMoved = false, pointerId = null;
+
+  el.frontFace.addEventListener("pointerdown", e => {
+    if (e.target.closest("button") || e.target.closest("a")) return;
+    isDragging = true;
+    dragMoved = false;
+    pointerId = e.pointerId;
+    dragStartX = e.clientX;
+    dragStartY = e.clientY;
+    el.cardShell.classList.add("is-dragging");
+  });
+
+  window.addEventListener("pointermove", e => {
+    if (!isDragging || e.pointerId !== pointerId) return;
+    const dx = e.clientX - dragStartX;
+    const dy = e.clientY - dragStartY;
+    if (Math.abs(dx) > 10 || Math.abs(dy) > 10) dragMoved = true;
+    if (!dragMoved) return;
+
+    el.cardShell.style.transform = `translate3d(${dx}px, ${dy}px, 0) rotate(${dx * 0.035}deg)`;
+    if (dy < -55 && Math.abs(dy) > Math.abs(dx)) {
+      el.swipeBadge.textContent = "KEEP ↑";
+      el.swipeBadge.style.background = "var(--yellow)";
+      el.swipeBadge.style.color = "#000";
+      el.swipeBadge.style.opacity = "1";
+    } else if (dx < -55) {
+      el.swipeBadge.textContent = "SKIP ←";
+      el.swipeBadge.style.background = "var(--red)";
+      el.swipeBadge.style.color = "#fff";
+      el.swipeBadge.style.opacity = "1";
+    } else if (dx > 55) {
+      el.swipeBadge.textContent = "NEXT →";
+      el.swipeBadge.style.background = "#fff";
+      el.swipeBadge.style.color = "#000";
+      el.swipeBadge.style.opacity = "1";
+    } else {
+      el.swipeBadge.style.opacity = "0";
+    }
+  });
+  function finishDrag(e, cancelled) {
+    if (!isDragging || e.pointerId !== pointerId) return;
+    isDragging = false;
+    pointerId = null;
+    el.cardShell.classList.remove("is-dragging");
+    el.swipeBadge.style.opacity = "0";
+    el.cardShell.style.transform = "";
+    if (cancelled) return;
+
+    const dx = e.clientX - dragStartX;
+    const dy = e.clientY - dragStartY;
+    if (!dragMoved && Math.abs(dx) < 16 && Math.abs(dy) < 16) {
+      if (e.target.closest("#coverTapArea")) toggleFlip();
+      return;
+    }
+    if (dy < -72 && Math.abs(dy) > Math.abs(dx)) decide("keep");
+    else if (dx < -72) decide("skip");
+    else if (dx > 72) decide("next");
+  }
+
+  window.addEventListener("pointerup", e => finishDrag(e, false));
+  window.addEventListener("pointercancel", e => finishDrag(e, true));
+
+  // --- SEEK BAR POINTER INTERACTION ---
+  el.seekWrap.addEventListener("pointerdown", e => {
+    e.stopPropagation();
+    isSeeking = true;
+    seekToClientX(e.clientX, false);
+    const onMove = ev => { if (isSeeking) seekToClientX(ev.clientX, false); };
+    const onUp = ev => {
+      if (isSeeking) {
+        isSeeking = false;
+        seekToClientX(ev.clientX, true);
+      }
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+  });
+
+  // --- DECISIONS & DIGGER STYLE ---
+  function decide(action) {
+    const t = currentTrack;
+    if (!t) return;
+
+    logs.push({
+      track_id: t.id,
+      title: t.title,
+      artist: t.artist,
+      action,
+      listen_ms: Date.now() - cardStartMs,
+      flipped,
+      chaos,
+      lufs: t.lufs,
+      dynamic_range: t.dynamic_range,
+      bpm: t.bpm,
+      eq: t.eq,
+      centroid: t.centroid,
+      melody_score: t.melody_score,
+      instruments: t.instruments,
+      engineer: t.engineer,
+      composer: t.composer,
+      ts: new Date().toISOString()
+    });
+    if (logs.length > 2000) logs = logs.slice(-2000);
+    safeSet("dig_logs", logs);
+
+    if (action === "keep") {
+      if (!basket.some(x => x.id === t.id)) {
+        basket.unshift(t);
+        safeSet("dig_basket", basket);
+      }
+      toast("KEPT & TASTE LEARNED!");
+      syncTrackToSpotify(t);
+    }
+
+    idx++;
+    if (idx >= deck.length) {
+      deck = buildSmartDeck();
+      idx = 0;
+    }
+    renderCard(true);
+  }
+
+  function onChaosChange(val) {
+    chaos = Number(val);
+    localStorage.setItem("dig_chaos", String(chaos));
+    el.chaosVal.textContent = String(chaos);
+
+    const curId = currentTrack ? currentTrack.id : null;
+    deck = buildSmartDeck();
+    if (curId) {
+      const pos = deck.findIndex(x => x.id === curId);
+      if (pos > 0) {
+        const [cur] = deck.splice(pos, 1);
+        deck.unshift(cur);
+      }
+    }
+    idx = 0;
+    if (deck[0]) {
+      const prof = computeTasteProfile();
+      el.cMatch.textContent = chaos >= 90 ? "CHAOS DIG" : (prof.hasModel || seedQuery ? `MATCH ${deck[0]._match}%` : el.cMatch.textContent);
+    }
+  }
+
+  // --- JSON ACCUMULATION (MERGE MODE) ---
+  function extractArrayFromJson(parsed) {
+    if (Array.isArray(parsed)) return parsed;
+    if (parsed && typeof parsed === "object") {
+      if (Array.isArray(parsed.tracks)) return parsed.tracks;
+      if (Array.isArray(parsed.shelf)) return parsed.shelf;
+      if (Array.isArray(parsed.items)) return parsed.items;
+      if (Array.isArray(parsed.data)) return parsed.data;
+    }
+    return null;
+  }
+
+  function mergeLoadedShelf(parsedData) {
+    const rawArr = extractArrayFromJson(parsedData);
+    if (!rawArr || !rawArr.length) {
+      toast("JSON形式が正しくありません");
+      return;
+    }
+
+    const incoming = rawArr.map((t, i) => normalizeTrack(t, i)).filter(Boolean);
+    if (!incoming.length) {
+      toast("有効な曲データが見つかりませんでした");
+      return;
+    }
+
+    const hasRealIncoming = incoming.some(t => !isDemoTrack(t));
+    const base = hasRealIncoming ? shelf.filter(t => !isDemoTrack(t)) : [...shelf];
+    const map = new Map();
+    const keyOf = t => `${t.artist.toLowerCase()}::${t.title.toLowerCase()}`;
+
+    for (const t of base) map.set(keyOf(t), t);
+
+    let added = 0, updated = 0;
+    for (const t of incoming) {
+      const k = keyOf(t);
+      const prev = map.get(k);
+      if (!prev) {
+        map.set(k, t);
+        added++;
+      } else {
+        // Always refresh preview_url (prevents expired Deezer URLs) and upgrade to analyzed specs
+        const mergedTrack = {
+          ...prev,
+          ...t,
+          preview_url: t.preview_url || prev.preview_url,
+          analyzed: Boolean(t.analyzed || prev.analyzed),
+          waveform: (t.waveform && t.waveform.length) ? t.waveform : prev.waveform,
+          melody_curve: (t.melody_curve && t.melody_curve.length) ? t.melody_curve : prev.melody_curve
+        };
+        map.set(k, mergedTrack);
+        updated++;
+      }
+    }
+
+    shelf = Array.from(map.values());
+    safeSet("dig_shelf", shelf);
+    deck = buildSmartDeck();
+    idx = 0;
+    closeModal("loadModal");
+    renderCard(true);
+    toast(`+${added}曲追加 / ${updated}曲更新 (合計 ${shelf.length}曲)`);
+  }
+
+  function readJsonFiles(fileList) {
+    if (!fileList || !fileList.length) return;
+    const files = Array.from(fileList);
+    let combined = [];
+    let done = 0;
+
+    files.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ""));
+          const arr = extractArrayFromJson(parsed);
+          if (arr) combined = combined.concat(arr);
+        } catch (e) {}
+        done++;
+        if (done === files.length) {
+          if (combined.length) mergeLoadedShelf(combined);
+          else toast("JSONの読み込みに失敗しました");
+        }
+      };
+      reader.onerror = () => {
+        done++;
+        if (done === files.length && combined.length) mergeLoadedShelf(combined);
+      };
+      reader.readAsText(file);
+    });
+  }
+
+  // Drag & Drop (counter-based so overlay never gets stuck)
+  let dragDepth = 0;
+  window.addEventListener("dragenter", e => {
+    e.preventDefault();
+    dragDepth++;
+    el.globalDrop.classList.add("show");
+    el.dropZone.classList.add("over");
+  });
+  window.addEventListener("dragover", e => {
+    e.preventDefault();
+  });
+  window.addEventListener("dragleave", e => {
+    e.preventDefault();
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (dragDepth === 0) {
+      el.globalDrop.classList.remove("show");
+      el.dropZone.classList.remove("over");
+    }
+  });
+  window.addEventListener("drop", e => {
+    e.preventDefault();
+    dragDepth = 0;
+    el.globalDrop.classList.remove("show");
+    el.dropZone.classList.remove("over");
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+      readJsonFiles(e.dataTransfer.files);
+    } else if (e.dataTransfer) {
+      const txt = e.dataTransfer.getData("text");
+      if (txt) {
+        try { mergeLoadedShelf(JSON.parse(txt)); }
+        catch (err) { toast(".json ファイルをドロップしてください"); }
+      }
+    }
+  });
+  el.globalDrop.addEventListener("click", () => {
+    dragDepth = 0;
+    el.globalDrop.classList.remove("show");
+    el.dropZone.classList.remove("over");
+  });
+
+  // --- MODALS CONTENT ---
+  function openLoadModal() {
+    resetArmed = false;
+    el.btnResetShelf.textContent = "RESET";
+    el.modalStockCount.textContent = String(shelf.length);
+    openModal("loadModal");
+  }
+
+  function openTasteModal() {
+    const p = computeTasteProfile();
+    if (!p.hasModel) {
+      el.tasteBody.innerHTML = `
+        <div class="diag-banner">
+          <div class="diag-type">データ収集中 (${p.totalLogs}件)</div>
+          <div style="font-size:11px;color:var(--muted);line-height:1.5">
+            気になる曲を <b>KEEP（上スワイプ）</b> するか数曲ディグると、あなたの好みの音圧・帯域バランス・メロディ起伏・楽器傾向を自動診断します。
+          </div>
+        </div>
+      `;
+    } else {
+      const dynTag = p.dr >= 10.5 ? "余白・生音重視" : (p.dr <= 7.0 ? "高音圧・密度重視" : "バランス音圧派");
+      const eqTag = p.eq[0] >= 42 ? "ディープ低音" : (p.eq[2] >= 24 ? "ブライト高音" : "ウォーム中域");
+      const melTag = p.mel >= 60 ? "メロディ起伏派" : "反復グルーヴ派";
+      const chips = arr => arr.length
+        ? arr.map(([k, v]) => `<span class="tag">${escapeHtml(k)} (+${v.toFixed(1)})</span>`).join("")
+        : `<span style="color:var(--muted)">まだデータ収集中</span>`;
+
+      el.tasteBody.innerHTML = `
+        <div class="diag-banner">
+          <div class="mono" style="font-size:10px;color:var(--muted)">YOUR ACOUSTIC SIGNATURE</div>
+          <div class="diag-type">${dynTag} × ${eqTag} × ${melTag}</div>
+          <div class="mono" style="font-size:10px">LOGS: ${p.totalLogs} (KEEP ${p.keepCnt} / SKIP ${p.skipCnt})</div>
+        </div>
+        <div class="spec-grid mono">
+          <div class="spec"><span class="spec-k">好みの音圧</span><span class="spec-v">${p.lufs}</span></div>
+          <div class="spec"><span class="spec-k">好みのDR</span><span class="spec-v">${p.dr} dB</span></div>
+          <div class="spec"><span class="spec-k">好みのBPM</span><span class="spec-v">${p.bpm}</span></div>
+          <div class="spec"><span class="spec-k">メロディ</span><span class="spec-v">${p.mel}/100</span></div>
+        </div>
+        <div class="eq-box mono">
+          <div class="eq-head"><span>LOW ${p.eq[0]}% / MID ${p.eq[1]}% / HIGH ${p.eq[2]}%</span><span>${p.cent} Hz</span></div>
+          <div class="eq-bar">
+            <div class="eq-l" style="width:${p.eq[0]}%"></div>
+            <div class="eq-m" style="width:${p.eq[1]}%"></div>
+            <div class="eq-h" style="width:${p.eq[2]}%"></div>
+          </div>
+        </div>
+        <div class="cred-box"><b>反応しやすい楽器構成:</b><div class="tags">${chips(p.topInst)}</div></div>
+        <div class="cred-box"><b>刺さったエンジニア / 作曲家:</b><div class="tags">${chips([...p.topEng, ...p.topComp].slice(0, 6))}</div></div>
+        <button id="btnResetLogs" class="btn-r" type="button">学習ログをリセット</button>
+      `;
+      const rBtn = $("btnResetLogs");
+      if (rBtn) {
+        rBtn.addEventListener("click", () => {
+          logs = [];
+          safeSet("dig_logs", []);
+          deck = buildSmartDeck();
+          idx = 0;
+          closeModal("tasteModal");
+          renderCard(false);
+          toast("TASTE PROFILE RESET");
+        });
+      }
+    }
+    openModal("tasteModal");
+  }
+
+  function openBasketModal() {
+    el.mBCount.textContent = String(basket.length);
+    if (!basket.length) {
+      el.basketList.innerHTML = `<div style="color:var(--muted)">まだキープした曲はありません。</div>`;
+    } else {
+      el.basketList.innerHTML = basket.map(t => `
+        <div class="list-item">
+          <div style="min-width:0;flex:1">
+            <div style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(t.title)}</div>
+            <div class="mono" style="color:var(--muted);font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(t.artist)} // ${t.lufs ?? -12} LUFS</div>
+          </div>
+          <a href="https://open.spotify.com/search/${encodeURIComponent(`${t.artist} ${t.title}`)}" target="_blank" rel="noopener">
+            <button class="btn-g" type="button">OPEN</button>
+          </a>
+        </div>
+      `).join("");
+    }
+    openModal("basketModal");
+  }
+
+  function downloadJson(filename, data) {
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  // --- SPOTIFY PKCE OAUTH ---
+  function getRedirectUri() {
+    return location.origin + location.pathname;
+  }
+
+  function updateSpotifyUI() {
+    const tok = localStorage.getItem("sp_token");
+    if (tok) {
+      el.spBtn.textContent = "SPOTIFY: ON";
+      el.spBtn.className = "btn-g";
+      el.spStatusTxt.textContent = "STATUS: CONNECTED (READY TO SYNC)";
+    } else {
+      el.spBtn.textContent = "SPOTIFY: OFF";
+      el.spBtn.className = "btn-r";
+      el.spStatusTxt.textContent = "STATUS: NOT CONNECTED";
+    }
+  }
+
+  async function connectSpotify() {
+    const cid = el.clientIdInput.value.trim();
+    if (!cid) { toast("CLIENT IDを入力してください"); return; }
+    localStorage.setItem("sp_client_id", cid);
+    const arr = new Uint8Array(32);
+    crypto.getRandomValues(arr);
+    const ver = btoa(String.fromCharCode(...arr)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    localStorage.setItem("sp_verifier", ver);
+    const dig = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ver));
+    const chal = btoa(String.fromCharCode(...new Uint8Array(dig))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    const p = new URLSearchParams({
+      client_id: cid,
+      response_type: "code",
+      redirect_uri: getRedirectUri(),
+      code_challenge_method: "S256",
+      code_challenge: chal,
+      scope: "playlist-modify-public playlist-modify-private user-read-private"
+    });
+    location.href = "https://accounts.spotify.com/authorize?" + p.toString();
+  }
+
+  async function handleOAuthCallback() {
+    const code = new URLSearchParams(location.search).get("code");
+    if (!code) return;
+    const cid = localStorage.getItem("sp_client_id");
+    const ver = localStorage.getItem("sp_verifier");
+    if (!cid || !ver) return;
+    try {
+      const res = await fetch("https://accounts.spotify.com/api/token", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          client_id: cid,
+          grant_type: "authorization_code",
+          code,
+          redirect_uri: getRedirectUri(),
+          code_verifier: ver
+        })
+      });
+      const d = await res.json();
+      if (d.access_token) {
+        localStorage.setItem("sp_token", d.access_token);
+        history.replaceState({}, document.title, getRedirectUri());
+        toast("SPOTIFY CONNECTED!");
+      }
+    } catch (e) {}
+  }
+
+  async function syncTrackToSpotify(t) {
+    const tok = localStorage.getItem("sp_token");
+    if (!tok) return;
+    const h = { Authorization: "Bearer " + tok, "Content-Type": "application/json" };
+    try {
+      const q = encodeURIComponent(t.spotify_query || `${t.artist} ${t.title}`);
+      const sRes = await fetch(`https://api.spotify.com/v1/search?q=${q}&type=track&limit=1`, { headers: h });
+      if (sRes.status === 401) {
+        localStorage.removeItem("sp_token");
+        updateSpotifyUI();
+        toast("SPOTIFY再接続が必要です");
+        return;
+      }
+      const sr = await sRes.json();
+      const uri = sr?.tracks?.items?.[0]?.uri;
+      if (!uri) { toast("SPOTIFYで見つかりませんでした"); return; }
+
+      let pid = localStorage.getItem("sp_playlist_id");
+      if (!pid) {
+        const pls = await fetch("https://api.spotify.com/v1/me/playlists?limit=20", { headers: h }).then(r => r.json());
+        const found = (pls.items || []).find(p => p.name === "DIGSTATION BASKET");
+        if (found) pid = found.id;
+        else {
+          const cr = await fetch("https://api.spotify.com/v1/me/playlists", {
+            method: "POST",
+            headers: h,
+            body: JSON.stringify({ name: "DIGSTATION BASKET", description: "Auto-curated via DIGSTATION", public: false })
+          }).then(r => r.json());
+          pid = cr.id;
+        }
+        if (pid) localStorage.setItem("sp_playlist_id", pid);
+      }
+
+      if (pid) {
+        let add = await fetch(`https://api.spotify.com/v1/playlists/${pid}/items`, {
+          method: "POST", headers: h, body: JSON.stringify({ uris: [uri] })
+        });
+        if (!add.ok) {
+          add = await fetch(`https://api.spotify.com/v1/playlists/${pid}/tracks`, {
+            method: "POST", headers: h, body: JSON.stringify({ uris: [uri] })
+          });
+        }
+        if (add.ok) toast("ADDED TO SPOTIFY BASKET!");
+      }
+    } catch (e) {
+      toast("SPOTIFY SYNC ERROR");
+    }
+  }
+
+  // --- EVENT BINDINGS ---
+  $("navSeed").addEventListener("click", () => {
+    el.seedInput.value = seedQuery;
+    openModal("seedModal");
+  });
+  $("navJson").addEventListener("click", openLoadModal);
+  $("navTaste").addEventListener("click", openTasteModal);
+  $("navBasket").addEventListener("click", openBasketModal);
+  el.spBtn.addEventListener("click", () => {
+    el.redirUri.value = getRedirectUri();
+    el.clientIdInput.value = localStorage.getItem("sp_client_id") || "";
+    updateSpotifyUI();
+    openModal("spModal");
+  });
+
+  document.querySelectorAll("[data-close]").forEach(btn => {
+    btn.addEventListener("click", () => closeModal(btn.getAttribute("data-close")));
+  });
+  document.querySelectorAll(".modal").forEach(m => {
+    m.addEventListener("click", e => { if (e.target === m) m.classList.remove("open"); });
+  });
+
+  $("btnFlipFront").addEventListener("click", toggleFlip);
+  $("btnFlipBack").addEventListener("click", toggleFlip);
+  el.playBtn.addEventListener("click", togglePlay);
+  el.rewBtn.addEventListener("click", restartAudio);
+  $("actSkip").addEventListener("click", () => decide("skip"));
+  $("actKeep").addEventListener("click", () => decide("keep"));
+  $("actNext").addEventListener("click", () => decide("next"));
+  el.chaosSlider.addEventListener("input", e => onChaosChange(e.target.value));
+
+  $("btnFileSelect").addEventListener("click", () => el.jsonFile.click());
+  el.jsonFile.addEventListener("change", e => {
+    readJsonFiles(e.target.files);
+    e.target.value = "";
+  });
+  $("btnLoadPaste").addEventListener("click", () => {
+    const txt = el.jsonPaste.value.trim();
+    if (!txt) { toast("テキストを貼り付けてください"); return; }
+    try {
+      mergeLoadedShelf(JSON.parse(txt));
+      el.jsonPaste.value = "";
+    } catch (e) {
+      toast("JSONの構文エラーです");
+    }
+  });
+  $("btnLoadRepo").addEventListener("click", async () => {
+    try {
+      toast("FETCHING ./shelf_data.json...");
+      const r = await fetch("./shelf_data.json?t=" + Date.now());
+      if (!r.ok) throw new Error("404");
+      mergeLoadedShelf(await r.json());
+    } catch (e) {
+      toast("GitHubリポジトリに shelf_data.json がありません");
+    }
+  });
+  $("btnExportShelf").addEventListener("click", () => {
+    downloadJson("digstation_shelf_backup.json", shelf);
+    toast("SHELF BACKUP EXPORTED");
+  });
+  el.btnResetShelf.addEventListener("click", () => {
+    if (!resetArmed) {
+      resetArmed = true;
+      el.btnResetShelf.textContent = "CONFIRM?";
+      return;
+    }
+    shelf = DEFAULT_TRACKS.map(t => ({ ...t }));
+    safeSet("dig_shelf", shelf);
+    deck = buildSmartDeck();
+    idx = 0;
+    closeModal("loadModal");
+    renderCard(false);
+    toast("SHELF RESET TO DEMO");
+  });
+$("btnApplySeed").addEventListener("click", () => {
+    seedQuery = el.seedInput.value.trim();
+    localStorage.setItem("dig_seed", seedQuery);
+    deck = buildSmartDeck();
+    idx = 0;
+    closeModal("seedModal");
+    renderCard(true);
+  });
+  $("btnClearSeed").addEventListener("click", () => {
+    seedQuery = "";
+    el.seedInput.value = "";
+    localStorage.removeItem("dig_seed");
+    deck = buildSmartDeck();
+    idx = 0;
+    closeModal("seedModal");
+    renderCard(true);
+  });
+
+  $("btnCopyUri").addEventListener("click", () => {
+    if (navigator.clipboard) navigator.clipboard.writeText(getRedirectUri()).catch(() => {});
+    toast("REDIRECT URI COPIED");
+  });
+  $("btnSpConnect").addEventListener("click", connectSpotify);
+  $("btnSpDisconnect").addEventListener("click", () => {
+    localStorage.removeItem("sp_token");
+    localStorage.removeItem("sp_playlist_id");
+    updateSpotifyUI();
+    toast("DISCONNECTED");
+  });
+
+  $("btnExportLogs").addEventListener("click", () => {
+    downloadJson("digstation_logs.json", logs);
+    toast("LOGS EXPORTED");
+  });
+  $("btnClearBasket").addEventListener("click", () => {
+    basket = [];
+    safeSet("dig_basket", []);
+    el.bCount.textContent = "0";
+    openBasketModal();
+    toast("BASKET CLEARED");
+  });
+
+  // --- DESKTOP KEYBOARD SHORTCUTS ---
+  window.addEventListener("keydown", e => {
+    if (isAnyModalOpen()) {
+      if (e.key === "Escape") document.querySelectorAll(".modal.open").forEach(m => m.classList.remove("open"));
+      return;
+    }
+    const tag = (document.activeElement && document.activeElement.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA") return;
+
+    if (e.code === "Space" || e.key === " ") {
+      e.preventDefault();
+      togglePlay();
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      decide("skip");
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      decide("keep");
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      decide("next");
+    } else if (e.key.toLowerCase() === "f") {
+      e.preventDefault();
+      toggleFlip();
+    } else if (e.key.toLowerCase() === "r") {
+      e.preventDefault();
+      restartAudio();
+    }
+  });
+
+  // --- BOOTSTRAP ---
+  (async () => {
+    el.chaosSlider.value = String(chaos);
+    el.chaosVal.textContent = String(chaos);
+    await handleOAuthCallback();
+    updateSpotifyUI();
+    deck = buildSmartDeck();
+    renderCard(false);
+  })();
+})();
 </script>
 </body>
 </html>
