@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>DIGSTATION // AUTO-DIG &amp; TASTE ENGINE</title>
-  <link rel="manifest" href="./manifest.json">
+<title>DIGSTATION // CONTEXT DIG &amp; LINER NOTES</title>
+<link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#0a0a0b">
 <style>
 :root {
@@ -14,9 +14,9 @@
   --ink: #f4f4f5;
   --muted: #a1a1aa;
   --yellow: #facc15;
+  --orange: #ff5a1f;
   --red: #ef4444;
   --green: #22c55e;
-  --cyan: #38bdf8;
   --border: 2px solid #f4f4f5;
   --border-dim: 1px solid #3f3f46;
   --shadow: 4px 4px 0 #000;
@@ -46,9 +46,7 @@ html, body {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-.is-hidden {
-  display: none !important;
-}
+.is-hidden { display: none !important; }
 
 .app {
   display: flex;
@@ -92,9 +90,10 @@ button:active { transform: translate(2px, 2px); }
 button:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .btn-y { background: var(--yellow); color: #000; border-color: #000; }
+.btn-o { background: var(--orange); color: #000; border-color: #000; }
 .btn-g { background: var(--green); color: #000; border-color: #000; }
 .btn-r { background: var(--red); color: #fff; border-color: #000; }
-.btn-c { background: var(--cyan); color: #000; border-color: #000; }
+.btn-drop { background: #180909; color: #fca5a5; border: 2px solid var(--red); }
 .btn-dim { background: #09090b; color: var(--muted); border: var(--border-dim); }
 
 /* HEADER */
@@ -143,7 +142,7 @@ header {
 
 .head-nav {
   display: grid;
-  grid-template-columns: 1.15fr 0.9fr 0.9fr 1.05fr;
+  grid-template-columns: 1.15fr 0.85fr 0.85fr 1.15fr;
   gap: 5px;
   padding: 6px 8px;
 }
@@ -193,11 +192,11 @@ header {
   flex-shrink: 0;
 }
 
-/* STAGE & CARD (STRICT TOUCH-ACTION NONE ON FRONT) */
+/* STAGE & CARD */
 .stage {
   flex: 1;
   min-height: 0;
-  padding: 9px 12px 7px;
+  padding: 8px 12px 6px;
   display: flex;
   align-items: stretch;
   justify-content: center;
@@ -233,13 +232,11 @@ header {
   position: relative;
 }
 
-.front-face {
-  touch-action: none;
-}
+.front-face { touch-action: none; }
 
 .cover-box {
   flex: 1;
-  min-height: 110px;
+  min-height: 105px;
   position: relative;
   background: #000;
   border-bottom: var(--border);
@@ -284,14 +281,30 @@ header {
 
 .stk.dark { background: #000; color: var(--yellow); border-color: var(--yellow); }
 .stk.green { background: var(--green); color: #000; border-color: #000; }
-.stk.cyan { background: var(--cyan); color: #000; border-color: #000; }
+.stk.orange { background: var(--orange); color: #000; border-color: #000; }
+
+.kept-stamp {
+  position: absolute;
+  bottom: 28px;
+  right: 10px;
+  background: var(--green);
+  color: #000;
+  border: 2px solid #000;
+  box-shadow: 3px 3px 0 #000;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  pointer-events: none;
+  z-index: 4;
+}
 
 .reason-strip {
   position: absolute;
   bottom: 0;
   left: 0;
   right: 0;
-  background: rgba(0, 0, 0, 0.78);
+  background: rgba(0, 0, 0, 0.82);
   color: #e4e4e7;
   padding: 3px 8px;
   font-size: 9.5px;
@@ -304,11 +317,11 @@ header {
 
 .swipe-badge {
   position: absolute;
-  top: 50%;
+  top: 48%;
   left: 50%;
   transform: translate(-50%, -50%);
-  padding: 8px 18px;
-  font-size: 20px;
+  padding: 8px 16px;
+  font-size: 18px;
   font-weight: 900;
   border: 3px solid #000;
   box-shadow: 4px 4px 0 #000;
@@ -322,9 +335,6 @@ header {
   flex-shrink: 0;
   padding: 8px 10px;
   background: var(--panel);
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
   touch-action: none;
 }
 
@@ -374,7 +384,7 @@ header {
   border: 2px solid var(--yellow);
 }
 
-/* BACK FACE */
+/* BACK FACE (RICH LINER NOTES) */
 .back-face { background: #101012; }
 
 .back-head {
@@ -409,65 +419,115 @@ header {
   gap: 8px;
 }
 
-canvas#wave {
-  width: 100%;
-  height: 58px;
-  background: #050505;
+.ln-section {
   border: var(--border-dim);
+  background: #09090b;
+  padding: 7px 8px;
+}
+
+.ln-head {
+  font-size: 9.5px;
+  font-weight: 900;
+  color: var(--orange);
+  letter-spacing: 0.06em;
+  margin-bottom: 4px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.ln-bio {
+  font-size: 11px;
+  line-height: 1.5;
+  color: #e4e4e7;
+}
+
+.ln-credits {
+  font-size: 11px;
+  line-height: 1.5;
+  color: #d4d4d8;
+}
+
+.album-strip {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding-bottom: 3px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.alb-card {
+  flex: 0 0 88px;
+  border: 1px solid #3f3f46;
+  background: #141416;
+  padding: 4px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.alb-card:active { border-color: var(--orange); }
+
+.alb-card img {
+  width: 78px;
+  height: 78px;
+  object-fit: cover;
+  background: #000;
   display: block;
 }
 
-.wave-legend {
-  display: flex;
-  justify-content: space-between;
+.alb-name {
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.alb-yr {
   font-size: 9px;
   color: var(--muted);
-  margin-top: 3px;
 }
 
-.spec-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 4px;
-}
-
-.spec {
-  border: var(--border-dim);
-  padding: 5px;
-  background: #09090b;
-}
-
-.spec-k { font-size: 9px; color: var(--muted); display: block; margin-bottom: 1px; }
-.spec-v { font-size: 11px; font-weight: 900; color: var(--yellow); white-space: nowrap; }
-.spec-v.dim { color: #71717a; }
-
-.eq-box { border: var(--border-dim); padding: 6px 7px; background: #09090b; }
-.eq-head { display: flex; justify-content: space-between; font-size: 9px; color: var(--muted); margin-bottom: 4px; }
-.eq-bar { display: flex; height: 10px; border: 1px solid #52525b; overflow: hidden; background: #18181b; }
-.eq-l { background: #ef4444; }
-.eq-m { background: #facc15; }
-.eq-h { background: #f4f4f5; }
-
-.cred-box { border: var(--border-dim); padding: 7px 8px; background: #09090b; font-size: 11px; line-height: 1.5; }
 .tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
 .tag { background: #27272a; color: #fff; padding: 2px 6px; font-size: 10px; border: 1px solid #52525b; }
-.tag.real { border-color: var(--cyan); color: #bae6fd; }
-.pop-note { border: 2px dashed var(--yellow); padding: 7px 8px; font-size: 11px; color: #fef08a; background: #18160c; line-height: 1.4; }
+.tag.hot { border-color: var(--orange); color: #fed7aa; }
+
+.ext-links {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+
+.ext-links a { text-decoration: none; display: block; }
+.ext-links button { width: 100%; padding: 7px 2px; font-size: 10px; }
+
+.pop-note {
+  border: 2px dashed var(--yellow);
+  padding: 7px 8px;
+  font-size: 11px;
+  color: #fef08a;
+  background: #18160c;
+  line-height: 1.4;
+}
 
 /* AUDIO DECK */
 .audio-deck {
   flex-shrink: 0;
-  margin: 0 12px 7px;
+  margin: 0 12px 6px;
   padding: 6px 9px;
   border: var(--border);
   background: #0d0d10;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
 }
 
 .deck-controls { display: flex; align-items: center; gap: 6px; }
-.play-btn { min-width: 78px; padding: 7px 6px; font-size: 11px; flex-shrink: 0; }
+.play-btn { min-width: 76px; padding: 7px 5px; font-size: 11px; flex-shrink: 0; }
 .rew-btn { padding: 7px 8px; font-size: 11px; flex-shrink: 0; }
 
 .seek-wrap {
@@ -481,7 +541,7 @@ canvas#wave {
 }
 
 .seek-fill { height: 100%; width: 0%; background: var(--yellow); pointer-events: none; }
-.time-txt { font-size: 10px; color: var(--ink); min-width: 64px; text-align: right; flex-shrink: 0; }
+.time-txt { font-size: 10px; color: var(--ink); min-width: 62px; text-align: right; flex-shrink: 0; }
 
 .deck-status-row {
   display: flex;
@@ -495,16 +555,21 @@ canvas#wave {
 .deck-status-row span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .deck-status-row a { color: var(--green); text-decoration: underline; font-weight: 800; flex-shrink: 0; }
 
-/* ACTIONS */
+/* 4-WAY ACTIONS */
 .actions {
   flex-shrink: 0;
   display: grid;
-  grid-template-columns: 1fr 1.35fr 1fr;
-  gap: 8px;
+  grid-template-columns: 0.9fr 1fr 1.25fr 0.95fr;
+  gap: 6px;
   padding: 0 12px 7px;
 }
 
-.actions button { padding: 11px 4px; font-size: 11px; box-shadow: 3px 3px 0 #000; }
+.actions button {
+  padding: 10px 2px;
+  font-size: 10.5px;
+  box-shadow: 3px 3px 0 #000;
+  white-space: nowrap;
+}
 
 /* DIGGER STYLE FADER */
 .fader-box {
@@ -562,8 +627,8 @@ input[type="range"]::-moz-range-thumb {
 
 .m-card {
   width: 100%;
-  max-width: 450px;
-  max-height: 88dvh;
+  max-width: 455px;
+  max-height: 89dvh;
   background: var(--panel);
   border: var(--border);
   box-shadow: 6px 6px 0 #000;
@@ -605,10 +670,28 @@ input[type="text"], textarea, select {
   -webkit-user-select: text;
 }
 
-.form-grid {
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.mode-tabs {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 5px;
+}
+
+.mode-tab {
+  padding: 7px 5px;
+  font-size: 10px;
+  background: #09090b;
+  color: var(--muted);
+  border: 1px solid #52525b;
+  text-align: center;
+}
+
+.mode-tab.active {
+  background: var(--orange);
+  color: #000;
+  border: 2px solid #000;
+  font-weight: 900;
 }
 
 .prog-box {
@@ -620,22 +703,11 @@ input[type="text"], textarea, select {
   gap: 6px;
 }
 
-.prog-track {
-  width: 100%;
-  height: 10px;
-  background: #18181b;
-  border: 1px solid #52525b;
-}
-
-.prog-fill {
-  height: 100%;
-  width: 0%;
-  background: var(--cyan);
-  transition: width 0.2s linear;
-}
+.prog-track { width: 100%; height: 10px; background: #18181b; border: 1px solid #52525b; }
+.prog-fill { height: 100%; width: 0%; background: var(--orange); transition: width 0.2s linear; }
 
 .log-box {
-  max-height: 110px;
+  max-height: 115px;
   overflow-y: auto;
   font-size: 10px;
   color: #a1a1aa;
@@ -685,12 +757,12 @@ input[type="text"], textarea, select {
   gap: 8px;
 }
 
-.diag-banner { border: 2px solid var(--yellow); background: #18160c; padding: 10px; text-align: center; }
+.diag-banner { border: 2px solid var(--orange); background: #1c100a; padding: 10px; text-align: center; }
 .diag-type { font-size: 14px; font-weight: 900; color: var(--yellow); margin: 3px 0; }
 
 .toast {
   position: fixed;
-  bottom: 84px;
+  bottom: 86px;
   left: 50%;
   transform: translateX(-50%);
   background: var(--yellow);
@@ -718,7 +790,7 @@ input[type="text"], textarea, select {
       <button id="spBtn" class="btn-r" type="button">SPOTIFY: OFF</button>
     </div>
     <div class="head-nav">
-      <button id="navAutoDig" class="btn-c" type="button">⚡ AUTO DIG</button>
+      <button id="navAutoDig" class="btn-o" type="button">⚡ AUTO DIG</button>
       <button id="navJson" class="btn-y" type="button">+JSON</button>
       <button id="navTaste" type="button">TASTE</button>
       <button id="navBasket" type="button">BASKET(<span id="bCount">0</span>)</button>
@@ -730,19 +802,21 @@ input[type="text"], textarea, select {
       <button id="navSeed" class="mini-btn" type="button">FILTER</button>
       <span id="seedLabel">NEXT: BALANCED MIX</span>
     </div>
-    <span id="deckLabel">UNPLAYED: 0</span>
+    <span id="deckLabel">未聴: 0</span>
   </div>
 
   <div class="stage">
     <div class="card-shell" id="cardShell">
+      <!-- FRONT FACE -->
       <div class="face front-face" id="frontFace">
         <div class="cover-box" id="coverTapArea">
           <img id="cImg" alt="Album artwork" draggable="false">
           <div class="stickers">
             <span class="stk mono" id="cMatch">RANDOM</span>
-            <span class="stk dark mono" id="cTag2">METADATA</span>
+            <span class="stk dark mono" id="cTag2">GENRE</span>
           </div>
-          <div class="reason-strip mono" id="cReason">タップで裏返し / 左右上でスワイプ</div>
+          <div class="kept-stamp mono is-hidden" id="cKeptStamp">★ KEPT</div>
+          <div class="reason-strip mono" id="cReason">タップで裏返し / ↑KEEP ↓DROP ←SKIP →NEXT</div>
           <div class="swipe-badge" id="swipeBadge">KEEP</div>
         </div>
         <div class="front-meta-area">
@@ -752,63 +826,73 @@ input[type="text"], textarea, select {
               <div class="t-artist" id="cArtist">---</div>
               <div class="t-meta mono" id="cMeta">GENRE // YEAR // ALBUM</div>
             </div>
-            <button id="btnFlipFront" class="flip-btn mono" type="button">FLIP ↻<br>SPEC</button>
+            <button id="btnFlipFront" class="flip-btn mono" type="button">FLIP ↻<br>LINER</button>
           </div>
         </div>
       </div>
 
+      <!-- BACK FACE (LINER NOTES / MEMBERS / CREDITS / ALBUMS / BIO) -->
       <div class="face back-face is-hidden" id="backFace">
         <div class="back-head mono">
-          <span class="back-title" id="bSrc">LINER NOTES</span>
+          <span class="back-title" id="bSrc">LINER NOTES // CREDITS</span>
           <button id="btnFlipBack" class="btn-y" type="button">FRONT ↻</button>
         </div>
         <div class="back-body" id="backBody">
-          <div id="waveSection">
-            <canvas id="wave" width="360" height="58"></canvas>
-            <div class="wave-legend mono">
-              <span id="waveLegendL">■ MEASURED WAVEFORM</span>
-              <span id="waveLegendR" style="color:var(--yellow)">━ MELODY CONTOUR</span>
+          <div class="ln-section">
+            <div class="ln-head mono">
+              <span>BACKGROUND // WIKIPEDIA</span>
+              <span id="linerStatus" style="color:var(--muted)">LOADING...</span>
+            </div>
+            <div class="ln-bio" id="linerBio">背景情報を取得中...</div>
+          </div>
+
+          <div class="ln-section">
+            <div class="ln-head mono"><span>MEMBERS &amp; CREDITS // MUSICBRAINZ</span></div>
+            <div class="ln-credits" id="linerCredits">メンバー・制作参加者を検索中...</div>
+          </div>
+
+          <div class="ln-section">
+            <div class="ln-head mono">
+              <span>RECOMMENDED ALBUMS</span>
+              <span style="color:var(--muted)">タップで周辺ディグ</span>
+            </div>
+            <div class="album-strip" id="linerAlbums">
+              <div style="font-size:10px;color:var(--muted)">関連アルバムを取得中...</div>
             </div>
           </div>
 
-          <div class="spec-grid mono">
-            <div class="spec"><span class="spec-k">LOUDNESS</span><span class="spec-v" id="bLufs">--</span></div>
-            <div class="spec"><span class="spec-k">DYN RANGE</span><span class="spec-v" id="bDr">--</span></div>
-            <div class="spec"><span class="spec-k">TEMPO</span><span class="spec-v" id="bBpm">--</span></div>
-            <div class="spec"><span class="spec-k">MELODY</span><span class="spec-v" id="bMel">--</span></div>
-          </div>
-
-          <div class="eq-box mono" id="eqBox">
-            <div class="eq-head">
-              <span id="bEqTxt">実測帯域: 未計測 (Colab解析で表示)</span>
-              <span id="bCent">--</span>
-            </div>
-            <div class="eq-bar">
-              <div class="eq-l" id="eqL" style="width:0%"></div>
-              <div class="eq-m" id="eqM" style="width:0%"></div>
-              <div class="eq-h" id="eqH" style="width:0%"></div>
+          <div class="ln-section">
+            <div class="ln-head mono"><span>TRACK SPEC &amp; DISCOVERY</span></div>
+            <div class="ln-credits">
+              <div><b>GENRE:</b> <span id="bGenre">---</span> // <b>YEAR:</b> <span id="bRelease" class="mono">----</span> // <span id="bDur" class="mono">--:--</span></div>
+              <div><b>ALBUM:</b> <span id="bAlbum">---</span></div>
+              <div><b>ROUTE:</b> <span id="bDisc" class="mono">---</span></div>
+              <div id="bAcousticWrap" class="mono is-hidden" style="color:var(--yellow);font-size:10px;margin-top:3px"></div>
+              <div class="tags" id="bTags"></div>
             </div>
           </div>
 
-          <div class="cred-box">
-            <div><b>GENRE:</b> <span id="bGenre">---</span></div>
-            <div><b>RELEASE:</b> <span id="bRelease" class="mono">----</span> // <b>TIME:</b> <span id="bDur" class="mono">--:--</span></div>
-            <div><b>ALBUM:</b> <span id="bAlbum">---</span></div>
-            <div><b>DISCOVERY:</b> <span id="bDisc" class="mono">---</span></div>
-            <div class="tags" id="bTags"></div>
+          <div class="pop-note" id="bNote">STAFF POP</div>
+
+          <button id="btnDigThisArtist" class="btn-o" style="width:100%;padding:8px" type="button">⚡ このアーティストの文脈を芋づる掘り</button>
+
+          <div class="ext-links">
+            <a id="linkSp" href="#" target="_blank" rel="noopener"><button class="btn-g" type="button">SPOTIFY ↗</button></a>
+            <a id="linkYt" href="#" target="_blank" rel="noopener"><button class="btn-r" type="button">YOUTUBE ↗</button></a>
+            <a id="linkBc" href="#" target="_blank" rel="noopener"><button class="btn-dim" type="button">BANDCAMP ↗</button></a>
           </div>
 
-          <div class="pop-note" id="bNote">LINER NOTE</div>
           <button id="btnFlipBottom" class="btn-dim mono" style="width:100%" type="button">[ タップしてジャケット面へ戻る ]</button>
         </div>
       </div>
     </div>
   </div>
 
+  <!-- PERMANENT AUDIO DECK -->
   <div class="audio-deck">
     <div class="deck-controls">
       <button id="playBtn" class="play-btn btn-y" type="button">▶ PLAY</button>
-      <button id="rewBtn" class="rew-btn" type="button" title="最初から再生 (R)">↺</button>
+      <button id="rewBtn" class="rew-btn" type="button" title="頭出し (R)">↺</button>
       <div class="seek-wrap" id="seekWrap" title="タップまたはドラッグでシーク">
         <div class="seek-fill" id="seekFill"></div>
       </div>
@@ -820,12 +904,15 @@ input[type="text"], textarea, select {
     </div>
   </div>
 
+  <!-- 4-WAY ACTIONS -->
   <div class="actions">
     <button id="actSkip" class="btn-r" type="button">← SKIP</button>
-    <button id="actKeep" class="btn-y" type="button">↑ KEEP + SP</button>
+    <button id="actDrop" class="btn-drop" type="button">↓ DROP</button>
+    <button id="actKeep" class="btn-y" type="button">↑ KEEP</button>
     <button id="actNext" type="button">→ NEXT</button>
   </div>
 
+  <!-- DIGGER STYLE FADER -->
   <div class="fader-box">
     <div class="fader-labels mono">
       <span>PURE SYNC (0%)</span>
@@ -841,28 +928,36 @@ input[type="text"], textarea, select {
   <div style="font-size:12px;font-weight:700">（タップで閉じる）</div>
 </div>
 
-<!-- AUTO DIG MODAL (SIMILAR ARTIST / GENRE / TAG AUTO JSON HARVESTER) -->
+<!-- AUTO DIG MODAL (VERMILION ORANGE THEME) -->
 <div class="modal" id="autoDigModal">
   <div class="m-card">
-    <div class="m-head">
-      <span>⚡ AUTO DIG（類似範囲から自動収集）</span>
+    <div class="m-head" style="border-bottom-color:var(--orange)">
+      <span style="color:var(--orange)">⚡ AUTO DIG（文脈・芋づる自動収集）</span>
       <button type="button" data-close="autoDigModal">X</button>
     </div>
     <div class="m-body">
-      <div style="font-size:11px;color:var(--muted);line-height:1.45">
-        アーティスト・曲名・ジャンル・タグを入力すると、関連アーティストと近い音域を自動探索し、期限切れしない試聴音源付きで棚に追加します。
-      </div>
       <div>
-        <div class="mono" style="font-size:10px;color:var(--yellow);margin-bottom:4px">ARTIST / TRACK / GENRE / TAG</div>
-        <input type="text" id="autoDigQuery" placeholder="例: サカナクション / シューゲイザー / Nujabes / Fender Rhodes">
+        <div class="mono" style="font-size:10px;color:var(--orange);margin-bottom:4px">1. DIG MODE（掘り方を選択）</div>
+        <div class="mode-tabs" id="modeTabs">
+          <button type="button" class="mode-tab active" data-mode="chain">芋づる・文脈掘り<br><span style="font-size:9px;font-weight:400">同アーティスト＋関連2段階</span></button>
+          <button type="button" class="mode-tab" data-mode="context">作品・劇伴・周辺掘り<br><span style="font-size:9px;font-weight:400">Wikiから作曲家/劇伴抽出</span></button>
+          <button type="button" class="mode-tab" data-mode="artist">アーティスト深掘り<br><span style="font-size:9px;font-weight:400">本人の別曲＋直系関連</span></button>
+          <button type="button" class="mode-tab" data-mode="genre">ジャンル・タグ横断<br><span style="font-size:9px;font-weight:400">幅広く未知アーティスト</span></button>
+        </div>
       </div>
+
+      <div>
+        <div class="mono" style="font-size:10px;color:var(--orange);margin-bottom:4px">2. KEYWORD（誤字・カタカナ揺れOK）</div>
+        <input type="text" id="autoDigQuery" placeholder="例: エヴァンゲリオン / サカナクション / 鷺巣詩郎 / シューゲイザー">
+      </div>
+
       <div class="form-grid">
         <div>
-          <div class="mono" style="font-size:10px;color:var(--muted);margin-bottom:3px">TARGET COUNT</div>
+          <div class="mono" style="font-size:10px;color:var(--muted);margin-bottom:3px">新規確保目標（既所持は自動除外）</div>
           <select id="autoDigCount">
-            <option value="30">30曲（高速・約5秒）</option>
-            <option value="60" selected>60曲（標準・約10秒）</option>
-            <option value="100">100曲（深掘り・約18秒）</option>
+            <option value="30">新規 30曲</option>
+            <option value="60" selected>新規 60曲</option>
+            <option value="100">新規 100曲</option>
           </select>
         </div>
         <div>
@@ -874,7 +969,8 @@ input[type="text"], textarea, select {
           </select>
         </div>
       </div>
-      <button id="btnRunAutoDig" class="btn-c" style="padding:10px" type="button">⚡ 関連範囲から自動収集スタート</button>
+
+      <button id="btnRunAutoDig" class="btn-o" style="padding:10px" type="button">⚡ 新規トラックを芋づる収集スタート</button>
 
       <div class="prog-box is-hidden" id="autoDigProgBox">
         <div style="display:flex;justify-content:space-between;font-size:10px" class="mono">
@@ -940,7 +1036,7 @@ input[type="text"], textarea, select {
   </div>
 </div>
 
-<!-- FILTER / SEED MODAL -->
+<!-- FILTER MODAL -->
 <div class="modal" id="seedModal">
   <div class="m-card">
     <div class="m-head">
@@ -948,8 +1044,8 @@ input[type="text"], textarea, select {
       <button type="button" data-close="seedModal">X</button>
     </div>
     <div class="m-body">
-      <div>今の棚の中から特定キーワードに合う曲を優先表示します（空欄で解除）：</div>
-      <input type="text" id="seedInput" placeholder="例: Rock / Jazz / 2024 / サカナクション...">
+      <div>棚の中から特定キーワードに合う曲を優先表示（表記揺れ対応・空欄で解除）：</div>
+      <input type="text" id="seedInput" placeholder="例: エバンゲリオン / Rock / 2024 / 鷺巣...">
       <div style="display:flex;gap:8px">
         <button id="btnApplySeed" class="btn-y" style="flex:1" type="button">APPLY FILTER</button>
         <button id="btnClearSeed" type="button">CLEAR</button>
@@ -1010,8 +1106,8 @@ input[type="text"], textarea, select {
   const AI_SPAM_WORDS = [
     "sleep", "study", "lofi", "lo-fi", "white noise", "rain sound",
     "meditation", "relaxing", "spa", "yoga", "lullaby", "karaoke",
-    "tribute", "sped up", "slowed", "8d audio", "bgm", "asmr",
-    "suno", "udio", "作業用", "睡眠", "ヒーリング", "オルゴール", "カラオケ"
+    "sped up", "slowed", "8d audio", "asmr", "suno", "udio",
+    "作業用", "睡眠", "ヒーリング", "オルゴール", "カラオケ"
   ];
 
   const DEFAULT_TRACKS = [
@@ -1021,11 +1117,27 @@ input[type="text"], textarea, select {
       artist: "DIGSTATION GUIDE", album: "BUILT-IN STARTER",
       year: "2026", genre: "Guide", duration_sec: 30,
       source: "DEMO", discovery: "まずは ⚡ AUTO DIG か +JSON をお試しください",
-      tags: ["AUTO DIG対応", "実データ表示"],
-      pop_note: "右上の [⚡ AUTO DIG] に好きなアーティストやジャンルを入れると、似ている周辺アーティストから試聴付きトラックを自動収集できます。",
+      tags: ["文脈芋づる掘り", "ライナーノーツ自動取得"],
+      pop_note: "右上のオレンジボタン [⚡ AUTO DIG] から、アーティスト・作品名・ジャンルを入れて芋づる収集できます。↑KEEPでそのまま聴き続け、↓DROPで棚から削除＆マイナス学習します。",
       preview_url: ""
     }
   ];
+
+  // --- PHONETIC & SPELLING NORMALIZER (カタカナ/ひらがな/ヴ↔バ/全半角を統一) ---
+  function phoneticNorm(str) {
+    return String(str || "")
+      .normalize("NFKC")
+      .toLowerCase()
+      .replace(/[\u30a1-\u30f6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60)) // Katakana -> Hiragana
+      .replace(/う゛ぁ/g, "ば").replace(/う゛ぃ/g, "び").replace(/う゛ぇ/g, "べ").replace(/う゛ぉ/g, "ぼ").replace(/う゛/g, "ぶ")
+      .replace(/ゔぁ/g, "ば").replace(/ゔぃ/g, "び").replace(/ゔぇ/g, "べ").replace(/ゔぉ/g, "ぼ").replace(/ゔ/g, "ぶ")
+      .replace(/ぢ/g, "じ").replace(/づ/g, "ず")
+      .replace(/[ー\-‐・\s.,!?'"()\[\]【】「」]/g, "");
+  }
+
+  function trackKey(artist, title) {
+    return `${phoneticNorm(artist)}::${phoneticNorm(title)}`;
+  }
 
   // --- INDEXEDDB ---
   const DigDB = {
@@ -1112,27 +1224,17 @@ input[type="text"], textarea, select {
     const year = String(raw.year || (raw.releaseDate ? String(raw.releaseDate).slice(0, 4) : "----")).slice(0, 4);
     const durSec = numOrNull(raw.duration_sec) || (raw.trackTimeMillis ? Math.round(Number(raw.trackTimeMillis) / 1000) : null);
 
-    // Only keep acoustic numbers if truly analyzed (no fake fallback values!)
-    const lufs = analyzed ? numOrNull(raw.lufs) : null;
-    const dr = analyzed ? numOrNull(raw.dynamic_range) : null;
-    const bpm = analyzed ? numOrNull(raw.bpm) : (numOrNull(raw.bpm) > 0 && raw.bpm !== 110 && raw.bpm !== 120 ? numOrNull(raw.bpm) : null);
-    const melScore = analyzed ? numOrNull(raw.melody_score) : null;
-    const centroid = analyzed ? numOrNull(raw.centroid) : null;
-    const eq = (analyzed && Array.isArray(raw.eq) && raw.eq.length === 3)
-      ? raw.eq.map(n => Math.max(0, Math.min(100, Math.round(Number(n) || 0))))
-      : null;
-
-    // Real tags only (avoid fake seed instrument names on unverified records)
     let tags = [];
     if (Array.isArray(raw.tags) && raw.tags.length) tags = raw.tags.map(String);
-    else if (analyzed && Array.isArray(raw.acoustic_tags)) tags = raw.acoustic_tags.map(String);
     if (genre && genre !== "Unknown" && !tags.includes(genre)) tags.unshift(genre);
 
-    const discovery = String(raw.discovery || raw.seed_origin || raw.source || (previewUrl ? "Imported Track" : "Demo"));
-    const popNote = String(raw.pop_note || (analyzed ? "実測音響解析済みトラック。" : `ジャンル: ${genre} / ${year}年リリース。`));
+    const discovery = String(raw.discovery || raw.seed_origin || raw.source || (previewUrl ? "Imported" : "Demo"));
+    const popNote = String(raw.pop_note || `${genre} (${year}) // ${discovery}`);
+    const rawHay = `${title} ${artist} ${album} ${genre} ${year} ${discovery} ${tags.join(" ")} ${popNote}`;
 
     return {
       id,
+      artist_id: raw.artist_id || raw.artistId || null,
       is_demo: Boolean(raw.is_demo || DEMO_IDS.has(id) || id.startsWith("demo_")),
       analyzed,
       title,
@@ -1145,23 +1247,22 @@ input[type="text"], textarea, select {
       preview_url: previewUrl,
       source: String(raw.source || "IMPORT"),
       discovery,
-      lufs,
-      dynamic_range: dr,
-      bpm,
-      eq,
-      centroid,
-      melody_score: melScore,
-      melody_curve: (analyzed && Array.isArray(raw.melody_curve)) ? raw.melody_curve : [],
-      waveform: (analyzed && Array.isArray(raw.waveform)) ? raw.waveform : [],
+      lufs: analyzed ? numOrNull(raw.lufs) : null,
+      dynamic_range: analyzed ? numOrNull(raw.dynamic_range) : null,
+      bpm: analyzed ? numOrNull(raw.bpm) : null,
+      eq: (analyzed && Array.isArray(raw.eq) && raw.eq.length === 3) ? raw.eq : null,
+      melody_score: analyzed ? numOrNull(raw.melody_score) : null,
       tags: tags.slice(0, 6),
       pop_note: popNote,
       spotify_query: String(raw.spotify_query || `${artist} ${title}`),
-      _hay: `${title} ${artist} ${album} ${genre} ${year} ${discovery} ${tags.join(" ")} ${popNote}`.toLowerCase()
+      _key: trackKey(artist, title),
+      _hay: rawHay.toLowerCase(),
+      _phay: phoneticNorm(rawHay)
     };
   }
 
   function stripInternal(arr) {
-    return arr.map(({ _hay, _match, _reason, _rescued, ...clean }) => clean);
+    return arr.map(({ _key, _hay, _phay, _match, _reason, _rescued, ...clean }) => clean);
   }
 
   async function saveShelfToStorage(arr) {
@@ -1196,19 +1297,26 @@ input[type="text"], textarea, select {
   let shelf = DEFAULT_TRACKS.map((t, i) => normalizeTrack(t, i));
   let basket = Array.isArray(safeLsGet("dig_basket", [])) ? safeLsGet("dig_basket", []) : [];
   let logs = Array.isArray(safeLsGet("dig_logs", [])) ? safeLsGet("dig_logs", []) : [];
+  let droppedKeys = new Set(Array.isArray(safeLsGet("dig_dropped", [])) ? safeLsGet("dig_dropped", []) : []);
   let seedQuery = String(localStorage.getItem("dig_seed") || "");
   let chaos = Number(localStorage.getItem("dig_chaos"));
   if (isNaN(chaos) || chaos < 0 || chaos > 100) chaos = 50;
 
   let sessionSeen = new Set();
   let currentTrack = null;
+  let currentTrackKeptThisView = false;
   let flipped = false;
   let cardStartMs = Date.now();
   let resetArmed = false;
   let isSeeking = false;
   let toastTimer = null;
+
+  let autoDigMode = "chain";
   let autoDigHarvested = [];
   let autoDigRunning = false;
+
+  const linerCache = new Map();
+  let linerReqSeq = 0;
 
   // Audio state
   const audioEl = document.getElementById("audioPlayer");
@@ -1224,16 +1332,17 @@ input[type="text"], textarea, select {
     seedLabel: $("seedLabel"), deckLabel: $("deckLabel"),
     cardShell: $("cardShell"), frontFace: $("frontFace"), backFace: $("backFace"),
     backBody: $("backBody"), coverTapArea: $("coverTapArea"),
-    cImg: $("cImg"), cMatch: $("cMatch"), cTag2: $("cTag2"), cReason: $("cReason"),
-    cTitle: $("cTitle"), cArtist: $("cArtist"), cMeta: $("cMeta"), swipeBadge: $("swipeBadge"),
-    waveSection: $("waveSection"), wave: $("wave"), waveLegendL: $("waveLegendL"), waveLegendR: $("waveLegendR"),
-    bSrc: $("bSrc"), bLufs: $("bLufs"), bDr: $("bDr"), bBpm: $("bBpm"), bMel: $("bMel"),
-    bEqTxt: $("bEqTxt"), bCent: $("bCent"), eqL: $("eqL"), eqM: $("eqM"), eqH: $("eqH"),
+    cImg: $("cImg"), cMatch: $("cMatch"), cTag2: $("cTag2"), cKeptStamp: $("cKeptStamp"),
+    cReason: $("cReason"), cTitle: $("cTitle"), cArtist: $("cArtist"), cMeta: $("cMeta"),
+    swipeBadge: $("swipeBadge"),
+    bSrc: $("bSrc"), linerStatus: $("linerStatus"), linerBio: $("linerBio"),
+    linerCredits: $("linerCredits"), linerAlbums: $("linerAlbums"),
     bGenre: $("bGenre"), bRelease: $("bRelease"), bDur: $("bDur"), bAlbum: $("bAlbum"),
-    bDisc: $("bDisc"), bTags: $("bTags"), bNote: $("bNote"),
+    bDisc: $("bDisc"), bAcousticWrap: $("bAcousticWrap"), bTags: $("bTags"), bNote: $("bNote"),
+    linkSp: $("linkSp"), linkYt: $("linkYt"), linkBc: $("linkBc"), btnDigThisArtist: $("btnDigThisArtist"),
     playBtn: $("playBtn"), rewBtn: $("rewBtn"), seekWrap: $("seekWrap"), seekFill: $("seekFill"),
     timeTxt: $("timeTxt"), audioStatus: $("audioStatus"), openSpLink: $("openSpLink"),
-    chaosSlider: $("chaosSlider"), chaosVal: $("chaosVal"),
+    actKeep: $("actKeep"), chaosSlider: $("chaosSlider"), chaosVal: $("chaosVal"),
     globalDrop: $("globalDrop"), dropZone: $("dropZone"),
     modalStockCount: $("modalStockCount"), btnResetShelf: $("btnResetShelf"),
     jsonFile: $("jsonFile"), jsonPaste: $("jsonPaste"), seedInput: $("seedInput"),
@@ -1249,7 +1358,7 @@ input[type="text"], textarea, select {
     el.toast.textContent = msg;
     el.toast.style.display = "block";
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { el.toast.style.display = "none"; }, 2800);
+    toastTimer = setTimeout(() => { el.toast.style.display = "none"; }, 2600);
   }
   function openModal(id) { const m = $(id); if (m) m.classList.add("open"); }
   function closeModal(id) { const m = $(id); if (m) m.classList.remove("open"); }
@@ -1265,7 +1374,7 @@ input[type="text"], textarea, select {
     return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
-  // --- JSONP HELPER (CORS-FREE FOR ITUNES & DEEZER) ---
+  // --- JSONP & CORS FETCH HELPERS ---
   let jsonpSeq = 0;
   function jsonp(url, timeoutMs = 6500) {
     return new Promise(resolve => {
@@ -1287,21 +1396,32 @@ input[type="text"], textarea, select {
     });
   }
 
-  // --- REAL TASTE LEARNING & REAL-TIME CHAOS ENGINE ---
+  async function fetchJsonSafe(url, timeoutMs = 6000) {
+    try {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), timeoutMs);
+      const res = await fetch(url, { signal: ctrl.signal });
+      clearTimeout(t);
+      if (!res.ok) return null;
+      return await res.json();
+    } catch (e) { return null; }
+  }
+
+  // --- TASTE LEARNING & REAL-TIME CHAOS ENGINE (WITH DROP NEGATIVE WEIGHTS) ---
   function computeTasteProfile() {
     let posWeight = 0, acWeight = 0;
-    let lufsSum = 0, drSum = 0, bpmSum = 0, melSum = 0, yearSum = 0, yearW = 0;
-    let eqL = 0, eqM = 0, eqH = 0, eqW = 0;
+    let lufsSum = 0, drSum = 0, yearSum = 0, yearW = 0;
     const genreW = {}, artistW = {}, tagW = {};
     const trackMap = new Map(shelf.map(t => [t.id, t]));
-    let keepCnt = 0, skipCnt = 0;
+    let keepCnt = 0, skipCnt = 0, dropCnt = 0;
 
     for (const l of logs) {
       let w = 0;
-      if (l.action === "keep") { w = 4.0; keepCnt++; }
-      else if (l.action === "next") { w = (l.listen_ms || 0) >= 8000 ? 1.2 : 0.2; }
-      else if (l.action === "skip") { w = (l.listen_ms || 0) < 3500 ? -2.5 : -1.0; skipCnt++; }
-      if (l.flipped && w > 0) w += 0.8;
+      if (l.action === "keep") { w = 4.2; keepCnt++; }
+      else if (l.action === "drop") { w = -4.5; dropCnt++; }
+      else if (l.action === "skip") { w = (l.listen_ms || 0) < 3500 ? -2.2 : -1.0; skipCnt++; }
+      else if (l.action === "next") { w = (l.listen_ms || 0) >= 8000 ? 1.1 : 0.1; }
+      if (l.flipped && w > 0) w += 0.7;
 
       const ref = trackMap.get(l.track_id) || l;
       const g = (ref.genre || "").trim();
@@ -1309,9 +1429,7 @@ input[type="text"], textarea, select {
       if (g && g !== "Unknown" && g !== "Guide") genreW[g] = (genreW[g] || 0) + w;
       if (a && a !== "DIGSTATION GUIDE") artistW[a] = (artistW[a] || 0) + w;
       if (Array.isArray(ref.tags)) {
-        for (const tg of ref.tags) {
-          if (tg && tg !== g) tagW[tg] = (tagW[tg] || 0) + w * 0.7;
-        }
+        for (const tg of ref.tags) if (tg && tg !== g) tagW[tg] = (tagW[tg] || 0) + w * 0.7;
       }
 
       if (w > 0) {
@@ -1322,117 +1440,79 @@ input[type="text"], textarea, select {
           acWeight += w;
           lufsSum += ref.lufs * w;
           drSum += ref.dynamic_range * w;
-          bpmSum += (ref.bpm || 110) * w;
-          melSum += (ref.melody_score || 50) * w;
-          if (Array.isArray(ref.eq) && ref.eq.length === 3) {
-            eqL += ref.eq[0] * w; eqM += ref.eq[1] * w; eqH += ref.eq[2] * w; eqW += w;
-          }
         }
       }
     }
 
-    const hasModel = posWeight >= 1.0 || skipCnt >= 2;
+    const hasModel = posWeight >= 1.0 || skipCnt >= 2 || dropCnt >= 1;
     const hasAcoustic = acWeight >= 1.0;
     const topPos = obj => Object.entries(obj).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 6);
-    const topNeg = obj => Object.entries(obj).filter(([, v]) => v < -1.5).sort((a, b) => a[1] - b[1]).slice(0, 4);
+    const topNeg = obj => Object.entries(obj).filter(([, v]) => v < -1.2).sort((a, b) => a[1] - b[1]).slice(0, 5);
 
     return {
       hasModel, hasAcoustic,
-      totalLogs: logs.length, keepCnt, skipCnt,
+      totalLogs: logs.length, keepCnt, skipCnt, dropCnt,
       lufs: hasAcoustic ? Number((lufsSum / acWeight).toFixed(1)) : null,
       dr: hasAcoustic ? Number((drSum / acWeight).toFixed(1)) : null,
-      bpm: hasAcoustic ? Math.round(bpmSum / acWeight) : null,
-      mel: hasAcoustic ? Math.round(melSum / acWeight) : null,
-      eq: eqW > 0 ? [Math.round(eqL / eqW), Math.round(eqM / eqW), Math.round(eqH / eqW)] : null,
       avgYear: yearW > 0 ? Math.round(yearSum / yearW) : null,
       genreW, artistW, tagW,
       topGenres: topPos(genreW),
       avoidGenres: topNeg(genreW),
       topArtists: topPos(artistW),
-      topTags: topPos(tagW)
+      avoidArtists: topNeg(artistW)
     };
   }
 
-  function evaluateTrack(t, prof, seedLower) {
+  function evaluateTrack(t, prof, seedRawLower, seedPhonetic) {
     let score = 50;
     const reasons = [];
 
     if (prof.hasModel) {
-      // 1. Genre affinity (real metadata)
       const gw = prof.genreW[t.genre] || 0;
-      if (gw > 0) {
-        const bonus = Math.min(26, gw * 4.5);
-        score += bonus;
-        reasons.push(`好みジャンル:${t.genre}`);
-      } else if (gw < 0) {
-        score += Math.max(-24, gw * 4.5);
-      }
+      if (gw > 0) { score += Math.min(26, gw * 4.5); reasons.push(`好み:${t.genre}`); }
+      else if (gw < 0) score += Math.max(-28, gw * 4.5);
 
-      // 2. Artist affinity
       const aw = prof.artistW[t.artist] || 0;
-      if (aw > 0) {
-        score += Math.min(18, aw * 3.5);
-        reasons.push("好みアーティスト");
-      } else if (aw < 0) {
-        score += Math.max(-28, aw * 5.0);
-      }
+      if (aw > 0) { score += Math.min(20, aw * 3.8); reasons.push("好みアーティスト"); }
+      else if (aw < 0) score += Math.max(-34, aw * 5.5);
 
-      // 3. Real tag affinity
       let tagDelta = 0;
-      for (const tg of (t.tags || [])) {
-        if (prof.tagW[tg]) tagDelta += prof.tagW[tg] * 2.2;
-      }
-      if (tagDelta > 2) {
-        score += Math.min(14, tagDelta);
-        reasons.push("特徴タグ一致");
-      } else if (tagDelta < -2) {
-        score += Math.max(-14, tagDelta);
-      }
+      for (const tg of (t.tags || [])) if (prof.tagW[tg]) tagDelta += prof.tagW[tg] * 2.0;
+      if (tagDelta > 2) { score += Math.min(12, tagDelta); reasons.push("タグ一致"); }
+      else if (tagDelta < -2) score += Math.max(-14, tagDelta);
 
-      // 4. Era affinity
       const yr = parseInt(t.year, 10);
       if (prof.avgYear && yr >= 1950 && yr <= 2030) {
-        const diffYr = Math.abs(yr - prof.avgYear);
-        if (diffYr <= 4) { score += 8; reasons.push("近い年代"); }
-        else if (diffYr >= 15) score -= 5;
+        const d = Math.abs(yr - prof.avgYear);
+        if (d <= 4) { score += 8; reasons.push("近い年代"); }
+        else if (d >= 16) score -= 5;
       }
 
-      // 5. Real acoustic similarity (ONLY when both track & profile have measured acoustics)
       if (prof.hasAcoustic && t.analyzed && t.lufs !== null && t.dynamic_range !== null) {
         const dLufs = Math.min(1, Math.abs(t.lufs - prof.lufs) / 8);
         const dDr = Math.min(1, Math.abs(t.dynamic_range - prof.dr) / 7);
-        const dMel = (t.melody_score !== null && prof.mel !== null) ? Math.min(1, Math.abs(t.melody_score - prof.mel) / 55) : 0.4;
-        const acSim = 1 - (dLufs * 0.42 + dDr * 0.36 + dMel * 0.22);
-        const acPts = (acSim - 0.5) * 36; // -18 to +18
-        score += acPts;
-        if (acSim >= 0.72) reasons.push("音圧・DR近似");
+        const sim = 1 - (dLufs * 0.55 + dDr * 0.45);
+        score += (sim - 0.5) * 30;
+        if (sim >= 0.72) reasons.push("音圧近似");
       }
     }
 
-    if (seedLower) {
-      if (t._hay && t._hay.includes(seedLower)) {
-        score += 32;
-        reasons.unshift(`FILTER:${seedQuery}`);
-      } else {
-        score -= 22;
-      }
+    if (seedRawLower) {
+      const hit = (t._hay && t._hay.includes(seedRawLower)) || (seedPhonetic && t._phay && t._phay.includes(seedPhonetic));
+      if (hit) { score += 34; reasons.unshift(`FILTER:${seedQuery}`); }
+      else score -= 24;
     }
 
     return {
       match: Math.round(Math.max(5, Math.min(99, score))),
-      reason: reasons.slice(0, 2).join(" / ") || (prof.hasModel ? "新規バランス選出" : "ランダム探索")
+      reason: reasons.slice(0, 2).join(" / ") || (prof.hasModel ? "バランス選出" : "ランダム探索")
     };
   }
 
   function pickNextTrack() {
     if (!shelf.length) return DEFAULT_TRACKS[0];
-    if (shelf.length === 1) {
-      shelf[0]._match = 50;
-      shelf[0]._reason = "1曲のみ";
-      return shelf[0];
-    }
+    if (shelf.length === 1) { shelf[0]._match = 50; shelf[0]._reason = "1曲のみ"; return shelf[0]; }
 
-    // Reset session pool if exhausted
     let pool = shelf.filter(t => !sessionSeen.has(t.id) && (!currentTrack || t.id !== currentTrack.id));
     if (!pool.length) {
       sessionSeen.clear();
@@ -1441,22 +1521,20 @@ input[type="text"], textarea, select {
 
     const prof = computeTasteProfile();
     const seedLower = seedQuery ? seedQuery.toLowerCase() : "";
+    const seedPh = seedQuery ? phoneticNorm(seedQuery) : "";
     const cRatio = chaos / 100;
 
-    // Score every candidate in real time
     const scored = pool.map(t => {
-      const ev = evaluateTrack(t, prof, seedLower);
+      const ev = evaluateTrack(t, prof, seedLower, seedPh);
       t._match = ev.match;
       t._reason = ev.reason;
 
-      // CHAOS=0 -> strict highest match; CHAOS=50 -> balanced blend; CHAOS=100 -> anti-taste/pure chaos
       let priority;
       if (chaos <= 25) {
         priority = ev.match + Math.random() * (6 + chaos * 0.4);
       } else if (chaos >= 80) {
-        // High chaos actively rewards unfamiliar/low-seen genres + pure randomness
-        const unfamiliarBonus = (prof.hasModel && !(prof.genreW[t.genre] > 0)) ? 22 : 0;
-        priority = (100 - ev.match) * ((chaos - 75) / 25) * 0.45 + unfamiliarBonus + Math.random() * 85;
+        const unfamiliar = (prof.hasModel && !(prof.genreW[t.genre] > 0)) ? 22 : 0;
+        priority = (100 - ev.match) * ((chaos - 75) / 25) * 0.45 + unfamiliar + Math.random() * 85;
       } else {
         priority = ev.match * (1 - cRatio) + (Math.random() * 100) * cRatio;
       }
@@ -1464,18 +1542,13 @@ input[type="text"], textarea, select {
     });
 
     scored.sort((a, b) => b.priority - a.priority);
-
-    // Pick from top slice so PURE SYNC feels tight and CHAOS feels genuinely wild
     const topK = chaos <= 15 ? Math.min(3, scored.length)
       : chaos <= 45 ? Math.min(8, scored.length)
       : Math.min(20, scored.length);
     const chosen = scored[Math.floor(Math.random() * topK)].track;
 
-    if (chaos >= 80) {
-      chosen._reason = `CHAOS ${chaos}% // 未知領域ランダム探索`;
-    } else if (chaos <= 20 && prof.hasModel) {
-      chosen._reason = `PURE SYNC // ${chosen._reason}`;
-    }
+    if (chaos >= 80) chosen._reason = `CHAOS ${chaos}% // 未知領域ランダム探索`;
+    else if (chaos <= 20 && prof.hasModel) chosen._reason = `PURE SYNC // ${chosen._reason}`;
 
     sessionSeen.add(chosen.id);
     return chosen;
@@ -1485,18 +1558,191 @@ input[type="text"], textarea, select {
     const prof = computeTasteProfile();
     let modeTxt = "";
     if (seedQuery) modeTxt = `FILTER: ${seedQuery}`;
-    else if (chaos <= 20) modeTxt = prof.hasModel ? `NEXT: PURE SYNC (好み最優先)` : `NEXT: 学習待ち (KEEPで同期)`;
+    else if (chaos <= 20) modeTxt = prof.hasModel ? `NEXT: PURE SYNC (好み最優先)` : `NEXT: 学習待ち (KEEP/DROPで同期)`;
     else if (chaos >= 80) modeTxt = `NEXT: CHAOS (${chaos}% 未知探索)`;
     else modeTxt = prof.hasModel ? `NEXT: MIX (${100 - chaos}%好み / ${chaos}%未知)` : `NEXT: RANDOM DIG`;
-
     el.seedLabel.textContent = modeTxt;
-    const unplayed = Math.max(0, shelf.length - sessionSeen.size);
-    el.deckLabel.textContent = `未聴: ${unplayed}/${shelf.length}`;
+    el.deckLabel.textContent = `未聴: ${Math.max(0, shelf.length - sessionSeen.size)}/${shelf.length}`;
   }
 
-  // --- AUTO DIG (APP-INTERNAL SIMILAR HARVESTER) ---
+  // --- LIVE LINER NOTES FETCHER (WIKIPEDIA + MUSICBRAINZ + ITUNES ALBUMS) ---
+  async function loadLinerNotes(t) {
+    if (!t || isDemoTrack(t)) {
+      el.linerStatus.textContent = "STARTER";
+      el.linerBio.textContent = "⚡ AUTO DIG で曲を集めて裏返すと、Wikipediaの解説・MusicBrainzのメンバー＆制作陣・関連アルバム一覧がここに自動表示されます。";
+      el.linerCredits.textContent = "メンバー・制作クレジットが表示されます。";
+      el.linerAlbums.innerHTML = `<div style="font-size:10px;color:var(--muted)">アルバム一覧が表示されます。</div>`;
+      return;
+    }
+
+    const cacheKey = `${t.artist}::${t.title}`;
+    if (linerCache.has(cacheKey)) {
+      renderLinerNotesData(linerCache.get(cacheKey), t);
+      return;
+    }
+
+    const mySeq = ++linerReqSeq;
+    el.linerStatus.textContent = "FETCHING...";
+    el.linerBio.textContent = "Wikipediaから背景情報を取得中...";
+    el.linerCredits.textContent = "MusicBrainzからメンバー・制作陣を検索中...";
+    el.linerAlbums.innerHTML = `<div style="font-size:10px;color:var(--muted)">関連アルバムを検索中...</div>`;
+
+    const [wikiRes, mbRes, albRes] = await Promise.all([
+      fetchWikiBio(t.artist, t.album),
+      fetchMusicBrainzInfo(t.artist, t.title),
+      fetchRelatedAlbums(t.artist, t.artist_id)
+    ]);
+
+    const data = { wiki: wikiRes, mb: mbRes, albums: albRes };
+    linerCache.set(cacheKey, data);
+    if (mySeq === linerReqSeq && currentTrack && currentTrack.id === t.id) {
+      renderLinerNotesData(data, t);
+    }
+  }
+
+  async function fetchWikiBio(artist, album) {
+    // 1. Japanese Wikipedia search (handles phonetic/variant spellings too)
+    for (const q of [`${artist} 音楽`, artist]) {
+      const s = await fetchJsonSafe(`https://ja.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&srlimit=3&format=json&origin=*`);
+      const hit = s?.query?.search?.[0];
+      if (hit && hit.title) {
+        const ex = await fetchJsonSafe(`https://ja.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&exchars=260&titles=${encodeURIComponent(hit.title)}&redirects=1&format=json&origin=*`);
+        const pages = ex?.query?.pages || {};
+        const page = Object.values(pages)[0];
+        if (page && page.extract && page.extract.trim().length > 20) {
+          return { title: page.title, text: page.extract.trim(), lang: "JA" };
+        }
+      }
+    }
+    // 2. Fallback to English Wikipedia
+    const enS = await fetchJsonSafe(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(`${artist} musician OR band`)}&srlimit=2&format=json&origin=*`);
+    const enHit = enS?.query?.search?.[0];
+    if (enHit && enHit.title) {
+      const ex = await fetchJsonSafe(`https://en.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&exchars=280&titles=${encodeURIComponent(enHit.title)}&redirects=1&format=json&origin=*`);
+      const page = Object.values(ex?.query?.pages || {})[0];
+      if (page && page.extract && page.extract.trim().length > 20) {
+        return { title: page.title, text: page.extract.trim(), lang: "EN" };
+      }
+    }
+    return null;
+  }
+
+  async function fetchMusicBrainzInfo(artist, title) {
+    const out = { members: [], credits: [], area: "", lifeSpan: "", tags: [] };
+    try {
+      const aSearch = await fetchJsonSafe(`https://musicbrainz.org/ws/2/artist?query=artist:${encodeURIComponent(`"${artist}"`)}&limit=1&fmt=json`, 5500);
+      const aHit = aSearch?.artists?.[0];
+      if (aHit && aHit.id) {
+        out.area = aHit.area?.name || aHit["begin-area"]?.name || "";
+        if (aHit["life-span"]?.begin) {
+          out.lifeSpan = `${aHit["life-span"].begin.slice(0, 4)}〜${aHit["life-span"].end ? aHit["life-span"].end.slice(0, 4) : "現在"}`;
+        }
+        const aDetail = await fetchJsonSafe(`https://musicbrainz.org/ws/2/artist/${aHit.id}?inc=artist-rels+tags&fmt=json`, 5500);
+        if (aDetail) {
+          const rels = aDetail.relations || [];
+          const mems = [];
+          for (const r of rels) {
+            if (r.type === "member of band" && r.direction === "backward" && r.artist?.name) {
+              const attrs = (r.attributes || []).slice(0, 2).join("/");
+              mems.push(attrs ? `${r.artist.name} (${attrs})` : r.artist.name);
+            }
+          }
+          out.members = [...new Set(mems)].slice(0, 8);
+          out.tags = (aDetail.tags || []).sort((a, b) => (b.count || 0) - (a.count || 0)).slice(0, 5).map(x => x.name);
+        }
+      }
+
+      // Recording credits (producer / composer / engineer / instrument)
+      const cleanTitle = title.replace(/\s*\(.*?\)\s*/g, "").trim();
+      const rSearch = await fetchJsonSafe(`https://musicbrainz.org/ws/2/recording?query=recording:${encodeURIComponent(`"${cleanTitle}"`)}%20AND%20artist:${encodeURIComponent(`"${artist}"`)}&limit=1&fmt=json`, 5500);
+      const rHit = rSearch?.recordings?.[0];
+      if (rHit && rHit.id) {
+        const rDetail = await fetchJsonSafe(`https://musicbrainz.org/ws/2/recording/${rHit.id}?inc=artist-rels&fmt=json`, 5500);
+        const creds = [];
+        for (const r of (rDetail?.relations || [])) {
+          if (r.artist?.name && r.type) {
+            const role = (r.attributes && r.attributes.length) ? `${r.type}: ${r.attributes.join("/")}` : r.type;
+            creds.push(`${role} — ${r.artist.name}`);
+          }
+        }
+        out.credits = [...new Set(creds)].slice(0, 8);
+      }
+    } catch (e) {}
+    return out;
+  }
+
+  async function fetchRelatedAlbums(artist, artistId) {
+    let items = [];
+    if (artistId) {
+      const lk = await jsonp(`https://itunes.apple.com/lookup?id=${encodeURIComponent(artistId)}&entity=album&limit=10&country=JP`);
+      items = (lk?.results || []).filter(r => r.wrapperType === "collection" && r.collectionName);
+    }
+    if (!items.length) {
+      const sr = await jsonp(`https://itunes.apple.com/search?term=${encodeURIComponent(artist)}&media=music&entity=album&country=JP&limit=12`);
+      const pArt = phoneticNorm(artist);
+      items = (sr?.results || []).filter(r => r.collectionName && (phoneticNorm(r.artistName).includes(pArt.slice(0, 4)) || pArt.includes(phoneticNorm(r.artistName).slice(0, 4))));
+      if (!items.length) items = (sr?.results || []).slice(0, 6);
+    }
+    const seen = new Set();
+    const out = [];
+    for (const r of items) {
+      const key = phoneticNorm(r.collectionName);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push({
+        name: r.collectionName,
+        artist: r.artistName || artist,
+        year: r.releaseDate ? String(r.releaseDate).slice(0, 4) : "----",
+        cover: String(r.artworkUrl100 || "").replace("100x100bb", "200x200bb")
+      });
+      if (out.length >= 8) break;
+    }
+    return out;
+  }
+
+  function renderLinerNotesData(data, t) {
+    el.linerStatus.textContent = "LOADED";
+    if (data.wiki) {
+      el.linerBio.innerHTML = `<div style="color:var(--yellow);font-weight:800;margin-bottom:2px">[${data.wiki.lang}] ${escapeHtml(data.wiki.title)}</div><div>${escapeHtml(data.wiki.text)}</div>`;
+    } else {
+      el.linerBio.textContent = `Wikipediaに「${t.artist}」の個別記事が見つかりませんでした。下の外部リンクやアルバム一覧から詳細を確認できます。`;
+    }
+
+    const mb = data.mb || {};
+    const lines = [];
+    if (mb.area || mb.lifeSpan) lines.push(`<div><b>ORIGIN / ACTIVE:</b> ${escapeHtml([mb.area, mb.lifeSpan].filter(Boolean).join(" / "))}</div>`);
+    if (mb.members && mb.members.length) lines.push(`<div><b>MEMBERS:</b> ${escapeHtml(mb.members.join(", "))}</div>`);
+    if (mb.credits && mb.credits.length) lines.push(`<div><b>CREDITS:</b><br>${mb.credits.map(c => `・${escapeHtml(c)}`).join("<br>")}</div>`);
+    el.linerCredits.innerHTML = lines.length
+      ? lines.join("")
+      : `<span style="color:var(--muted)">MusicBrainzに詳細なメンバー・制作陣の登録がありませんでした。</span>`;
+
+    if (mb.tags && mb.tags.length) {
+      const mergedTags = [...new Set([...(t.tags || []), ...mb.tags])].slice(0, 8);
+      el.bTags.innerHTML = mergedTags.map(tg => `<span class="tag hot">${escapeHtml(tg)}</span>`).join("");
+    }
+
+    if (data.albums && data.albums.length) {
+      el.linerAlbums.innerHTML = data.albums.map(a => `
+        <div class="alb-card" data-dig-album="${escapeHtml(`${a.artist} ${a.name}`)}">
+          <img src="${escapeHtml(a.cover)}" alt="album" loading="lazy">
+          <div class="alb-name">${escapeHtml(a.name)}</div>
+          <div class="alb-yr mono">${escapeHtml(a.year)}</div>
+        </div>
+      `).join("");
+      el.linerAlbums.querySelectorAll("[data-dig-album]").forEach(node => {
+        node.addEventListener("click", () => {
+          openAutoDigWith(node.getAttribute("data-dig-album"), "artist");
+        });
+      });
+    } else {
+      el.linerAlbums.innerHTML = `<div style="font-size:10px;color:var(--muted)">他の関連アルバムは見つかりませんでした。</div>`;
+    }
+  }
+
+  // --- CONTEXTUAL & CHAIN AUTO DIG (ZERO-HIT RESISTANT EVEN AT 1000+ STOCK) ---
   function isCleanCandidate(title, artist, durMs) {
-    if (durMs && (durMs < 75000 || durMs > 780000)) return false;
+    if (durMs && (durMs < 65000 || durMs > 840000)) return false;
     const low = `${title} ${artist}`.toLowerCase();
     return !AI_SPAM_WORDS.some(w => low.includes(w));
   }
@@ -1512,10 +1758,82 @@ input[type="text"], textarea, select {
     if (status) el.autoDigStat.textContent = status;
   }
 
+  function openAutoDigWith(queryText, modeName = "chain") {
+    el.autoDigQuery.value = queryText || "";
+    setAutoDigMode(modeName);
+    openModal("autoDigModal");
+  }
+
+  function setAutoDigMode(mode) {
+    autoDigMode = mode;
+    document.querySelectorAll("#modeTabs .mode-tab").forEach(btn => {
+      btn.classList.toggle("active", btn.getAttribute("data-mode") === mode);
+    });
+  }
+
+  async function extractWikiContextTerms(query) {
+    const terms = [];
+    const seen = new Set([phoneticNorm(query)]);
+    const addTerm = (term, reason) => {
+      const clean = String(term || "").replace(/\s*\(.*?\)\s*/g, "").trim();
+      const ph = phoneticNorm(clean);
+      if (!clean || clean.length < 2 || clean.length > 34 || seen.has(ph)) return;
+      // Ignore generic wikipedia housekeeping titles
+      if (/^(一覧|ディスコグラフィ|カテゴリ|wikipedia|template|年|月|日|\d+)$/i.test(clean)) return;
+      seen.add(ph);
+      terms.push({ term: clean, origin: reason });
+    };
+
+    // 1. Check spelling suggestion & related articles via JA Wikipedia
+    const s1 = await fetchJsonSafe(`https://ja.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&srinfo=suggestion&srlimit=5&format=json&origin=*`);
+    if (s1?.query?.searchinfo?.suggestion) {
+      addTerm(s1.query.searchinfo.suggestion, `表記補完: ${s1.query.searchinfo.suggestion}`);
+    }
+    const topTitles = [];
+    for (const h of (s1?.query?.search || [])) {
+      topTitles.push(h.title);
+      // Extract names/phrases around 音楽/作曲/劇伴/サウンドトラック
+      const snip = String(h.snippet || "").replace(/<[^>]+>/g, "");
+      const mComp = snip.match(/(?:音楽|作曲|劇伴|担当|サウンドトラック)[は・：:\s]*([一-龥ぁ-んァ-ヶA-Za-z0-9ー・]{2,14})/);
+      if (mComp && mComp[1]) addTerm(mComp[1], `文脈抽出(${query}): ${mComp[1]}`);
+    }
+
+    // 2. Targeted musical context search (e.g., エヴァンゲリオン -> 鷺巣詩郎 / 劇伴 / サウンドトラック)
+    const s2 = await fetchJsonSafe(`https://ja.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(`${query} 音楽 作曲 サウンドトラック OR 劇伴 OR バンド`)}&srlimit=6&format=json&origin=*`);
+    for (const h of (s2?.query?.search || [])) {
+      const t = h.title;
+      if (t) {
+        addTerm(t, `周辺文脈: ${t}`);
+        if (topTitles.length < 3) topTitles.push(t);
+      }
+      const snip = String(h.snippet || "").replace(/<[^>]+>/g, "");
+      // Pull quoted works or people mentioned near 作曲/演奏/歌唱
+      const matches = snip.match(/[「『]([^」』]{2,20})[」』]/g) || [];
+      for (const qm of matches.slice(0, 2)) {
+        addTerm(qm.slice(1, -1), `関連作: ${qm.slice(1, -1)}`);
+      }
+    }
+
+    // 3. Inspect links on top Wikipedia article for musicians / composers / albums
+    if (topTitles[0]) {
+      const ext = await fetchJsonSafe(`https://ja.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&exchars=500&titles=${encodeURIComponent(topTitles[0])}&redirects=1&format=json&origin=*`);
+      const page = Object.values(ext?.query?.pages || {})[0];
+      if (page && page.extract) {
+        const text = page.extract;
+        const people = text.match(/(?:作曲|音楽|劇伴|編曲|プロデュース|ボーカル)[は・：:\s]*([一-龥ァ-ヶ]{2,10})/g) || [];
+        for (const pm of people) {
+          const name = pm.replace(/^(?:作曲|音楽|劇伴|編曲|プロデュース|ボーカル)[は・：:\s]*/, "").trim();
+          if (name.length >= 2) addTerm(name, `制作文脈: ${name}`);
+        }
+      }
+    }
+    return terms.slice(0, 8);
+  }
+
   async function runAutoDig() {
     if (autoDigRunning) return;
-    const q = el.autoDigQuery.value.trim();
-    if (!q) { toast("アーティスト名・曲名・ジャンルを入力してください"); return; }
+    const rawQ = el.autoDigQuery.value.trim();
+    if (!rawQ) { toast("キーワードを入力してください"); return; }
 
     autoDigRunning = true;
     autoDigHarvested = [];
@@ -1526,92 +1844,151 @@ input[type="text"], textarea, select {
 
     const target = Number(el.autoDigCount.value) || 60;
     const regionMode = el.autoDigCountry.value;
-    const countries = regionMode === "JP" ? ["JP"] : (regionMode === "US" ? ["US", "GB"] : ["JP", "US", "GB"]);
+    const countries = regionMode === "JP" ? ["JP", "US"] : (regionMode === "US" ? ["US", "GB"] : ["JP", "US", "GB"]);
 
-    setAutoProg(8, "関連アーティストを探索中...");
-    appendAutoLog(`> 検索キーワード: "${q}" (目標 ${target}曲)`);
+    // Build set of ALREADY OWNED & DROPPED tracks so high stock never causes 0 hits!
+    const ownedKeys = new Set(droppedKeys);
+    for (const t of shelf) if (!isDemoTrack(t)) ownedKeys.add(t._key || trackKey(t.artist, t.title));
 
-    // 1. Discover related artists via Deezer JSONP
-    const searchTerms = [{ term: q, origin: `検索一致: ${q}`, isBase: true }];
-    try {
-      const dzArtist = await jsonp(`https://api.deezer.com/search/artist?q=${encodeURIComponent(q)}&limit=3&output=jsonp`);
-      let baseArtistId = dzArtist?.data?.[0]?.id;
-      let baseArtistName = dzArtist?.data?.[0]?.name;
+    const queue = [];
+    const queuedTerms = new Set();
+    const pushTerm = (term, origin, allowSameArtist = true, isBase = false) => {
+      const ph = phoneticNorm(term);
+      if (!ph || queuedTerms.has(ph)) return;
+      queuedTerms.add(ph);
+      queue.push({ term: term.trim(), origin, allowSameArtist, isBase });
+    };
 
-      if (!baseArtistId) {
-        const dzTrack = await jsonp(`https://api.deezer.com/search/track?q=${encodeURIComponent(q)}&limit=3&output=jsonp`);
-        baseArtistId = dzTrack?.data?.[0]?.artist?.id;
-        baseArtistName = dzTrack?.data?.[0]?.artist?.name;
+    appendAutoLog(`> モード: [${autoDigMode.toUpperCase()}] / キーワード: "${rawQ}"`);
+    appendAutoLog(`> 現在の棚 ${shelf.length}曲＋削除済 ${droppedKeys.size}曲を除外して新規 ${target}曲を探します`);
+    setAutoProg(8, "表記ゆれ＆周辺文脈を解析中...");
+
+    // Base query + phonetic variants (e.g. エバンゲリオン -> エヴァンゲリオン)
+    pushTerm(rawQ, `直接検索: ${rawQ}`, true, true);
+    if (autoDigMode === "context") {
+      pushTerm(`${rawQ} サウンドトラック`, `劇伴・OST: ${rawQ}`, true, true);
+      pushTerm(`${rawQ} 劇伴`, `劇伴・OST: ${rawQ}`, true, false);
+    }
+
+    // 1. Wikipedia context & spelling correction expansion (great for context/chain/typos like 鷲巣->鷺巣)
+    if (autoDigMode === "chain" || autoDigMode === "context" || autoDigMode === "artist") {
+      const wikiTerms = await extractWikiContextTerms(rawQ);
+      if (wikiTerms.length) {
+        appendAutoLog(`> 文脈・表記補完ワード ${wikiTerms.length}件を検出: ${wikiTerms.map(w => w.term).slice(0, 5).join(" / ")}`);
+        for (const wt of wikiTerms) pushTerm(wt.term, wt.origin, true, false);
       }
+    }
 
-      if (baseArtistId) {
-        appendAutoLog(`> 基準アーティスト特定: ${baseArtistName}`);
-        setAutoProg(20, `${baseArtistName} の関連アーティストを取得中...`);
-        const rel = await jsonp(`https://api.deezer.com/artist/${baseArtistId}/related?limit=18&output=jsonp`);
-        const relList = (rel?.data || []).sort(() => Math.random() - 0.5).slice(0, 14);
-        if (relList.length) {
-          appendAutoLog(`> 関連アーティスト ${relList.length}組 を発掘！`);
-          for (const a of relList) {
-            if (a && a.name) searchTerms.push({ term: a.name, origin: `関連: ${baseArtistName} → ${a.name}`, isBase: false });
-          }
+    // 2. Deezer Artist -> Related Artists (1-hop & 2-hop chain!)
+    setAutoProg(20, "関連アーティストを芋づる探索中...");
+    const discoveredArtistIds = [];
+    if (autoDigMode !== "genre") {
+      const probeList = [rawQ, ...queue.slice(1, 3).map(x => x.term)];
+      for (const pq of probeList) {
+        const dzA = await jsonp(`https://api.deezer.com/search/artist?q=${encodeURIComponent(pq)}&limit=2&output=jsonp`);
+        let aid = dzA?.data?.[0]?.id;
+        let aname = dzA?.data?.[0]?.name;
+        if (!aid) {
+          const dzT = await jsonp(`https://api.deezer.com/search/track?q=${encodeURIComponent(pq)}&limit=2&output=jsonp`);
+          aid = dzT?.data?.[0]?.artist?.id;
+          aname = dzT?.data?.[0]?.artist?.name;
         }
-      } else {
-        appendAutoLog(`> ジャンル/タグ範囲として直接ディグります`);
+        if (aid && !discoveredArtistIds.includes(aid)) {
+          discoveredArtistIds.push(aid);
+          appendAutoLog(`> 基準アーティスト: ${aname}`);
+          const rel1 = await jsonp(`https://api.deezer.com/artist/${aid}/related?limit=20&output=jsonp`);
+          const relList1 = (rel1?.data || []).sort(() => Math.random() - 0.5);
+          if (relList1.length) {
+            appendAutoLog(`> 関連アーティスト(1次) ${relList1.length}組 を取得`);
+            for (const a of relList1.slice(0, 14)) {
+              pushTerm(a.name, `芋づる(1次): ${aname} → ${a.name}`, true, false);
+            }
+            // 2-hop deep chain (prevents 0 hits when 1st-hop artists are already in shelf!)
+            const hop2Seeds = relList1.slice(0, 3);
+            for (const h2 of hop2Seeds) {
+              const rel2 = await jsonp(`https://api.deezer.com/artist/${h2.id}/related?limit=12&output=jsonp`);
+              for (const b of (rel2?.data || []).sort(() => Math.random() - 0.5).slice(0, 6)) {
+                pushTerm(b.name, `芋づる(2次): ${h2.name} → ${b.name}`, true, false);
+              }
+            }
+          }
+          if (discoveredArtistIds.length >= 2) break;
+        }
       }
-    } catch (e) {
-      appendAutoLog(`> 関連検索をスキップして直接収集へ移行`);
     }
 
-    // Also probe iTunes first to learn the primary genre of the query for extra breadth
-    if (searchTerms.length < 4) {
-      const probe = await jsonp(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=music&entity=song&country=${countries[0]}&limit=15`);
+    // 3. Genre / fallback breadth expansion
+    if (autoDigMode === "genre" || queue.length < 5) {
+      const probe = await jsonp(`https://itunes.apple.com/search?term=${encodeURIComponent(rawQ)}&media=music&entity=song&country=${countries[0]}&limit=25`);
       const genres = [...new Set((probe?.results || []).map(r => r.primaryGenreName).filter(Boolean))];
-      for (const g of genres.slice(0, 3)) {
-        searchTerms.push({ term: `${g} indie`, origin: `類似ジャンル: ${g}`, isBase: false });
+      const artists = [...new Set((probe?.results || []).map(r => r.artistName).filter(Boolean))].sort(() => Math.random() - 0.5);
+      for (const a of artists.slice(0, 8)) pushTerm(a, `同圏アーティスト: ${a}`, true, false);
+      for (const g of genres.slice(0, 3)) pushTerm(`${g} ${rawQ}`, `ジャンル拡張: ${g}`, true, false);
+      if (autoDigMode === "genre") {
+        for (const suffix of ["indie", "instrumental", "live", "remix", "2024", "2025"]) {
+          pushTerm(`${rawQ} ${suffix}`, `ジャンル深掘り: ${rawQ} ${suffix}`, true, false);
+        }
       }
     }
 
-    // 2. Collect permanent-URL tracks from iTunes JSONP
+    // 4. Harvest NEW unowned tracks across queue
     const collected = [];
-    const seenKeys = new Set();
-    const artistCount = {};
-    const maxPerArtist = searchTerms.length >= 6 ? 3 : 5;
+    const runSeen = new Set();
+    const artistCapMap = {};
+    let skippedOwned = 0;
 
-    for (let i = 0; i < searchTerms.length; i++) {
+    // Mode-specific per-artist cap (Artist/Context modes do NOT avoid same artist!)
+    const basePerArtist = autoDigMode === "artist" ? 16
+      : autoDigMode === "context" ? 12
+      : autoDigMode === "chain" ? 6
+      : 3;
+
+    for (let i = 0; i < queue.length; i++) {
       if (collected.length >= target) break;
-      const item = searchTerms[i];
+      const item = queue[i];
       const country = countries[i % countries.length];
-      const pct = 25 + ((i + 1) / searchTerms.length) * 70;
-      setAutoProg(pct, `収集中 (${collected.length}/${target}曲) : ${item.term}`);
+      const pct = 28 + ((i + 1) / queue.length) * 68;
+      setAutoProg(pct, `新規発掘中 (${collected.length}/${target}曲) : ${item.term}`);
 
-      const limit = item.isBase ? 45 : 20;
-      const res = await jsonp(`https://itunes.apple.com/search?term=${encodeURIComponent(item.term)}&media=music&entity=song&country=${country}&limit=${limit}`);
-      const results = res?.results || [];
-      // Skip top few mainstream tracks to favor deeper cuts when enough results exist
-      const pool = results.length > 12 ? results.slice(3) : results;
-      pool.sort(() => Math.random() - 0.5);
+      // Use large limit (150 on base / 60 on related) so already-owned hits don't starve results
+      const lim = item.isBase ? 150 : 60;
+      const res = await jsonp(`https://itunes.apple.com/search?term=${encodeURIComponent(item.term)}&media=music&entity=song&country=${country}&limit=${lim}`);
+      let results = res?.results || [];
+
+      // Randomize order slightly while keeping deep cuts reachable
+      if (autoDigMode === "genre" && results.length > 15) {
+        results = results.slice(4).sort(() => Math.random() - 0.5);
+      } else {
+        results = results.sort(() => Math.random() - 0.5);
+      }
 
       let addedHere = 0;
-      const capHere = item.isBase ? Math.ceil(target * 0.28) : Math.max(4, Math.ceil(target / Math.max(4, searchTerms.length - 1)) + 2);
+      const capHere = item.isBase
+        ? (autoDigMode === "artist" || autoDigMode === "context" ? Math.ceil(target * 0.45) : Math.ceil(target * 0.28))
+        : Math.max(5, Math.ceil(target / Math.max(5, queue.length - 1)) + 3);
 
-      for (const r of pool) {
+      for (const r of results) {
         if (collected.length >= target || addedHere >= capHere) break;
         if (!r.previewUrl || !r.trackName || !r.artistName) continue;
         if (!isCleanCandidate(r.trackName, r.artistName, r.trackTimeMillis)) continue;
 
-        const ak = r.artistName.toLowerCase();
-        const tk = `${ak}::${r.trackName.toLowerCase()}`;
-        if (seenKeys.has(tk)) continue;
-        if ((artistCount[ak] || 0) >= maxPerArtist) continue;
+        const k = trackKey(r.artistName, r.trackName);
+        if (runSeen.has(k)) continue;
+        if (ownedKeys.has(k)) { skippedOwned++; continue; }
 
-        seenKeys.add(tk);
-        artistCount[ak] = (artistCount[ak] || 0) + 1;
+        const ak = phoneticNorm(r.artistName);
+        const cap = item.isBase ? Math.max(basePerArtist, 10) : basePerArtist;
+        if ((artistCapMap[ak] || 0) >= cap) continue;
+
+        runSeen.add(k);
+        artistCapMap[ak] = (artistCapMap[ak] || 0) + 1;
         addedHere++;
 
         const yr = r.releaseDate ? String(r.releaseDate).slice(0, 4) : "----";
         const g = r.primaryGenreName || "Indie";
         collected.push({
           id: `it_${r.trackId || Math.floor(Math.random() * 1e9)}`,
+          artist_id: r.artistId || null,
           analyzed: false,
           title: String(r.trackName).trim(),
           artist: String(r.artistName).trim(),
@@ -1623,12 +2000,29 @@ input[type="text"], textarea, select {
           preview_url: r.previewUrl,
           source: `AUTO-DIG (${country})`,
           discovery: item.origin,
-          tags: [g, yr !== "----" ? `${yr.slice(0, 3)}0s` : "Indie"].filter(Boolean),
-          pop_note: `【AUTO DIG】${item.origin} から発掘。ジャンル: ${g} (${yr})`,
+          tags: [g, yr !== "----" ? `${yr.slice(0, 3)}0s` : "Indie", autoDigMode.toUpperCase()],
+          pop_note: `【${item.origin}】から発掘。ジャンル: ${g} (${yr})`,
           spotify_query: `${r.artistName} ${r.trackName}`
         });
       }
-      if (addedHere > 0) appendAutoLog(`  + ${addedHere}曲 (${item.term})`);
+
+      if (addedHere > 0) appendAutoLog(`  + 新規 ${addedHere}曲 (${item.term})`);
+
+      // Extra dynamic 2nd-hop chain if still short on tracks!
+      if (i === queue.length - 1 && collected.length < target && collected.length > 0 && queue.length < 36) {
+        const freshArtists = [...new Set(collected.map(c => c.artist))].sort(() => Math.random() - 0.5).slice(0, 4);
+        appendAutoLog(`> 既所持が多いため新規発掘アーティストからさらに芋づる拡張中...`);
+        for (const fa of freshArtists) {
+          const dzF = await jsonp(`https://api.deezer.com/search/artist?q=${encodeURIComponent(fa)}&limit=1&output=jsonp`);
+          const fid = dzF?.data?.[0]?.id;
+          if (fid) {
+            const relF = await jsonp(`https://api.deezer.com/artist/${fid}/related?limit=8&output=jsonp`);
+            for (const x of (relF?.data || []).slice(0, 4)) {
+              pushTerm(x.name, `深層芋づる: ${fa} → ${x.name}`, true, false);
+            }
+          }
+        }
+      }
     }
 
     autoDigHarvested = collected.sort(() => Math.random() - 0.5);
@@ -1636,79 +2030,22 @@ input[type="text"], textarea, select {
     el.btnRunAutoDig.disabled = false;
 
     if (autoDigHarvested.length) {
-      setAutoProg(100, `完了！ ${autoDigHarvested.length}曲を収集しました`);
-      appendAutoLog(`=== 合計 ${autoDigHarvested.length}曲を確保（期限切れしない恒久試聴URL） ===`);
+      setAutoProg(100, `完了！ 新規 ${autoDigHarvested.length}曲を確保`);
+      appendAutoLog(`=== 完了: 既所持 ${skippedOwned}曲をスキップ → 新規 ${autoDigHarvested.length}曲を発掘 ===`);
       el.autoDigResultBtns.classList.remove("is-hidden");
     } else {
-      setAutoProg(100, "該当する曲が見つかりませんでした");
-      appendAutoLog(`> 別のキーワード（英語表記やジャンル名など）でお試しください`);
+      setAutoProg(100, "新規トラックが見つかりませんでした");
+      appendAutoLog(`> 既所持 ${skippedOwned}曲を除外した結果 0件でした。別のモードや少し広い単語をお試しください。`);
     }
   }
 
-  // --- COVER SVG & WAVEFORM ---
+  // --- COVER SVG FALLBACK ---
   function makeCoverSvg(t) {
     const seed = [...String(t.title || "DIG")].reduce((a, c) => a + c.charCodeAt(0) * 17, 0);
     const hue = Math.abs(seed) % 360;
     const labelText = String(t.genre || "INDIE").slice(0, 16).toUpperCase().replace(/[<>&"]/g, "");
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><rect width="400" height="400" fill="#101012"/><circle cx="200" cy="200" r="154" fill="none" stroke="hsl(${hue},82%,54%)" stroke-width="18"/><circle cx="200" cy="200" r="102" fill="none" stroke="#facc15" stroke-width="4" stroke-dasharray="14 8"/><circle cx="200" cy="200" r="42" fill="hsl(${hue},82%,54%)"/><circle cx="200" cy="200" r="10" fill="#000"/><text x="20" y="376" fill="#fff" font-family="monospace" font-size="18" font-weight="bold">${labelText}</text></svg>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><rect width="400" height="400" fill="#101012"/><circle cx="200" cy="200" r="154" fill="none" stroke="hsl(${hue},82%,54%)" stroke-width="18"/><circle cx="200" cy="200" r="102" fill="none" stroke="#ff5a1f" stroke-width="4" stroke-dasharray="14 8"/><circle cx="200" cy="200" r="42" fill="hsl(${hue},82%,54%)"/><circle cx="200" cy="200" r="10" fill="#000"/><text x="20" y="376" fill="#fff" font-family="monospace" font-size="18" font-weight="bold">${labelText}</text></svg>`;
     return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
-  }
-
-  function drawWave(t, progressRatio = 0) {
-    const cv = el.wave;
-    const ctx = cv.getContext("2d");
-    if (!ctx) return;
-    const W = cv.width, H = cv.height;
-    ctx.fillStyle = "#050505";
-    ctx.fillRect(0, 0, W, H);
-
-    if (!t.analyzed || !t.waveform.length) {
-      ctx.strokeStyle = "#27272a";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(0, H / 2);
-      ctx.lineTo(W, H / 2);
-      ctx.stroke();
-      ctx.fillStyle = "#71717a";
-      ctx.font = "bold 11px monospace";
-      ctx.textAlign = "center";
-      ctx.fillText("UNANALYZED // Colab解析すると実測波形が表示されます", W / 2, H / 2 + 4);
-      if (progressRatio > 0 && progressRatio < 1) {
-        ctx.fillStyle = "#facc15";
-        ctx.fillRect(progressRatio * W, 0, 2, H);
-      }
-      return;
-    }
-
-    const bars = t.waveform;
-    const stepW = W / bars.length;
-    const playX = Math.max(0, Math.min(W, progressRatio * W));
-    bars.forEach((v, i) => {
-      const val = Math.max(0.08, Math.min(1, Number(v) || 0.3));
-      const h = Math.max(4, val * (H - 10));
-      const x = i * stepW + 2;
-      ctx.fillStyle = (x <= playX && progressRatio > 0) ? "#a1a1aa" : "#3f3f46";
-      ctx.fillRect(x, (H - h) / 2, Math.max(2, stepW - 4), h);
-    });
-
-    if (t.melody_curve && t.melody_curve.length > 1) {
-      ctx.beginPath();
-      ctx.strokeStyle = "#facc15";
-      ctx.lineWidth = 2.5;
-      t.melody_curve.forEach((v, i) => {
-        const val = Math.max(0, Math.min(1, Number(v) || 0.5));
-        const x = (i / (t.melody_curve.length - 1)) * (W - 12) + 6;
-        const y = H - 6 - (val * (H - 12));
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      });
-      ctx.stroke();
-    }
-
-    if (progressRatio > 0 && progressRatio < 1) {
-      ctx.fillStyle = "#ef4444";
-      ctx.fillRect(playX, 0, 2, H);
-    }
   }
 
   // --- AUDIO ENGINE ---
@@ -1724,10 +2061,8 @@ input[type="text"], textarea, select {
   function setProgressUI(curSec, durSec) {
     const dur = (durSec && isFinite(durSec) && durSec > 0) ? durSec : 30;
     const cur = Math.max(0, Math.min(dur, curSec || 0));
-    const ratio = cur / dur;
-    el.seekFill.style.width = `${(ratio * 100).toFixed(2)}%`;
+    el.seekFill.style.width = `${((cur / dur) * 100).toFixed(2)}%`;
     el.timeTxt.textContent = `${formatSec(cur)}/${formatSec(dur)}`;
-    if (flipped && currentTrack) drawWave(currentTrack, ratio);
   }
 
   function hardStopAudio() {
@@ -1742,17 +2077,17 @@ input[type="text"], textarea, select {
     if (!t || t._rescued || isDemoTrack(t)) return false;
     t._rescued = true;
     el.audioStatus.textContent = "URL再取得中...";
-    const res = await jsonp(`https://itunes.apple.com/search?term=${encodeURIComponent(`${t.artist} ${t.title}`)}&media=music&entity=song&limit=5`);
+    const res = await jsonp(`https://itunes.apple.com/search?term=${encodeURIComponent(`${t.artist} ${t.title}`)}&media=music&entity=song&limit=6`);
     if (reqId !== audioReqId || !res || !Array.isArray(res.results)) {
       if (reqId === audioReqId) setPlayUI(false, "試聴不可 → NEXT または SPOTIFY ↗");
       return false;
     }
-    const normA = t.artist.toLowerCase().slice(0, 4);
-    const normT = t.title.toLowerCase().slice(0, 4);
+    const pA = phoneticNorm(t.artist).slice(0, 4);
+    const pT = phoneticNorm(t.title).slice(0, 4);
     const hit = res.results.find(r =>
       r.previewUrl &&
-      String(r.artistName || "").toLowerCase().includes(normA) &&
-      String(r.trackName || "").toLowerCase().includes(normT)
+      phoneticNorm(r.artistName).includes(pA) &&
+      phoneticNorm(r.trackName).includes(pT)
     );
     if (hit && reqId === audioReqId) {
       t.preview_url = hit.previewUrl;
@@ -1873,16 +2208,26 @@ input[type="text"], textarea, select {
   });
 
   // --- CARD RENDER & FLIP ---
+  function updateKeepButtonUI(t) {
+    const kept = t && !isDemoTrack(t) && basket.some(x => (x._key || trackKey(x.artist, x.title)) === (t._key || trackKey(t.artist, t.title)));
+    if (kept) {
+      el.actKeep.textContent = "★ KEPT";
+      el.actKeep.className = "btn-g";
+      el.cKeptStamp.classList.remove("is-hidden");
+    } else {
+      el.actKeep.textContent = "↑ KEEP";
+      el.actKeep.className = "btn-y";
+      el.cKeptStamp.classList.add("is-hidden");
+    }
+  }
+
   function setFaceVisible(showBack) {
     flipped = showBack;
     if (showBack) {
       el.frontFace.classList.add("is-hidden");
       el.backFace.classList.remove("is-hidden");
       el.backBody.scrollTop = 0;
-      if (currentTrack) {
-        const dur = (audioEl.duration && isFinite(audioEl.duration)) ? audioEl.duration : 30;
-        drawWave(currentTrack, audioMode === "real" ? (audioEl.currentTime / dur) : 0);
-      }
+      if (currentTrack) loadLinerNotes(currentTrack);
     } else {
       el.backFace.classList.add("is-hidden");
       el.frontFace.classList.remove("is-hidden");
@@ -1904,6 +2249,7 @@ input[type="text"], textarea, select {
   function renderCurrentTrack(autoPlay = true) {
     const t = currentTrack || pickNextTrack();
     currentTrack = t;
+    currentTrackKeptThisView = false;
     cardStartMs = Date.now();
     el.cardShell.style.transform = "";
     el.swipeBadge.style.opacity = "0";
@@ -1913,16 +2259,17 @@ input[type="text"], textarea, select {
     el.stockPill.innerHTML = `STOCK: <b>${shelf.length}</b>`;
     el.bCount.textContent = String(basket.length);
     updateSubbarModeText();
+    updateKeepButtonUI(t);
 
     el.cImg.onerror = () => { el.cImg.src = makeCoverSvg(t); };
     el.cImg.src = t.cover ? t.cover : makeCoverSvg(t);
 
     if (isDemoTrack(t)) {
       el.cMatch.textContent = "STARTER";
-      el.cMatch.className = "stk cyan mono";
+      el.cMatch.className = "stk orange mono";
     } else if (chaos >= 80) {
       el.cMatch.textContent = `CHAOS ${chaos}%`;
-      el.cMatch.className = "stk mono";
+      el.cMatch.className = "stk orange mono";
     } else if (prof.hasModel || seedQuery) {
       el.cMatch.textContent = `MATCH ${t._match ?? 50}%`;
       el.cMatch.className = (t._match ?? 50) >= 70 ? "stk green mono" : "stk mono";
@@ -1931,63 +2278,44 @@ input[type="text"], textarea, select {
       el.cMatch.className = "stk mono";
     }
 
-    el.cTag2.textContent = (t.analyzed && t.lufs !== null) ? `${t.lufs} LUFS` : t.genre.slice(0, 14).toUpperCase();
-    el.cReason.textContent = `${t._reason || "ランダム"} // タップで裏返し`;
+    el.cTag2.textContent = t.genre.slice(0, 14).toUpperCase();
+    el.cReason.textContent = `${t._reason || "ランダム"} // タップでライナーノーツ`;
     el.cTitle.textContent = t.title;
     el.cArtist.textContent = t.artist;
     el.cMeta.textContent = `${t.genre} // ${t.year} // ${t.album}`;
 
-    // Back face (100% honest data: no fabricated specs!)
-    el.bSrc.textContent = t.analyzed ? `REAL MEASURED // ${t.source}` : `METADATA ONLY // ${t.source}`;
-    const setSpec = (node, val, suffix = "") => {
-      if (val !== null && val !== undefined) {
-        node.textContent = `${val}${suffix}`;
-        node.classList.remove("dim");
-      } else {
-        node.textContent = "--";
-        node.classList.add("dim");
-      }
-    };
-    setSpec(el.bLufs, t.lufs, "");
-    setSpec(el.bDr, t.dynamic_range, " dB");
-    setSpec(el.bBpm, t.bpm, "");
-    setSpec(el.bMel, t.melody_score, "/100");
-
-    if (t.analyzed && t.eq) {
-      el.bEqTxt.textContent = `実測帯域 LOW ${t.eq[0]}% / MID ${t.eq[1]}% / HIGH ${t.eq[2]}%`;
-      el.bCent.textContent = t.centroid ? `${t.centroid} Hz` : "--";
-      el.eqL.style.width = `${t.eq[0]}%`;
-      el.eqM.style.width = `${t.eq[1]}%`;
-      el.eqH.style.width = `${t.eq[2]}%`;
-    } else {
-      el.bEqTxt.textContent = "実測帯域: 未計測（JSONをColabで解析すると表示）";
-      el.bCent.textContent = "--";
-      el.eqL.style.width = "0%";
-      el.eqM.style.width = "0%";
-      el.eqH.style.width = "0%";
-    }
-
+    // Back face static metadata (live Bio/Credits/Albums load on flip)
+    el.bSrc.textContent = `LINER NOTES // ${t.artist}`;
     el.bGenre.textContent = t.genre;
     el.bRelease.textContent = t.year;
     el.bDur.textContent = formatSec(t.duration_sec);
     el.bAlbum.textContent = t.album;
     el.bDisc.textContent = t.discovery;
-    el.bTags.innerHTML = (t.tags || []).map(tg => `<span class="tag real">${escapeHtml(tg)}</span>`).join("");
+    el.bTags.innerHTML = (t.tags || []).map(tg => `<span class="tag hot">${escapeHtml(tg)}</span>`).join("");
     el.bNote.textContent = t.pop_note;
-    el.openSpLink.href = `https://open.spotify.com/search/${encodeURIComponent(t.spotify_query || `${t.artist} ${t.title}`)}`;
 
-    drawWave(t, 0);
+    if (t.analyzed && t.lufs !== null) {
+      el.bAcousticWrap.textContent = `COLAB実測: ${t.lufs} LUFS / DR ${t.dynamic_range ?? "--"}dB / BPM ${t.bpm ?? "--"}`;
+      el.bAcousticWrap.classList.remove("is-hidden");
+    } else {
+      el.bAcousticWrap.classList.add("is-hidden");
+    }
+
+    const qEnc = encodeURIComponent(t.spotify_query || `${t.artist} ${t.title}`);
+    el.openSpLink.href = `https://open.spotify.com/search/${qEnc}`;
+    el.linkSp.href = `https://open.spotify.com/search/${qEnc}`;
+    el.linkYt.href = `https://www.youtube.com/results?search_query=${qEnc}`;
+    el.linkBc.href = `https://bandcamp.com/search?q=${encodeURIComponent(t.artist)}`;
+
     loadTrackAudio(t, autoPlay);
   }
 
-  // --- BULLETPROOF MOBILE TOUCH + DESKTOP MOUSE GESTURES ---
+  // --- 4-WAY TOUCH & MOUSE GESTURES ---
   let gActive = false, gStartX = 0, gStartY = 0, gLastX = 0, gLastY = 0, gStartTime = 0, gMoved = false;
 
   function onDragStart(x, y) {
-    gActive = true;
-    gMoved = false;
-    gStartX = gLastX = x;
-    gStartY = gLastY = y;
+    gActive = true; gMoved = false;
+    gStartX = gLastX = x; gStartY = gLastY = y;
     gStartTime = Date.now();
     el.cardShell.classList.add("is-dragging");
   }
@@ -1995,18 +2323,19 @@ input[type="text"], textarea, select {
   function onDragMove(x, y) {
     if (!gActive) return;
     gLastX = x; gLastY = y;
-    const dx = x - gStartX;
-    const dy = y - gStartY;
+    const dx = x - gStartX, dy = y - gStartY;
     if (Math.abs(dx) > 10 || Math.abs(dy) > 10) gMoved = true;
     if (!gMoved) return;
 
-    el.cardShell.style.transform = `translate3d(${dx}px, ${dy}px, 0) rotate(${dx * 0.035}deg)`;
+    el.cardShell.style.transform = `translate3d(${dx}px, ${dy}px, 0) rotate(${dx * 0.032}deg)`;
     if (dy < -42 && Math.abs(dy) > Math.abs(dx)) {
-      el.swipeBadge.textContent = "KEEP ↑"; el.swipeBadge.style.background = "var(--yellow)"; el.swipeBadge.style.color = "#000"; el.swipeBadge.style.opacity = "1";
+      el.swipeBadge.textContent = "↑ KEEP (+重み)"; el.swipeBadge.style.background = "var(--yellow)"; el.swipeBadge.style.color = "#000"; el.swipeBadge.style.opacity = "1";
+    } else if (dy > 42 && Math.abs(dy) > Math.abs(dx)) {
+      el.swipeBadge.textContent = "↓ DROP (削除/-重み)"; el.swipeBadge.style.background = "#180909"; el.swipeBadge.style.color = "#fca5a5"; el.swipeBadge.style.opacity = "1";
     } else if (dx < -42) {
-      el.swipeBadge.textContent = "SKIP ←"; el.swipeBadge.style.background = "var(--red)"; el.swipeBadge.style.color = "#fff"; el.swipeBadge.style.opacity = "1";
+      el.swipeBadge.textContent = "← SKIP"; el.swipeBadge.style.background = "var(--red)"; el.swipeBadge.style.color = "#fff"; el.swipeBadge.style.opacity = "1";
     } else if (dx > 42) {
-      el.swipeBadge.textContent = "NEXT →"; el.swipeBadge.style.background = "#fff"; el.swipeBadge.style.color = "#000"; el.swipeBadge.style.opacity = "1";
+      el.swipeBadge.textContent = "→ NEXT"; el.swipeBadge.style.background = "#fff"; el.swipeBadge.style.color = "#000"; el.swipeBadge.style.opacity = "1";
     } else {
       el.swipeBadge.style.opacity = "0";
     }
@@ -2020,42 +2349,35 @@ input[type="text"], textarea, select {
     el.cardShell.style.transform = "";
     if (cancelled) return;
 
-    const dx = gLastX - gStartX;
-    const dy = gLastY - gStartY;
+    const dx = gLastX - gStartX, dy = gLastY - gStartY;
     const dt = Date.now() - gStartTime;
 
     if (!gMoved && Math.abs(dx) < 16 && Math.abs(dy) < 16 && dt < 500) {
       toggleFlip();
       return;
     }
-    if (dy < -52 && Math.abs(dy) > Math.abs(dx)) decide("keep");
-    else if (dx < -52) decide("skip");
-    else if (dx > 52) decide("next");
+    if (dy < -52 && Math.abs(dy) > Math.abs(dx)) keepCurrentTrack();
+    else if (dy > 52 && Math.abs(dy) > Math.abs(dx)) dropCurrentTrack();
+    else if (dx < -52) decideAndAdvance("skip");
+    else if (dx > 52) decideAndAdvance("next");
   }
 
-  // Native Touch Events (never hijacked by Android Chrome scroll/pull-to-refresh)
   el.frontFace.addEventListener("touchstart", e => {
     if (e.target.closest("button") || e.target.closest("a") || e.touches.length !== 1) return;
-    const t = e.touches[0];
-    onDragStart(t.clientX, t.clientY);
+    onDragStart(e.touches[0].clientX, e.touches[0].clientY);
   }, { passive: true });
-
   el.frontFace.addEventListener("touchmove", e => {
     if (!gActive || e.touches.length !== 1) return;
     e.preventDefault();
-    const t = e.touches[0];
-    onDragMove(t.clientX, t.clientY);
+    onDragMove(e.touches[0].clientX, e.touches[0].clientY);
   }, { passive: false });
-
   el.frontFace.addEventListener("touchend", e => {
     if (!gActive) return;
     e.preventDefault();
     onDragEnd(false);
   }, { passive: false });
-
   el.frontFace.addEventListener("touchcancel", () => onDragEnd(true), { passive: true });
 
-  // Desktop Mouse Events
   el.frontFace.addEventListener("mousedown", e => {
     if (e.button !== 0 || e.target.closest("button") || e.target.closest("a")) return;
     onDragStart(e.clientX, e.clientY);
@@ -2063,64 +2385,91 @@ input[type="text"], textarea, select {
   window.addEventListener("mousemove", e => { if (gActive) onDragMove(e.clientX, e.clientY); });
   window.addEventListener("mouseup", () => { if (gActive) onDragEnd(false); });
 
-  // Seek bar (Touch + Mouse)
+  // Seek bar
   el.seekWrap.addEventListener("touchstart", e => {
     if (e.touches.length !== 1) return;
     e.preventDefault(); e.stopPropagation();
-    isSeeking = true;
-    seekToClientX(e.touches[0].clientX, false);
+    isSeeking = true; seekToClientX(e.touches[0].clientX, false);
   }, { passive: false });
   el.seekWrap.addEventListener("touchmove", e => {
     if (!isSeeking || e.touches.length !== 1) return;
-    e.preventDefault();
-    seekToClientX(e.touches[0].clientX, false);
+    e.preventDefault(); seekToClientX(e.touches[0].clientX, false);
   }, { passive: false });
   el.seekWrap.addEventListener("touchend", e => {
     if (!isSeeking) return;
     isSeeking = false;
     if (e.changedTouches && e.changedTouches[0]) seekToClientX(e.changedTouches[0].clientX, true);
   }, { passive: true });
-
   el.seekWrap.addEventListener("mousedown", e => {
-    e.stopPropagation();
-    isSeeking = true;
-    seekToClientX(e.clientX, false);
+    e.stopPropagation(); isSeeking = true; seekToClientX(e.clientX, false);
     const onMove = ev => { if (isSeeking) seekToClientX(ev.clientX, false); };
     const onUp = ev => {
       if (isSeeking) { isSeeking = false; seekToClientX(ev.clientX, true); }
-      window.removeEventListener("mousemove", onMove);
-      window.removeEventListener("mouseup", onUp);
+      window.removeEventListener("mousemove", onMove); window.removeEventListener("mouseup", onUp);
     };
-    window.addEventListener("mousemove", onMove);
-    window.addEventListener("mouseup", onUp);
+    window.addEventListener("mousemove", onMove); window.addEventListener("mouseup", onUp);
   });
 
-  // --- DECISIONS & CHAOS SLIDER ---
-  function decide(action) {
-    const t = currentTrack;
-    if (!t) return;
-    if (!isDemoTrack(t)) {
-      logs.push({
-        track_id: t.id, title: t.title, artist: t.artist, genre: t.genre, year: t.year,
-        action, listen_ms: Date.now() - cardStartMs, flipped, chaos,
-        analyzed: t.analyzed, lufs: t.lufs, dynamic_range: t.dynamic_range,
-        bpm: t.bpm, eq: t.eq, melody_score: t.melody_score, tags: t.tags,
-        ts: new Date().toISOString()
-      });
-      if (logs.length > 2500) logs = logs.slice(-2500);
-      safeLsSet("dig_logs", logs);
-    }
+  // --- ACTIONS (KEEP STAYS ON TRACK / DROP DELETES & NEGATIVE WEIGHTS) ---
+  function logAction(t, action) {
+    if (!t || isDemoTrack(t)) return;
+    logs.push({
+      track_id: t.id, title: t.title, artist: t.artist, genre: t.genre, year: t.year,
+      action, listen_ms: Date.now() - cardStartMs, flipped, chaos,
+      analyzed: t.analyzed, lufs: t.lufs, dynamic_range: t.dynamic_range,
+      tags: t.tags, ts: new Date().toISOString()
+    });
+    if (logs.length > 2500) logs = logs.slice(-2500);
+    safeLsSet("dig_logs", logs);
+  }
 
-    if (action === "keep" && !isDemoTrack(t)) {
-      if (!basket.some(x => x.id === t.id)) {
-        const { _hay, _match, _reason, _rescued, ...clean } = t;
-        basket.unshift(clean);
-        safeLsSet("dig_basket", basket);
-      }
-      toast(`KEPT! (${t.genre} を学習しました)`);
+  function keepCurrentTrack() {
+    const t = currentTrack;
+    if (!t || isDemoTrack(t)) { openModal("autoDigModal"); return; }
+
+    const k = t._key || trackKey(t.artist, t.title);
+    const alreadyInBasket = basket.some(x => (x._key || trackKey(x.artist, x.title)) === k);
+    if (!alreadyInBasket) {
+      const { _key, _hay, _phay, _match, _reason, _rescued, ...clean } = t;
+      basket.unshift(clean);
+      safeLsSet("dig_basket", basket);
+      el.bCount.textContent = String(basket.length);
       syncTrackToSpotify(t);
     }
+    if (!currentTrackKeptThisView) {
+      currentTrackKeptThisView = true;
+      logAction(t, "keep");
+      updateKeepButtonUI(t);
+      updateSubbarModeText();
+      toast(`★ KEEP完了（再生継続 / ${t.genre} にプラス学習）`);
+    } else {
+      toast("★ すでにKEEP済みです（→ NEXT で次の曲へ）");
+    }
+  }
 
+  async function dropCurrentTrack() {
+    const t = currentTrack;
+    if (!t || isDemoTrack(t)) { toast("スターターカードは削除できません"); return; }
+
+    logAction(t, "drop");
+    const k = t._key || trackKey(t.artist, t.title);
+    droppedKeys.add(k);
+    safeLsSet("dig_dropped", Array.from(droppedKeys).slice(-4000));
+
+    shelf = shelf.filter(x => x.id !== t.id && (x._key || trackKey(x.artist, x.title)) !== k);
+    if (!shelf.length) shelf = DEFAULT_TRACKS.map((d, i) => normalizeTrack(d, i));
+    await saveShelfToStorage(shelf);
+
+    toast(`↓ 棚から削除＆マイナス学習 (${t.artist})`);
+    currentTrack = pickNextTrack();
+    renderCurrentTrack(true);
+  }
+
+  function decideAndAdvance(action) {
+    const t = currentTrack;
+    if (t && !isDemoTrack(t) && !(action === "next" && currentTrackKeptThisView)) {
+      logAction(t, action);
+    }
     currentTrack = pickNextTrack();
     renderCurrentTrack(true);
   }
@@ -2151,19 +2500,16 @@ input[type="text"], textarea, select {
     const hasRealIncoming = incoming.some(t => !isDemoTrack(t));
     const base = hasRealIncoming ? shelf.filter(t => !isDemoTrack(t)) : [...shelf];
     const map = new Map();
-    const keyOf = t => `${t.artist.toLowerCase()}::${t.title.toLowerCase()}`;
+    for (const t of base) map.set(t._key || trackKey(t.artist, t.title), t);
 
-    for (const t of base) map.set(keyOf(t), t);
-
-    let added = 0, updated = 0;
-    let firstNewTrack = null;
-
+    let added = 0, updated = 0, firstNew = null;
     for (const t of incoming) {
-      const k = keyOf(t);
+      const k = t._key || trackKey(t.artist, t.title);
+      if (droppedKeys.has(k)) continue;
       const prev = map.get(k);
       if (!prev) {
         map.set(k, t);
-        if (!firstNewTrack) firstNewTrack = t;
+        if (!firstNew) firstNew = t;
         added++;
       } else {
         const merged = {
@@ -2172,15 +2518,10 @@ input[type="text"], textarea, select {
           analyzed: Boolean(t.analyzed || prev.analyzed),
           lufs: t.analyzed ? t.lufs : prev.lufs,
           dynamic_range: t.analyzed ? t.dynamic_range : prev.dynamic_range,
-          bpm: t.analyzed ? t.bpm : prev.bpm,
-          eq: t.analyzed ? t.eq : prev.eq,
-          centroid: t.analyzed ? t.centroid : prev.centroid,
-          melody_score: t.analyzed ? t.melody_score : prev.melody_score,
-          waveform: (t.analyzed && t.waveform.length) ? t.waveform : prev.waveform,
-          melody_curve: (t.analyzed && t.melody_curve.length) ? t.melody_curve : prev.melody_curve
+          bpm: t.analyzed ? t.bpm : prev.bpm
         };
         map.set(k, merged);
-        if (!firstNewTrack) firstNewTrack = merged;
+        if (!firstNew) firstNew = merged;
         updated++;
       }
     }
@@ -2190,11 +2531,11 @@ input[type="text"], textarea, select {
     closeModal("loadModal");
     closeModal("autoDigModal");
 
-    if (switchToNewFirst && firstNewTrack) {
-      firstNewTrack._match = evaluateTrack(firstNewTrack, computeTasteProfile(), seedQuery.toLowerCase()).match;
-      firstNewTrack._reason = `新規追加 // ${firstNewTrack.discovery}`;
-      sessionSeen.add(firstNewTrack.id);
-      currentTrack = firstNewTrack;
+    if (switchToNewFirst && firstNew) {
+      firstNew._match = evaluateTrack(firstNew, computeTasteProfile(), seedQuery.toLowerCase(), phoneticNorm(seedQuery)).match;
+      firstNew._reason = `新規追加 // ${firstNew.discovery}`;
+      sessionSeen.add(firstNew.id);
+      currentTrack = firstNew;
     } else {
       currentTrack = pickNextTrack();
     }
@@ -2244,13 +2585,10 @@ input[type="text"], textarea, select {
   function openTasteModal() {
     const p = computeTasteProfile();
     if (!p.hasModel) {
-      el.tasteBody.innerHTML = `<div class="diag-banner"><div class="diag-type">学習データ収集中 (${p.totalLogs}件)</div><div style="font-size:11px;color:var(--muted);line-height:1.5">曲を <b>KEEP（上スワイプ）</b> や <b>SKIP（左スワイプ）</b> すると、好みのジャンル・年代・実測音圧をリアルタイム学習し、カオス度スライダーに即座に反映します。</div></div>`;
+      el.tasteBody.innerHTML = `<div class="diag-banner"><div class="diag-type">学習データ収集中 (${p.totalLogs}件)</div><div style="font-size:11px;color:var(--muted);line-height:1.5"><b>↑ KEEP（プラス学習）</b> や <b>↓ DROP（削除・マイナス学習）</b> を行うと、あなたの好みと避けたい傾向が即座にカオス度スライダーへ反映されます。</div></div>`;
     } else {
       const topG = p.topGenres[0] ? p.topGenres[0][0] : "ミックス";
       const era = p.avgYear ? `${p.avgYear}年前後` : "幅広い年代";
-      const acSummary = p.hasAcoustic
-        ? `${p.lufs} LUFS / DR ${p.dr}dB`
-        : "音響値: Colab解析済み曲で学習";
       const chips = (arr, cls = "") => arr.length
         ? arr.map(([k, v]) => `<span class="tag ${cls}">${escapeHtml(k)} (${v > 0 ? "+" : ""}${v.toFixed(1)})</span>`).join("")
         : `<span style="color:var(--muted)">まだ収集中</span>`;
@@ -2259,26 +2597,24 @@ input[type="text"], textarea, select {
         <div class="diag-banner">
           <div class="mono" style="font-size:10px;color:var(--muted)">REAL-TIME TASTE PROFILE</div>
           <div class="diag-type">${escapeHtml(topG)} × ${era}</div>
-          <div class="mono" style="font-size:10px">LOGS: ${p.totalLogs} (KEEP ${p.keepCnt} / SKIP ${p.skipCnt}) // ${acSummary}</div>
+          <div class="mono" style="font-size:10px">KEEP ${p.keepCnt} / DROP ${p.dropCnt} / SKIP ${p.skipCnt} (削除済ブロック ${droppedKeys.size}曲)</div>
         </div>
-        <div class="cred-box"><b>好みのジャンル (SYNC時に優先):</b><div class="tags">${chips(p.topGenres, "real")}</div></div>
-        <div class="cred-box"><b>刺さったアーティスト:</b><div class="tags">${chips(p.topArtists)}</div></div>
-        <div class="cred-box"><b>スキップ傾向のジャンル:</b><div class="tags">${chips(p.avoidGenres)}</div></div>
-        ${p.hasAcoustic ? `
-        <div class="spec-grid mono">
-          <div class="spec"><span class="spec-k">好みLUFS</span><span class="spec-v">${p.lufs}</span></div>
-          <div class="spec"><span class="spec-k">好みDR</span><span class="spec-v">${p.dr} dB</span></div>
-          <div class="spec"><span class="spec-k">好みBPM</span><span class="spec-v">${p.bpm}</span></div>
-          <div class="spec"><span class="spec-k">メロディ</span><span class="spec-v">${p.mel}/100</span></div>
-        </div>` : ""}
-        <button id="btnResetLogs" class="btn-r" type="button">学習ログをリセット</button>
+        <div class="ln-section"><b>プラス学習（好みジャンル）:</b><div class="tags">${chips(p.topGenres, "hot")}</div></div>
+        <div class="ln-section"><b>刺さったアーティスト:</b><div class="tags">${chips(p.topArtists)}</div></div>
+        <div class="ln-section"><b>マイナス学習（避けているジャンル / アーティスト）:</b><div class="tags">${chips([...p.avoidGenres, ...p.avoidArtists].slice(0, 6))}</div></div>
+        <div style="display:flex;gap:6px">
+          <button id="btnResetLogs" class="btn-r" style="flex:1" type="button">学習ログをリセット</button>
+          <button id="btnClearDropped" class="btn-dim" type="button">DROP除外解除</button>
+        </div>
       `;
       $("btnResetLogs").addEventListener("click", () => {
         logs = []; safeLsSet("dig_logs", []); sessionSeen.clear();
-        closeModal("tasteModal");
-        currentTrack = pickNextTrack();
-        renderCurrentTrack(false);
-        toast("TASTE PROFILE RESET");
+        closeModal("tasteModal"); currentTrack = pickNextTrack(); renderCurrentTrack(false);
+        toast("学習ログをリセットしました");
+      });
+      $("btnClearDropped").addEventListener("click", () => {
+        droppedKeys.clear(); safeLsSet("dig_dropped", []);
+        openTasteModal(); toast("DROP除外リストを解除しました");
       });
     }
     openModal("tasteModal");
@@ -2379,9 +2715,9 @@ input[type="text"], textarea, select {
       if (pid) {
         let add = await fetch(`https://api.spotify.com/v1/playlists/${pid}/items`, { method: "POST", headers: h, body: JSON.stringify({ uris: [uri] }) });
         if (!add.ok) add = await fetch(`https://api.spotify.com/v1/playlists/${pid}/tracks`, { method: "POST", headers: h, body: JSON.stringify({ uris: [uri] }) });
-        if (add.ok) toast("ADDED TO SPOTIFY BASKET!");
+        if (add.ok) toast("★ SPOTIFY プレイリストに追加しました");
       }
-    } catch (e) { toast("SPOTIFY SYNC ERROR"); }
+    } catch (e) {}
   }
 
   // --- EVENTS ---
@@ -2402,15 +2738,21 @@ input[type="text"], textarea, select {
 
   document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => closeModal(b.getAttribute("data-close"))));
   document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", e => { if (e.target === m) m.classList.remove("open"); }));
+  document.querySelectorAll("#modeTabs .mode-tab").forEach(b => b.addEventListener("click", () => setAutoDigMode(b.getAttribute("data-mode"))));
 
   $("btnFlipFront").addEventListener("click", toggleFlip);
   $("btnFlipBack").addEventListener("click", toggleFlip);
   $("btnFlipBottom").addEventListener("click", toggleFlip);
+  el.btnDigThisArtist.addEventListener("click", () => {
+    if (currentTrack && !isDemoTrack(currentTrack)) openAutoDigWith(currentTrack.artist, "chain");
+  });
+
   el.playBtn.addEventListener("click", togglePlay);
   el.rewBtn.addEventListener("click", restartAudio);
-  $("actSkip").addEventListener("click", () => decide("skip"));
-  $("actKeep").addEventListener("click", () => decide("keep"));
-  $("actNext").addEventListener("click", () => decide("next"));
+  $("actSkip").addEventListener("click", () => decideAndAdvance("skip"));
+  $("actDrop").addEventListener("click", dropCurrentTrack);
+  el.actKeep.addEventListener("click", keepCurrentTrack);
+  $("actNext").addEventListener("click", () => decideAndAdvance("next"));
   el.chaosSlider.addEventListener("input", e => onChaosChange(e.target.value));
 
   el.btnRunAutoDig.addEventListener("click", runAutoDig);
@@ -2475,9 +2817,10 @@ input[type="text"], textarea, select {
     const tag = (document.activeElement && document.activeElement.tagName) || "";
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
     if (e.code === "Space" || e.key === " ") { e.preventDefault(); togglePlay(); }
-    else if (e.key === "ArrowLeft") { e.preventDefault(); decide("skip"); }
-    else if (e.key === "ArrowUp") { e.preventDefault(); decide("keep"); }
-    else if (e.key === "ArrowRight") { e.preventDefault(); decide("next"); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); decideAndAdvance("skip"); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); keepCurrentTrack(); }
+    else if (e.key === "ArrowDown") { e.preventDefault(); dropCurrentTrack(); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); decideAndAdvance("next"); }
     else if (e.key.toLowerCase() === "f") { e.preventDefault(); toggleFlip(); }
     else if (e.key.toLowerCase() === "r") { e.preventDefault(); restartAudio(); }
   });
@@ -2494,7 +2837,7 @@ input[type="text"], textarea, select {
   })();
 })();
 </script>
-  <script>
+<script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 }
