@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>DIGSTATION // AUTO-DIG &amp; TASTE ENGINE</title>
+  <link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#0a0a0b">
 <style>
 :root {
   --bg: #0a0a0b;
@@ -2491,6 +2493,11 @@ input[type="text"], textarea, select {
     renderCurrentTrack(false);
   })();
 })();
+</script>
+  <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+}
 </script>
 </body>
 </html>
