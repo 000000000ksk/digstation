@@ -3,10 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>DIGSTATION // 1000+ BULK ACOUSTIC BOOTH</title>
-  <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#0a0a0b">
-<link rel="icon" href="./icon-192.png" type="image/png">
+<title>DIGSTATION // AUTO-DIG &amp; TASTE ENGINE</title>
 <style>
 :root {
   --bg: #0a0a0b;
@@ -17,6 +14,7 @@
   --yellow: #facc15;
   --red: #ef4444;
   --green: #22c55e;
+  --cyan: #38bdf8;
   --border: 2px solid #f4f4f5;
   --border-dim: 1px solid #3f3f46;
   --shadow: 4px 4px 0 #000;
@@ -37,6 +35,7 @@ html, body {
   color: var(--ink);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
   overflow: hidden;
+  overscroll-behavior: none;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -60,6 +59,7 @@ html, body {
   border-right: var(--border);
   background: var(--bg);
   position: relative;
+  overscroll-behavior: none;
 }
 
 @supports (height: 100dvh) {
@@ -87,12 +87,15 @@ button {
 }
 
 button:active { transform: translate(2px, 2px); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .btn-y { background: var(--yellow); color: #000; border-color: #000; }
 .btn-g { background: var(--green); color: #000; border-color: #000; }
 .btn-r { background: var(--red); color: #fff; border-color: #000; }
+.btn-c { background: var(--cyan); color: #000; border-color: #000; }
 .btn-dim { background: #09090b; color: var(--muted); border: var(--border-dim); }
 
+/* HEADER */
 header {
   flex-shrink: 0;
   background: var(--panel);
@@ -138,7 +141,7 @@ header {
 
 .head-nav {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: 1.15fr 0.9fr 0.9fr 1.05fr;
   gap: 5px;
   padding: 6px 8px;
 }
@@ -151,34 +154,54 @@ header {
   text-overflow: ellipsis;
 }
 
+/* SUBBAR */
 .subbar {
   flex-shrink: 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 4px 10px;
+  padding: 4px 8px;
   border-bottom: 1px solid #27272a;
   font-size: 10px;
   color: var(--muted);
   background: #0d0d0f;
-  gap: 8px;
+  gap: 6px;
 }
 
-.subbar span {
+.subbar-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+
+.subbar-left span {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
+.mini-btn {
+  padding: 3px 6px;
+  font-size: 9px;
+  border: 1px solid #71717a;
+  background: #000;
+  color: var(--ink);
+  flex-shrink: 0;
+}
+
+/* STAGE & CARD (STRICT TOUCH-ACTION NONE ON FRONT) */
 .stage {
   flex: 1;
   min-height: 0;
-  padding: 10px 12px 8px;
+  padding: 9px 12px 7px;
   display: flex;
   align-items: stretch;
   justify-content: center;
   overflow: hidden;
   position: relative;
+  touch-action: none;
 }
 
 .card-shell {
@@ -187,12 +210,13 @@ header {
   position: relative;
   will-change: transform;
   transition: transform 0.16s ease-out;
+  touch-action: none;
 }
 
 .card-shell.is-dragging { transition: none !important; }
 .card-shell.is-flipping {
   transform: scaleX(0.02) !important;
-  transition: transform 0.12s ease-in !important;
+  transition: transform 0.11s ease-in !important;
 }
 
 .face {
@@ -207,9 +231,13 @@ header {
   position: relative;
 }
 
+.front-face {
+  touch-action: none;
+}
+
 .cover-box {
   flex: 1;
-  min-height: 120px;
+  min-height: 110px;
   position: relative;
   background: #000;
   border-bottom: var(--border);
@@ -218,6 +246,7 @@ header {
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  touch-action: none;
 }
 
 .cover-box img {
@@ -226,6 +255,7 @@ header {
   object-fit: cover;
   display: block;
   pointer-events: none;
+  -webkit-user-drag: none;
 }
 
 .stickers {
@@ -252,6 +282,23 @@ header {
 
 .stk.dark { background: #000; color: var(--yellow); border-color: var(--yellow); }
 .stk.green { background: var(--green); color: #000; border-color: #000; }
+.stk.cyan { background: var(--cyan); color: #000; border-color: #000; }
+
+.reason-strip {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(0, 0, 0, 0.78);
+  color: #e4e4e7;
+  padding: 3px 8px;
+  font-size: 9.5px;
+  border-top: 1px solid #3f3f46;
+  pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
 .swipe-badge {
   position: absolute;
@@ -271,17 +318,18 @@ header {
 
 .front-meta-area {
   flex-shrink: 0;
-  padding: 9px 11px;
+  padding: 8px 10px;
   background: var(--panel);
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
+  touch-action: none;
 }
 
 .title-row {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   gap: 8px;
 }
 
@@ -317,13 +365,14 @@ header {
 
 .flip-btn {
   flex-shrink: 0;
-  padding: 7px 9px;
+  padding: 8px 9px;
   font-size: 10px;
   background: #000;
   color: var(--yellow);
   border: 2px solid var(--yellow);
 }
 
+/* BACK FACE */
 .back-face { background: #101012; }
 
 .back-head {
@@ -360,7 +409,7 @@ header {
 
 canvas#wave {
   width: 100%;
-  height: 62px;
+  height: 58px;
   background: #050505;
   border: var(--border-dim);
   display: block;
@@ -388,23 +437,26 @@ canvas#wave {
 
 .spec-k { font-size: 9px; color: var(--muted); display: block; margin-bottom: 1px; }
 .spec-v { font-size: 11px; font-weight: 900; color: var(--yellow); white-space: nowrap; }
+.spec-v.dim { color: #71717a; }
 
 .eq-box { border: var(--border-dim); padding: 6px 7px; background: #09090b; }
 .eq-head { display: flex; justify-content: space-between; font-size: 9px; color: var(--muted); margin-bottom: 4px; }
-.eq-bar { display: flex; height: 10px; border: 1px solid #52525b; overflow: hidden; }
+.eq-bar { display: flex; height: 10px; border: 1px solid #52525b; overflow: hidden; background: #18181b; }
 .eq-l { background: #ef4444; }
 .eq-m { background: #facc15; }
 .eq-h { background: #f4f4f5; }
 
-.cred-box { border: var(--border-dim); padding: 7px 8px; background: #09090b; font-size: 11px; line-height: 1.45; }
+.cred-box { border: var(--border-dim); padding: 7px 8px; background: #09090b; font-size: 11px; line-height: 1.5; }
 .tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
 .tag { background: #27272a; color: #fff; padding: 2px 6px; font-size: 10px; border: 1px solid #52525b; }
+.tag.real { border-color: var(--cyan); color: #bae6fd; }
 .pop-note { border: 2px dashed var(--yellow); padding: 7px 8px; font-size: 11px; color: #fef08a; background: #18160c; line-height: 1.4; }
 
+/* AUDIO DECK */
 .audio-deck {
   flex-shrink: 0;
-  margin: 0 12px 8px;
-  padding: 7px 9px;
+  margin: 0 12px 7px;
+  padding: 6px 9px;
   border: var(--border);
   background: #0d0d10;
   display: flex;
@@ -438,37 +490,29 @@ canvas#wave {
   gap: 8px;
 }
 
-.deck-status-row span {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+.deck-status-row span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.deck-status-row a { color: var(--green); text-decoration: underline; font-weight: 800; flex-shrink: 0; }
 
-.deck-status-row a {
-  color: var(--green);
-  text-decoration: underline;
-  font-weight: 800;
-  flex-shrink: 0;
-}
-
+/* ACTIONS */
 .actions {
   flex-shrink: 0;
   display: grid;
   grid-template-columns: 1fr 1.35fr 1fr;
   gap: 8px;
-  padding: 0 12px 8px;
+  padding: 0 12px 7px;
 }
 
 .actions button { padding: 11px 4px; font-size: 11px; box-shadow: 3px 3px 0 #000; }
 
+/* DIGGER STYLE FADER */
 .fader-box {
   flex-shrink: 0;
-  padding: 7px 12px 10px;
+  padding: 6px 12px 9px;
   border-top: var(--border);
   background: var(--panel);
 }
 
-.fader-labels { display: flex; justify-content: space-between; font-size: 10px; font-weight: 900; margin-bottom: 4px; }
+.fader-labels { display: flex; justify-content: space-between; font-size: 10px; font-weight: 900; margin-bottom: 4px; gap: 6px; }
 
 input[type="range"] {
   -webkit-appearance: none;
@@ -500,6 +544,7 @@ input[type="range"]::-moz-range-thumb {
   border-radius: 0;
 }
 
+/* MODALS */
 .modal {
   position: fixed;
   inset: 0;
@@ -546,7 +591,7 @@ input[type="range"]::-moz-range-thumb {
   font-size: 12px;
 }
 
-input[type="text"], textarea {
+input[type="text"], textarea, select {
   width: 100%;
   padding: 8px;
   background: #000;
@@ -558,10 +603,48 @@ input[type="text"], textarea {
   -webkit-user-select: text;
 }
 
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.prog-box {
+  border: var(--border-dim);
+  background: #000;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.prog-track {
+  width: 100%;
+  height: 10px;
+  background: #18181b;
+  border: 1px solid #52525b;
+}
+
+.prog-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--cyan);
+  transition: width 0.2s linear;
+}
+
+.log-box {
+  max-height: 110px;
+  overflow-y: auto;
+  font-size: 10px;
+  color: #a1a1aa;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+
 .drop-zone {
   border: 3px dashed var(--yellow);
   background: #18160c;
-  padding: 18px 10px;
+  padding: 16px 10px;
   text-align: center;
   font-weight: 900;
   color: var(--yellow);
@@ -601,7 +684,7 @@ input[type="text"], textarea {
 }
 
 .diag-banner { border: 2px solid var(--yellow); background: #18160c; padding: 10px; text-align: center; }
-.diag-type { font-size: 15px; font-weight: 900; color: var(--yellow); margin: 3px 0; }
+.diag-type { font-size: 14px; font-weight: 900; color: var(--yellow); margin: 3px 0; }
 
 .toast {
   position: fixed;
@@ -633,27 +716,31 @@ input[type="text"], textarea {
       <button id="spBtn" class="btn-r" type="button">SPOTIFY: OFF</button>
     </div>
     <div class="head-nav">
-      <button id="navSeed" type="button">SEED</button>
+      <button id="navAutoDig" class="btn-c" type="button">⚡ AUTO DIG</button>
       <button id="navJson" class="btn-y" type="button">+JSON</button>
       <button id="navTaste" type="button">TASTE</button>
-      <button id="navBasket" type="button">BASKET (<span id="bCount">0</span>)</button>
+      <button id="navBasket" type="button">BASKET(<span id="bCount">0</span>)</button>
     </div>
   </header>
 
   <div class="subbar mono">
-    <span id="seedLabel">MODE: RANDOM DIG</span>
-    <span id="deckLabel">DECK: #1 / 4</span>
+    <div class="subbar-left">
+      <button id="navSeed" class="mini-btn" type="button">FILTER</button>
+      <span id="seedLabel">NEXT: BALANCED MIX</span>
+    </div>
+    <span id="deckLabel">UNPLAYED: 0</span>
   </div>
 
   <div class="stage">
     <div class="card-shell" id="cardShell">
       <div class="face front-face" id="frontFace">
         <div class="cover-box" id="coverTapArea">
-          <img id="cImg" alt="Album artwork">
+          <img id="cImg" alt="Album artwork" draggable="false">
           <div class="stickers">
-            <span class="stk mono" id="cMatch">LEARNING</span>
-            <span class="stk dark mono" id="cTag2">-12.0 LUFS</span>
+            <span class="stk mono" id="cMatch">RANDOM</span>
+            <span class="stk dark mono" id="cTag2">METADATA</span>
           </div>
+          <div class="reason-strip mono" id="cReason">タップで裏返し / 左右上でスワイプ</div>
           <div class="swipe-badge" id="swipeBadge">KEEP</div>
         </div>
         <div class="front-meta-area">
@@ -661,7 +748,7 @@ input[type="text"], textarea {
             <div class="title-col">
               <h1 class="t-title" id="cTitle">LOADING...</h1>
               <div class="t-artist" id="cArtist">---</div>
-              <div class="t-meta mono" id="cMeta">ALBUM // YEAR // LABEL</div>
+              <div class="t-meta mono" id="cMeta">GENRE // YEAR // ALBUM</div>
             </div>
             <button id="btnFlipFront" class="flip-btn mono" type="button">FLIP ↻<br>SPEC</button>
           </div>
@@ -670,41 +757,47 @@ input[type="text"], textarea {
 
       <div class="face back-face is-hidden" id="backFace">
         <div class="back-head mono">
-          <span class="back-title" id="bSrc">ACOUSTIC LINER NOTES</span>
+          <span class="back-title" id="bSrc">LINER NOTES</span>
           <button id="btnFlipBack" class="btn-y" type="button">FRONT ↻</button>
         </div>
         <div class="back-body" id="backBody">
-          <div>
-            <canvas id="wave" width="360" height="62"></canvas>
+          <div id="waveSection">
+            <canvas id="wave" width="360" height="58"></canvas>
             <div class="wave-legend mono">
-              <span>■ AMP WAVEFORM</span>
-              <span style="color:var(--yellow)">━ MELODY CONTOUR</span>
+              <span id="waveLegendL">■ MEASURED WAVEFORM</span>
+              <span id="waveLegendR" style="color:var(--yellow)">━ MELODY CONTOUR</span>
             </div>
           </div>
+
           <div class="spec-grid mono">
-            <div class="spec"><span class="spec-k">LOUDNESS</span><span class="spec-v" id="bLufs">-12.0</span></div>
-            <div class="spec"><span class="spec-k">DYN RANGE</span><span class="spec-v" id="bDr">9.5 dB</span></div>
-            <div class="spec"><span class="spec-k">TEMPO</span><span class="spec-v" id="bBpm">118</span></div>
-            <div class="spec"><span class="spec-k">MELODY</span><span class="spec-v" id="bMel">60/100</span></div>
+            <div class="spec"><span class="spec-k">LOUDNESS</span><span class="spec-v" id="bLufs">--</span></div>
+            <div class="spec"><span class="spec-k">DYN RANGE</span><span class="spec-v" id="bDr">--</span></div>
+            <div class="spec"><span class="spec-k">TEMPO</span><span class="spec-v" id="bBpm">--</span></div>
+            <div class="spec"><span class="spec-k">MELODY</span><span class="spec-v" id="bMel">--</span></div>
           </div>
-          <div class="eq-box mono">
+
+          <div class="eq-box mono" id="eqBox">
             <div class="eq-head">
-              <span id="bEqTxt">LOW 35% / MID 45% / HIGH 20%</span>
-              <span id="bCent">1800 Hz</span>
+              <span id="bEqTxt">実測帯域: 未計測 (Colab解析で表示)</span>
+              <span id="bCent">--</span>
             </div>
             <div class="eq-bar">
-              <div class="eq-l" id="eqL" style="width:35%"></div>
-              <div class="eq-m" id="eqM" style="width:45%"></div>
-              <div class="eq-h" id="eqH" style="width:20%"></div>
+              <div class="eq-l" id="eqL" style="width:0%"></div>
+              <div class="eq-m" id="eqM" style="width:0%"></div>
+              <div class="eq-h" id="eqH" style="width:0%"></div>
             </div>
           </div>
+
           <div class="cred-box">
-            <div><b>COMPOSER:</b> <span id="bComp">---</span></div>
-            <div><b>MASTERING:</b> <span id="bEng">---</span></div>
-            <div><b>OBSCURITY:</b> <span id="bObs" class="mono">90%</span></div>
-            <div class="tags" id="bInst"></div>
+            <div><b>GENRE:</b> <span id="bGenre">---</span></div>
+            <div><b>RELEASE:</b> <span id="bRelease" class="mono">----</span> // <b>TIME:</b> <span id="bDur" class="mono">--:--</span></div>
+            <div><b>ALBUM:</b> <span id="bAlbum">---</span></div>
+            <div><b>DISCOVERY:</b> <span id="bDisc" class="mono">---</span></div>
+            <div class="tags" id="bTags"></div>
           </div>
-          <div class="pop-note" id="bNote">STAFF POP NOTE</div>
+
+          <div class="pop-note" id="bNote">LINER NOTE</div>
+          <button id="btnFlipBottom" class="btn-dim mono" style="width:100%" type="button">[ タップしてジャケット面へ戻る ]</button>
         </div>
       </div>
     </div>
@@ -734,7 +827,7 @@ input[type="text"], textarea {
   <div class="fader-box">
     <div class="fader-labels mono">
       <span>PURE SYNC (0%)</span>
-      <span style="color:var(--yellow)">DIGGER STYLE: <span id="chaosVal">50</span>%</span>
+      <span style="color:var(--yellow)">CHAOS: <span id="chaosVal">50</span>%</span>
       <span>CHAOS (100%)</span>
     </div>
     <input type="range" id="chaosSlider" min="0" max="100" value="50">
@@ -744,6 +837,58 @@ input[type="text"], textarea {
 <div class="global-drop mono" id="globalDrop">
   <div>DROP shelf_data.json HERE<br>TO ACCUMULATE INTO SHELF</div>
   <div style="font-size:12px;font-weight:700">（タップで閉じる）</div>
+</div>
+
+<!-- AUTO DIG MODAL (SIMILAR ARTIST / GENRE / TAG AUTO JSON HARVESTER) -->
+<div class="modal" id="autoDigModal">
+  <div class="m-card">
+    <div class="m-head">
+      <span>⚡ AUTO DIG（類似範囲から自動収集）</span>
+      <button type="button" data-close="autoDigModal">X</button>
+    </div>
+    <div class="m-body">
+      <div style="font-size:11px;color:var(--muted);line-height:1.45">
+        アーティスト・曲名・ジャンル・タグを入力すると、関連アーティストと近い音域を自動探索し、期限切れしない試聴音源付きで棚に追加します。
+      </div>
+      <div>
+        <div class="mono" style="font-size:10px;color:var(--yellow);margin-bottom:4px">ARTIST / TRACK / GENRE / TAG</div>
+        <input type="text" id="autoDigQuery" placeholder="例: サカナクション / シューゲイザー / Nujabes / Fender Rhodes">
+      </div>
+      <div class="form-grid">
+        <div>
+          <div class="mono" style="font-size:10px;color:var(--muted);margin-bottom:3px">TARGET COUNT</div>
+          <select id="autoDigCount">
+            <option value="30">30曲（高速・約5秒）</option>
+            <option value="60" selected>60曲（標準・約10秒）</option>
+            <option value="100">100曲（深掘り・約18秒）</option>
+          </select>
+        </div>
+        <div>
+          <div class="mono" style="font-size:10px;color:var(--muted);margin-bottom:3px">REGION</div>
+          <select id="autoDigCountry">
+            <option value="JP" selected>日本中心 (JP)</option>
+            <option value="MIX">日米英ミックス</option>
+            <option value="US">海外中心 (US/GB)</option>
+          </select>
+        </div>
+      </div>
+      <button id="btnRunAutoDig" class="btn-c" style="padding:10px" type="button">⚡ 関連範囲から自動収集スタート</button>
+
+      <div class="prog-box is-hidden" id="autoDigProgBox">
+        <div style="display:flex;justify-content:space-between;font-size:10px" class="mono">
+          <span id="autoDigStat">SEARCHING...</span>
+          <span id="autoDigPct">0%</span>
+        </div>
+        <div class="prog-track"><div class="prog-fill" id="autoDigFill"></div></div>
+        <div class="log-box mono" id="autoDigLog"></div>
+      </div>
+
+      <div id="autoDigResultBtns" class="is-hidden" style="display:flex;gap:6px">
+        <button id="btnAutoDigApply" class="btn-y" style="flex:1;padding:9px" type="button">棚に蓄積してすぐディグる</button>
+        <button id="btnAutoDigDownload" class="btn-g" style="padding:9px" type="button">JSON保存</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- LOAD JSON MODAL -->
@@ -768,7 +913,7 @@ input[type="text"], textarea {
       </div>
 
       <div style="display:flex;gap:6px">
-        <button id="btnLoadRepo" class="btn-g" style="flex:1" type="button">1-TAP: GITHUB ./shelf_data.json</button>
+        <button id="btnLoadRepo" class="btn-g" style="flex:1" type="button">1-TAP: ./shelf_data.json</button>
         <button id="btnFileSelect" type="button">FILE SELECT</button>
       </div>
       <input type="file" id="jsonFile" accept=".json,application/json,text/plain" multiple style="display:none">
@@ -786,26 +931,26 @@ input[type="text"], textarea {
 <div class="modal" id="tasteModal">
   <div class="m-card">
     <div class="m-head">
-      <span>ACOUSTIC TASTE DIAGNOSIS</span>
+      <span>TASTE LEARNING REPORT</span>
       <button type="button" data-close="tasteModal">X</button>
     </div>
     <div class="m-body" id="tasteBody"></div>
   </div>
 </div>
 
-<!-- SEED MODAL -->
+<!-- FILTER / SEED MODAL -->
 <div class="modal" id="seedModal">
   <div class="m-card">
     <div class="m-head">
-      <span>SET DIGGING SEED</span>
+      <span>SHELF FILTER（棚内の絞り込み）</span>
       <button type="button" data-close="seedModal">X</button>
     </div>
     <div class="m-body">
-      <div>基準にしたい曲名・アーティスト・楽器・レーベルを入力（空欄で好み学習＋ランダム）：</div>
-      <input type="text" id="seedInput" placeholder="例: Fender Rhodes / Nylon / 低音...">
+      <div>今の棚の中から特定キーワードに合う曲を優先表示します（空欄で解除）：</div>
+      <input type="text" id="seedInput" placeholder="例: Rock / Jazz / 2024 / サカナクション...">
       <div style="display:flex;gap:8px">
-        <button id="btnApplySeed" class="btn-y" style="flex:1" type="button">START DIGGING</button>
-        <button id="btnClearSeed" type="button">CLEAR SEED</button>
+        <button id="btnApplySeed" class="btn-y" style="flex:1" type="button">APPLY FILTER</button>
+        <button id="btnClearSeed" type="button">CLEAR</button>
       </div>
     </div>
   </div>
@@ -860,34 +1005,27 @@ input[type="text"], textarea {
   "use strict";
 
   const DEMO_IDS = new Set(["b1","b2","b3","b4","b5","b6","b7","b8","demo_1","demo_2","demo_3","demo_4"]);
+  const AI_SPAM_WORDS = [
+    "sleep", "study", "lofi", "lo-fi", "white noise", "rain sound",
+    "meditation", "relaxing", "spa", "yoga", "lullaby", "karaoke",
+    "tribute", "sped up", "slowed", "8d audio", "bgm", "asmr",
+    "suno", "udio", "作業用", "睡眠", "ヒーリング", "オルゴール", "カラオケ"
+  ];
+
   const DEFAULT_TRACKS = [
     {
-      id: "demo_1", is_demo: true,
-      title: "Midnight Tape Dub [DEMO]", artist: "Kuroda Trio", album: "Concrete Echoes",
-      year: "2023", label: "Souterrain", bpm: 92, lufs: -13.4, dynamic_range: 11.2,
-      eq: [52, 36, 12], centroid: 1240, melody_score: 48,
-      melody_curve: [.3,.4,.35,.55,.5,.42,.38,.6,.52,.44,.4,.58,.48,.36,.3,.35],
-      composer: "S. Kuroda", engineer: "Studio Mokume",
-      instruments: ["Fender Rhodes", "Upright Bass", "Spring Reverb"], obscurity: 96,
-      waveform: [.3,.5,.8,.4,.9,.6,.3,.7,.8,.5,.4,.9,.7,.3,.6,.8,.5,.4,.7,.9,.6,.4,.8,.5,.3,.7,.8,.6,.4,.7,.5,.3],
-      pop_note: "【デモ盤】右上の +JSON から shelf_data.json を読み込むと本物の試聴音源に切り替わります。",
-      preview_url: ""
-    },
-    {
-      id: "demo_2", is_demo: true,
-      title: "Nylon Rain Study [DEMO]", artist: "Mina Takahashi", album: "Quiet Rooms",
-      year: "2024", label: "Haze Press", bpm: 78, lufs: -16.1, dynamic_range: 13.4,
-      eq: [24, 56, 20], centroid: 2180, melody_score: 74,
-      melody_curve: [.2,.35,.55,.72,.6,.45,.5,.82,.75,.52,.38,.65,.7,.48,.32,.25],
-      composer: "M. Takahashi", engineer: "A. Lindqvist",
-      instruments: ["Nylon Guitar", "Field Recording", "Cello"], obscurity: 98,
-      waveform: [.2,.3,.4,.5,.4,.6,.5,.3,.4,.7,.6,.4,.3,.5,.6,.7,.5,.4,.3,.5,.6,.4,.3,.5,.4,.6,.5,.3,.4,.3,.2,.2],
-      pop_note: "【デモ盤】1000曲入りの shelf_data.json でも高速に蓄積・再生できます。",
+      id: "demo_1", is_demo: true, analyzed: false,
+      title: "上の [⚡ AUTO DIG] から曲を集められます",
+      artist: "DIGSTATION GUIDE", album: "BUILT-IN STARTER",
+      year: "2026", genre: "Guide", duration_sec: 30,
+      source: "DEMO", discovery: "まずは ⚡ AUTO DIG か +JSON をお試しください",
+      tags: ["AUTO DIG対応", "実データ表示"],
+      pop_note: "右上の [⚡ AUTO DIG] に好きなアーティストやジャンルを入れると、似ている周辺アーティストから試聴付きトラックを自動収集できます。",
       preview_url: ""
     }
   ];
 
-  // --- INDEXEDDB FOR 1000+ TRACKS (NO 5MB LIMIT, NON-BLOCKING) ---
+  // --- INDEXEDDB ---
   const DigDB = {
     db: null,
     async open() {
@@ -897,8 +1035,7 @@ input[type="text"], textarea {
         try {
           const req = indexedDB.open("DigStationDB_v1", 1);
           req.onupgradeneeded = () => {
-            const db = req.result;
-            if (!db.objectStoreNames.contains("kv")) db.createObjectStore("kv");
+            if (!req.result.objectStoreNames.contains("kv")) req.result.createObjectStore("kv");
           };
           req.onsuccess = () => { this.db = req.result; resolve(this.db); };
           req.onerror = () => resolve(null);
@@ -910,8 +1047,7 @@ input[type="text"], textarea {
       if (!db) return null;
       return new Promise(resolve => {
         try {
-          const tx = db.transaction("kv", "readonly");
-          const req = tx.objectStore("kv").get(key);
+          const req = db.transaction("kv", "readonly").objectStore("kv").get(key);
           req.onsuccess = () => resolve(req.result ?? null);
           req.onerror = () => resolve(null);
         } catch (e) { resolve(null); }
@@ -932,12 +1068,9 @@ input[type="text"], textarea {
   };
 
   function safeLsGet(key, fallback) {
-    try {
-      const raw = localStorage.getItem(key);
-      return raw ? JSON.parse(raw) : fallback;
-    } catch (e) { return fallback; }
+    try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+    catch (e) { return fallback; }
   }
-
   function safeLsSet(key, val) {
     try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
   }
@@ -951,11 +1084,16 @@ input[type="text"], textarea {
 
   function extractPreviewUrl(t) {
     if (!t || typeof t !== "object") return "";
-    const candidates = [t.preview_url, t.preview, t.previewUrl, t.audio_url, t.audioUrl];
-    for (const c of candidates) {
+    for (const c of [t.preview_url, t.preview, t.previewUrl, t.audio_url, t.audioUrl]) {
       if (typeof c === "string" && c.trim().startsWith("http")) return c.trim();
     }
     return "";
+  }
+
+  function numOrNull(v) {
+    if (v === undefined || v === null || v === "") return null;
+    const n = Number(v);
+    return isFinite(n) ? n : null;
   }
 
   function normalizeTrack(raw, fallbackIdx = 0) {
@@ -966,56 +1104,68 @@ input[type="text"], textarea {
 
     const previewUrl = extractPreviewUrl(raw);
     const id = String(raw.id || `${artist.toLowerCase()}::${title.toLowerCase()}::${fallbackIdx}`);
-    const eq = (Array.isArray(raw.eq) && raw.eq.length === 3)
-      ? raw.eq.map(n => Math.max(0, Math.min(100, Number(n) || 0)))
-      : [35, 45, 20];
-    const instruments = Array.isArray(raw.instruments) && raw.instruments.length ? raw.instruments.map(String) : ["Indie"];
+    const analyzed = Boolean(raw.analyzed);
+    const genre = String(raw.genre || raw.primaryGenreName || raw.label || "Unknown").replace(/\s*\([A-Z]{2}\)$/, "").trim();
     const album = String(raw.album || raw.collectionName || "SINGLE");
-    const label = String(raw.label || "Independent");
-    const composer = String(raw.composer || artist);
-    const engineer = String(raw.engineer || raw.mastering_engineer || "Independent");
-    const popNote = String(raw.pop_note || "ディグ向けセレクトトラック。");
+    const year = String(raw.year || (raw.releaseDate ? String(raw.releaseDate).slice(0, 4) : "----")).slice(0, 4);
+    const durSec = numOrNull(raw.duration_sec) || (raw.trackTimeMillis ? Math.round(Number(raw.trackTimeMillis) / 1000) : null);
+
+    // Only keep acoustic numbers if truly analyzed (no fake fallback values!)
+    const lufs = analyzed ? numOrNull(raw.lufs) : null;
+    const dr = analyzed ? numOrNull(raw.dynamic_range) : null;
+    const bpm = analyzed ? numOrNull(raw.bpm) : (numOrNull(raw.bpm) > 0 && raw.bpm !== 110 && raw.bpm !== 120 ? numOrNull(raw.bpm) : null);
+    const melScore = analyzed ? numOrNull(raw.melody_score) : null;
+    const centroid = analyzed ? numOrNull(raw.centroid) : null;
+    const eq = (analyzed && Array.isArray(raw.eq) && raw.eq.length === 3)
+      ? raw.eq.map(n => Math.max(0, Math.min(100, Math.round(Number(n) || 0))))
+      : null;
+
+    // Real tags only (avoid fake seed instrument names on unverified records)
+    let tags = [];
+    if (Array.isArray(raw.tags) && raw.tags.length) tags = raw.tags.map(String);
+    else if (analyzed && Array.isArray(raw.acoustic_tags)) tags = raw.acoustic_tags.map(String);
+    if (genre && genre !== "Unknown" && !tags.includes(genre)) tags.unshift(genre);
+
+    const discovery = String(raw.discovery || raw.seed_origin || raw.source || (previewUrl ? "Imported Track" : "Demo"));
+    const popNote = String(raw.pop_note || (analyzed ? "実測音響解析済みトラック。" : `ジャンル: ${genre} / ${year}年リリース。`));
 
     return {
       id,
       is_demo: Boolean(raw.is_demo || DEMO_IDS.has(id) || id.startsWith("demo_")),
+      analyzed,
       title,
       artist,
       album,
-      year: String(raw.year || "----").slice(0, 4),
-      label,
-      cover: String(raw.cover || raw.artwork || raw.artwork_url || raw.artworkUrl100 || ""),
+      year,
+      genre,
+      duration_sec: durSec,
+      cover: String(raw.cover || raw.artwork || raw.artwork_url || (raw.artworkUrl100 ? String(raw.artworkUrl100).replace("100x100bb", "600x600bb") : "")),
       preview_url: previewUrl,
-      source: String(raw.source || (previewUrl ? "REAL AUDIO" : "DEMO")),
-      bpm: Number(raw.bpm) || 110,
-      lufs: (raw.lufs !== undefined && raw.lufs !== null && !isNaN(Number(raw.lufs))) ? Number(raw.lufs) : -12.0,
-      dynamic_range: (raw.dynamic_range !== undefined && raw.dynamic_range !== null && !isNaN(Number(raw.dynamic_range))) ? Number(raw.dynamic_range) : 9.0,
+      source: String(raw.source || "IMPORT"),
+      discovery,
+      lufs,
+      dynamic_range: dr,
+      bpm,
       eq,
-      centroid: Number(raw.centroid) || 1800,
-      melody_score: (raw.melody_score !== undefined && !isNaN(Number(raw.melody_score))) ? Number(raw.melody_score) : 50,
-      melody_curve: Array.isArray(raw.melody_curve) ? raw.melody_curve : [],
-      waveform: Array.isArray(raw.waveform) ? raw.waveform : [],
-      analyzed: Boolean(raw.analyzed),
-      composer,
-      engineer,
-      instruments,
-      obscurity: Number(raw.obscurity) || 90,
+      centroid,
+      melody_score: melScore,
+      melody_curve: (analyzed && Array.isArray(raw.melody_curve)) ? raw.melody_curve : [],
+      waveform: (analyzed && Array.isArray(raw.waveform)) ? raw.waveform : [],
+      tags: tags.slice(0, 6),
       pop_note: popNote,
       spotify_query: String(raw.spotify_query || `${artist} ${title}`),
-      _hay: `${title} ${artist} ${album} ${label} ${composer} ${engineer} ${instruments.join(" ")} ${popNote}`.toLowerCase()
+      _hay: `${title} ${artist} ${album} ${genre} ${year} ${discovery} ${tags.join(" ")} ${popNote}`.toLowerCase()
     };
   }
 
-  function stripInternalFields(arr) {
-    return arr.map(({ _hay, _match, _rank, _rescued, ...clean }) => clean);
+  function stripInternal(arr) {
+    return arr.map(({ _hay, _match, _reason, _rescued, ...clean }) => clean);
   }
 
   async function saveShelfToStorage(arr) {
-    const clean = stripInternalFields(arr);
+    const clean = stripInternal(arr);
     const ok = await DigDB.set("shelf", clean);
-    if (!ok && clean.length <= 400) {
-      safeLsSet("dig_shelf", clean);
-    }
+    if (!ok && clean.length <= 400) safeLsSet("dig_shelf", clean);
   }
 
   async function loadShelfFromStorage() {
@@ -1028,9 +1178,7 @@ input[type="text"], textarea {
         try { localStorage.removeItem("dig_shelf"); } catch (e) {}
       }
     }
-    if (!Array.isArray(raw) || !raw.length) {
-      return DEFAULT_TRACKS.map((t, i) => normalizeTrack(t, i));
-    }
+    if (!Array.isArray(raw) || !raw.length) return DEFAULT_TRACKS.map((t, i) => normalizeTrack(t, i));
     const cleaned = raw.map((t, i) => normalizeTrack(t, i)).filter(Boolean);
     if (!cleaned.length) return DEFAULT_TRACKS.map((t, i) => normalizeTrack(t, i));
     const hasReal = cleaned.some(t => !isDemoTrack(t) && t.preview_url);
@@ -1042,7 +1190,7 @@ input[type="text"], textarea {
     return cleaned;
   }
 
-  // --- APP STATE ---
+  // --- STATE ---
   let shelf = DEFAULT_TRACKS.map((t, i) => normalizeTrack(t, i));
   let basket = Array.isArray(safeLsGet("dig_basket", [])) ? safeLsGet("dig_basket", []) : [];
   let logs = Array.isArray(safeLsGet("dig_logs", [])) ? safeLsGet("dig_logs", []) : [];
@@ -1050,39 +1198,37 @@ input[type="text"], textarea {
   let chaos = Number(localStorage.getItem("dig_chaos"));
   if (isNaN(chaos) || chaos < 0 || chaos > 100) chaos = 50;
 
-  let deck = [];
-  let idx = 0;
+  let sessionSeen = new Set();
+  let currentTrack = null;
   let flipped = false;
   let cardStartMs = Date.now();
-  let currentTrack = null;
   let resetArmed = false;
   let isSeeking = false;
   let toastTimer = null;
-  let chaosDebounce = null;
+  let autoDigHarvested = [];
+  let autoDigRunning = false;
 
-  // --- FREEZE-PROOF AUDIO ENGINE ---
+  // Audio state
   const audioEl = document.getElementById("audioPlayer");
   let audioReqId = 0;
   let loadWatchTimer = null;
   let isPlaying = false;
-  let audioMode = "none"; // "real" | "demo_synth" | "none"
-  let synthCtx = null;
-  let synthTimer = null;
-  let synthStartMs = 0;
-  let synthOffsetSec = 0;
+  let audioMode = "none";
 
+  // --- DOM ---
   const $ = id => document.getElementById(id);
   const el = {
     stockPill: $("stockPill"), spBtn: $("spBtn"), bCount: $("bCount"),
     seedLabel: $("seedLabel"), deckLabel: $("deckLabel"),
     cardShell: $("cardShell"), frontFace: $("frontFace"), backFace: $("backFace"),
     backBody: $("backBody"), coverTapArea: $("coverTapArea"),
-    cImg: $("cImg"), cMatch: $("cMatch"), cTag2: $("cTag2"),
-    cTitle: $("cTitle"), cArtist: $("cArtist"), cMeta: $("cMeta"),
-    swipeBadge: $("swipeBadge"), wave: $("wave"),
+    cImg: $("cImg"), cMatch: $("cMatch"), cTag2: $("cTag2"), cReason: $("cReason"),
+    cTitle: $("cTitle"), cArtist: $("cArtist"), cMeta: $("cMeta"), swipeBadge: $("swipeBadge"),
+    waveSection: $("waveSection"), wave: $("wave"), waveLegendL: $("waveLegendL"), waveLegendR: $("waveLegendR"),
     bSrc: $("bSrc"), bLufs: $("bLufs"), bDr: $("bDr"), bBpm: $("bBpm"), bMel: $("bMel"),
     bEqTxt: $("bEqTxt"), bCent: $("bCent"), eqL: $("eqL"), eqM: $("eqM"), eqH: $("eqH"),
-    bComp: $("bComp"), bEng: $("bEng"), bObs: $("bObs"), bInst: $("bInst"), bNote: $("bNote"),
+    bGenre: $("bGenre"), bRelease: $("bRelease"), bDur: $("bDur"), bAlbum: $("bAlbum"),
+    bDisc: $("bDisc"), bTags: $("bTags"), bNote: $("bNote"),
     playBtn: $("playBtn"), rewBtn: $("rewBtn"), seekWrap: $("seekWrap"), seekFill: $("seekFill"),
     timeTxt: $("timeTxt"), audioStatus: $("audioStatus"), openSpLink: $("openSpLink"),
     chaosSlider: $("chaosSlider"), chaosVal: $("chaosVal"),
@@ -1090,7 +1236,11 @@ input[type="text"], textarea {
     modalStockCount: $("modalStockCount"), btnResetShelf: $("btnResetShelf"),
     jsonFile: $("jsonFile"), jsonPaste: $("jsonPaste"), seedInput: $("seedInput"),
     redirUri: $("redirUri"), clientIdInput: $("clientIdInput"), spStatusTxt: $("spStatusTxt"),
-    mBCount: $("mBCount"), basketList: $("basketList"), tasteBody: $("tasteBody"), toast: $("toast")
+    mBCount: $("mBCount"), basketList: $("basketList"), tasteBody: $("tasteBody"), toast: $("toast"),
+    autoDigQuery: $("autoDigQuery"), autoDigCount: $("autoDigCount"), autoDigCountry: $("autoDigCountry"),
+    btnRunAutoDig: $("btnRunAutoDig"), autoDigProgBox: $("autoDigProgBox"),
+    autoDigStat: $("autoDigStat"), autoDigPct: $("autoDigPct"), autoDigFill: $("autoDigFill"),
+    autoDigLog: $("autoDigLog"), autoDigResultBtns: $("autoDigResultBtns")
   };
 
   function toast(msg) {
@@ -1099,13 +1249,13 @@ input[type="text"], textarea {
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => { el.toast.style.display = "none"; }, 2800);
   }
-
   function openModal(id) { const m = $(id); if (m) m.classList.add("open"); }
   function closeModal(id) { const m = $(id); if (m) m.classList.remove("open"); }
   function isAnyModalOpen() { return Boolean(document.querySelector(".modal.open")); }
 
   function formatSec(sec) {
-    const s = Math.max(0, Math.floor(sec || 0));
+    if (sec === null || sec === undefined || isNaN(sec)) return "--:--";
+    const s = Math.max(0, Math.floor(sec));
     return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
   }
 
@@ -1113,108 +1263,396 @@ input[type="text"], textarea {
     return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
-  // --- TASTE ENGINE (FAST FOR 1000+ TRACKS) ---
+  // --- JSONP HELPER (CORS-FREE FOR ITUNES & DEEZER) ---
+  let jsonpSeq = 0;
+  function jsonp(url, timeoutMs = 6500) {
+    return new Promise(resolve => {
+      const cbName = `__dig_jp_${++jsonpSeq}_${Math.floor(Math.random() * 1e6)}`;
+      const script = document.createElement("script");
+      let done = false;
+      const cleanup = () => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+        if (script.parentNode) script.parentNode.removeChild(script);
+      };
+      const timer = setTimeout(() => { cleanup(); resolve(null); }, timeoutMs);
+      window[cbName] = data => { cleanup(); resolve(data); };
+      script.onerror = () => { cleanup(); resolve(null); };
+      script.src = url + (url.includes("?") ? "&" : "?") + "callback=" + cbName;
+      document.head.appendChild(script);
+    });
+  }
+
+  // --- REAL TASTE LEARNING & REAL-TIME CHAOS ENGINE ---
   function computeTasteProfile() {
-    let wSum = 0, lufsSum = 0, drSum = 0, bpmSum = 0, melSum = 0, centSum = 0;
-    let eqL = 0, eqM = 0, eqH = 0;
-    const instW = {}, engW = {}, compW = {};
+    let posWeight = 0, acWeight = 0;
+    let lufsSum = 0, drSum = 0, bpmSum = 0, melSum = 0, yearSum = 0, yearW = 0;
+    let eqL = 0, eqM = 0, eqH = 0, eqW = 0;
+    const genreW = {}, artistW = {}, tagW = {};
     const trackMap = new Map(shelf.map(t => [t.id, t]));
     let keepCnt = 0, skipCnt = 0;
 
     for (const l of logs) {
       let w = 0;
-      if (l.action === "keep") { w = 3.0; keepCnt++; }
-      else if (l.action === "next") { w = (l.listen_ms || 0) >= 8000 ? 0.9 : 0.15; }
-      else if (l.action === "skip") { w = (l.listen_ms || 0) < 3500 ? -1.8 : -0.7; skipCnt++; }
-      if (l.flipped && w > 0) w += 0.5;
+      if (l.action === "keep") { w = 4.0; keepCnt++; }
+      else if (l.action === "next") { w = (l.listen_ms || 0) >= 8000 ? 1.2 : 0.2; }
+      else if (l.action === "skip") { w = (l.listen_ms || 0) < 3500 ? -2.5 : -1.0; skipCnt++; }
+      if (l.flipped && w > 0) w += 0.8;
 
       const ref = trackMap.get(l.track_id) || l;
+      const g = (ref.genre || "").trim();
+      const a = (ref.artist || "").trim();
+      if (g && g !== "Unknown" && g !== "Guide") genreW[g] = (genreW[g] || 0) + w;
+      if (a && a !== "DIGSTATION GUIDE") artistW[a] = (artistW[a] || 0) + w;
+      if (Array.isArray(ref.tags)) {
+        for (const tg of ref.tags) {
+          if (tg && tg !== g) tagW[tg] = (tagW[tg] || 0) + w * 0.7;
+        }
+      }
+
       if (w > 0) {
-        wSum += w;
-        lufsSum += (ref.lufs ?? -12) * w;
-        drSum += (ref.dynamic_range ?? 9) * w;
-        bpmSum += (ref.bpm ?? 110) * w;
-        melSum += (ref.melody_score ?? 50) * w;
-        centSum += (ref.centroid ?? 1800) * w;
-        const eq = (Array.isArray(ref.eq) && ref.eq.length === 3) ? ref.eq : [35, 45, 20];
-        eqL += eq[0] * w; eqM += eq[1] * w; eqH += eq[2] * w;
+        posWeight += w;
+        const yr = parseInt(ref.year, 10);
+        if (yr >= 1950 && yr <= 2030) { yearSum += yr * w; yearW += w; }
+        if (ref.analyzed && ref.lufs !== null && ref.dynamic_range !== null) {
+          acWeight += w;
+          lufsSum += ref.lufs * w;
+          drSum += ref.dynamic_range * w;
+          bpmSum += (ref.bpm || 110) * w;
+          melSum += (ref.melody_score || 50) * w;
+          if (Array.isArray(ref.eq) && ref.eq.length === 3) {
+            eqL += ref.eq[0] * w; eqM += ref.eq[1] * w; eqH += ref.eq[2] * w; eqW += w;
+          }
+        }
       }
-      if (Array.isArray(ref.instruments)) {
-        for (const inst of ref.instruments) instW[inst] = (instW[inst] || 0) + w;
-      }
-      if (ref.engineer && !String(ref.engineer).includes("Independent")) {
-        engW[ref.engineer] = (engW[ref.engineer] || 0) + w;
-      }
-      if (ref.composer) compW[ref.composer] = (compW[ref.composer] || 0) + w;
     }
 
-    const hasModel = wSum >= 1.0;
-    const topOf = obj => Object.entries(obj).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 6);
+    const hasModel = posWeight >= 1.0 || skipCnt >= 2;
+    const hasAcoustic = acWeight >= 1.0;
+    const topPos = obj => Object.entries(obj).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 6);
+    const topNeg = obj => Object.entries(obj).filter(([, v]) => v < -1.5).sort((a, b) => a[1] - b[1]).slice(0, 4);
+
     return {
-      hasModel, totalLogs: logs.length, keepCnt, skipCnt,
-      lufs: hasModel ? Number((lufsSum / wSum).toFixed(1)) : -12.0,
-      dr: hasModel ? Number((drSum / wSum).toFixed(1)) : 9.5,
-      bpm: hasModel ? Math.round(bpmSum / wSum) : 110,
-      mel: hasModel ? Math.round(melSum / wSum) : 50,
-      cent: hasModel ? Math.round(centSum / wSum) : 1800,
-      eq: hasModel ? [Math.round(eqL / wSum), Math.round(eqM / wSum), Math.round(eqH / wSum)] : [35, 45, 20],
-      instW, engW, compW, topInst: topOf(instW), topEng: topOf(engW), topComp: topOf(compW)
+      hasModel, hasAcoustic,
+      totalLogs: logs.length, keepCnt, skipCnt,
+      lufs: hasAcoustic ? Number((lufsSum / acWeight).toFixed(1)) : null,
+      dr: hasAcoustic ? Number((drSum / acWeight).toFixed(1)) : null,
+      bpm: hasAcoustic ? Math.round(bpmSum / acWeight) : null,
+      mel: hasAcoustic ? Math.round(melSum / acWeight) : null,
+      eq: eqW > 0 ? [Math.round(eqL / eqW), Math.round(eqM / eqW), Math.round(eqH / eqW)] : null,
+      avgYear: yearW > 0 ? Math.round(yearSum / yearW) : null,
+      genreW, artistW, tagW,
+      topGenres: topPos(genreW),
+      avoidGenres: topNeg(genreW),
+      topArtists: topPos(artistW),
+      topTags: topPos(tagW)
     };
   }
 
-  function scoreTrack(t, prof, seedLower) {
+  function evaluateTrack(t, prof, seedLower) {
     let score = 50;
+    const reasons = [];
+
     if (prof.hasModel) {
-      const dLufs = Math.min(1, Math.abs((t.lufs ?? -12) - prof.lufs) / 8);
-      const dDr = Math.min(1, Math.abs((t.dynamic_range ?? 9) - prof.dr) / 7);
-      const dMel = Math.min(1, Math.abs((t.melody_score ?? 50) - prof.mel) / 55);
-      const dBpm = Math.min(1, Math.abs((t.bpm ?? 110) - prof.bpm) / 55);
-      const eq = t.eq || [35, 45, 20];
-      const dEq = Math.min(1, (Math.abs(eq[0] - prof.eq[0]) + Math.abs(eq[1] - prof.eq[1]) + Math.abs(eq[2] - prof.eq[2])) / 80);
-      const acousticSim = 1 - (dLufs * 0.26 + dDr * 0.24 + dMel * 0.20 + dEq * 0.18 + dBpm * 0.12);
-
-      let credBonus = 0;
-      for (const inst of (t.instruments || [])) {
-        if (prof.instW[inst]) credBonus += Math.max(-6, Math.min(12, prof.instW[inst] * 2.5));
+      // 1. Genre affinity (real metadata)
+      const gw = prof.genreW[t.genre] || 0;
+      if (gw > 0) {
+        const bonus = Math.min(26, gw * 4.5);
+        score += bonus;
+        reasons.push(`好みジャンル:${t.genre}`);
+      } else if (gw < 0) {
+        score += Math.max(-24, gw * 4.5);
       }
-      if (t.engineer && prof.engW[t.engineer]) credBonus += Math.max(-5, Math.min(12, prof.engW[t.engineer] * 3));
-      if (t.composer && prof.compW[t.composer]) credBonus += Math.max(-5, Math.min(10, prof.compW[t.composer] * 3));
-      score = Math.round(Math.max(5, Math.min(99, acousticSim * 82 + 10 + credBonus)));
+
+      // 2. Artist affinity
+      const aw = prof.artistW[t.artist] || 0;
+      if (aw > 0) {
+        score += Math.min(18, aw * 3.5);
+        reasons.push("好みアーティスト");
+      } else if (aw < 0) {
+        score += Math.max(-28, aw * 5.0);
+      }
+
+      // 3. Real tag affinity
+      let tagDelta = 0;
+      for (const tg of (t.tags || [])) {
+        if (prof.tagW[tg]) tagDelta += prof.tagW[tg] * 2.2;
+      }
+      if (tagDelta > 2) {
+        score += Math.min(14, tagDelta);
+        reasons.push("特徴タグ一致");
+      } else if (tagDelta < -2) {
+        score += Math.max(-14, tagDelta);
+      }
+
+      // 4. Era affinity
+      const yr = parseInt(t.year, 10);
+      if (prof.avgYear && yr >= 1950 && yr <= 2030) {
+        const diffYr = Math.abs(yr - prof.avgYear);
+        if (diffYr <= 4) { score += 8; reasons.push("近い年代"); }
+        else if (diffYr >= 15) score -= 5;
+      }
+
+      // 5. Real acoustic similarity (ONLY when both track & profile have measured acoustics)
+      if (prof.hasAcoustic && t.analyzed && t.lufs !== null && t.dynamic_range !== null) {
+        const dLufs = Math.min(1, Math.abs(t.lufs - prof.lufs) / 8);
+        const dDr = Math.min(1, Math.abs(t.dynamic_range - prof.dr) / 7);
+        const dMel = (t.melody_score !== null && prof.mel !== null) ? Math.min(1, Math.abs(t.melody_score - prof.mel) / 55) : 0.4;
+        const acSim = 1 - (dLufs * 0.42 + dDr * 0.36 + dMel * 0.22);
+        const acPts = (acSim - 0.5) * 36; // -18 to +18
+        score += acPts;
+        if (acSim >= 0.72) reasons.push("音圧・DR近似");
+      }
     }
+
     if (seedLower) {
-      score = (t._hay && t._hay.includes(seedLower)) ? Math.min(99, score + 30) : Math.max(5, score - 12);
+      if (t._hay && t._hay.includes(seedLower)) {
+        score += 32;
+        reasons.unshift(`FILTER:${seedQuery}`);
+      } else {
+        score -= 22;
+      }
     }
-    return score;
+
+    return {
+      match: Math.round(Math.max(5, Math.min(99, score))),
+      reason: reasons.slice(0, 2).join(" / ") || (prof.hasModel ? "新規バランス選出" : "ランダム探索")
+    };
   }
 
-  function buildSmartDeck() {
+  function pickNextTrack() {
+    if (!shelf.length) return DEFAULT_TRACKS[0];
+    if (shelf.length === 1) {
+      shelf[0]._match = 50;
+      shelf[0]._reason = "1曲のみ";
+      return shelf[0];
+    }
+
+    // Reset session pool if exhausted
+    let pool = shelf.filter(t => !sessionSeen.has(t.id) && (!currentTrack || t.id !== currentTrack.id));
+    if (!pool.length) {
+      sessionSeen.clear();
+      pool = shelf.filter(t => !currentTrack || t.id !== currentTrack.id);
+    }
+
     const prof = computeTasteProfile();
-    const recentCount = Math.max(0, Math.min(logs.length, Math.min(400, shelf.length - 3)));
-    const recentIds = new Set(logs.slice(-recentCount).map(l => l.track_id));
-    const cRatio = chaos / 100;
     const seedLower = seedQuery ? seedQuery.toLowerCase() : "";
+    const cRatio = chaos / 100;
 
-    const scored = shelf.map(t => {
-      const match = scoreTrack(t, prof, seedLower);
-      const novelty = recentIds.has(t.id) ? -28 : 14;
-      const rank = match * (1 - cRatio) + (Math.random() * 100) * cRatio + novelty;
-      t._match = match;
-      t._rank = rank;
-      return t;
+    // Score every candidate in real time
+    const scored = pool.map(t => {
+      const ev = evaluateTrack(t, prof, seedLower);
+      t._match = ev.match;
+      t._reason = ev.reason;
+
+      // CHAOS=0 -> strict highest match; CHAOS=50 -> balanced blend; CHAOS=100 -> anti-taste/pure chaos
+      let priority;
+      if (chaos <= 25) {
+        priority = ev.match + Math.random() * (6 + chaos * 0.4);
+      } else if (chaos >= 80) {
+        // High chaos actively rewards unfamiliar/low-seen genres + pure randomness
+        const unfamiliarBonus = (prof.hasModel && !(prof.genreW[t.genre] > 0)) ? 22 : 0;
+        priority = (100 - ev.match) * ((chaos - 75) / 25) * 0.45 + unfamiliarBonus + Math.random() * 85;
+      } else {
+        priority = ev.match * (1 - cRatio) + (Math.random() * 100) * cRatio;
+      }
+      return { track: t, priority };
     });
-    scored.sort((a, b) => b._rank - a._rank);
-    return scored;
+
+    scored.sort((a, b) => b.priority - a.priority);
+
+    // Pick from top slice so PURE SYNC feels tight and CHAOS feels genuinely wild
+    const topK = chaos <= 15 ? Math.min(3, scored.length)
+      : chaos <= 45 ? Math.min(8, scored.length)
+      : Math.min(20, scored.length);
+    const chosen = scored[Math.floor(Math.random() * topK)].track;
+
+    if (chaos >= 80) {
+      chosen._reason = `CHAOS ${chaos}% // 未知領域ランダム探索`;
+    } else if (chaos <= 20 && prof.hasModel) {
+      chosen._reason = `PURE SYNC // ${chosen._reason}`;
+    }
+
+    sessionSeen.add(chosen.id);
+    return chosen;
   }
 
+  function updateSubbarModeText() {
+    const prof = computeTasteProfile();
+    let modeTxt = "";
+    if (seedQuery) modeTxt = `FILTER: ${seedQuery}`;
+    else if (chaos <= 20) modeTxt = prof.hasModel ? `NEXT: PURE SYNC (好み最優先)` : `NEXT: 学習待ち (KEEPで同期)`;
+    else if (chaos >= 80) modeTxt = `NEXT: CHAOS (${chaos}% 未知探索)`;
+    else modeTxt = prof.hasModel ? `NEXT: MIX (${100 - chaos}%好み / ${chaos}%未知)` : `NEXT: RANDOM DIG`;
+
+    el.seedLabel.textContent = modeTxt;
+    const unplayed = Math.max(0, shelf.length - sessionSeen.size);
+    el.deckLabel.textContent = `未聴: ${unplayed}/${shelf.length}`;
+  }
+
+  // --- AUTO DIG (APP-INTERNAL SIMILAR HARVESTER) ---
+  function isCleanCandidate(title, artist, durMs) {
+    if (durMs && (durMs < 75000 || durMs > 780000)) return false;
+    const low = `${title} ${artist}`.toLowerCase();
+    return !AI_SPAM_WORDS.some(w => low.includes(w));
+  }
+
+  function appendAutoLog(msg) {
+    el.autoDigLog.textContent += (el.autoDigLog.textContent ? "\n" : "") + msg;
+    el.autoDigLog.scrollTop = el.autoDigLog.scrollHeight;
+  }
+
+  function setAutoProg(pct, status) {
+    el.autoDigPct.textContent = `${Math.round(pct)}%`;
+    el.autoDigFill.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+    if (status) el.autoDigStat.textContent = status;
+  }
+
+  async function runAutoDig() {
+    if (autoDigRunning) return;
+    const q = el.autoDigQuery.value.trim();
+    if (!q) { toast("アーティスト名・曲名・ジャンルを入力してください"); return; }
+
+    autoDigRunning = true;
+    autoDigHarvested = [];
+    el.btnRunAutoDig.disabled = true;
+    el.autoDigProgBox.classList.remove("is-hidden");
+    el.autoDigResultBtns.classList.add("is-hidden");
+    el.autoDigLog.textContent = "";
+
+    const target = Number(el.autoDigCount.value) || 60;
+    const regionMode = el.autoDigCountry.value;
+    const countries = regionMode === "JP" ? ["JP"] : (regionMode === "US" ? ["US", "GB"] : ["JP", "US", "GB"]);
+
+    setAutoProg(8, "関連アーティストを探索中...");
+    appendAutoLog(`> 検索キーワード: "${q}" (目標 ${target}曲)`);
+
+    // 1. Discover related artists via Deezer JSONP
+    const searchTerms = [{ term: q, origin: `検索一致: ${q}`, isBase: true }];
+    try {
+      const dzArtist = await jsonp(`https://api.deezer.com/search/artist?q=${encodeURIComponent(q)}&limit=3&output=jsonp`);
+      let baseArtistId = dzArtist?.data?.[0]?.id;
+      let baseArtistName = dzArtist?.data?.[0]?.name;
+
+      if (!baseArtistId) {
+        const dzTrack = await jsonp(`https://api.deezer.com/search/track?q=${encodeURIComponent(q)}&limit=3&output=jsonp`);
+        baseArtistId = dzTrack?.data?.[0]?.artist?.id;
+        baseArtistName = dzTrack?.data?.[0]?.artist?.name;
+      }
+
+      if (baseArtistId) {
+        appendAutoLog(`> 基準アーティスト特定: ${baseArtistName}`);
+        setAutoProg(20, `${baseArtistName} の関連アーティストを取得中...`);
+        const rel = await jsonp(`https://api.deezer.com/artist/${baseArtistId}/related?limit=18&output=jsonp`);
+        const relList = (rel?.data || []).sort(() => Math.random() - 0.5).slice(0, 14);
+        if (relList.length) {
+          appendAutoLog(`> 関連アーティスト ${relList.length}組 を発掘！`);
+          for (const a of relList) {
+            if (a && a.name) searchTerms.push({ term: a.name, origin: `関連: ${baseArtistName} → ${a.name}`, isBase: false });
+          }
+        }
+      } else {
+        appendAutoLog(`> ジャンル/タグ範囲として直接ディグります`);
+      }
+    } catch (e) {
+      appendAutoLog(`> 関連検索をスキップして直接収集へ移行`);
+    }
+
+    // Also probe iTunes first to learn the primary genre of the query for extra breadth
+    if (searchTerms.length < 4) {
+      const probe = await jsonp(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=music&entity=song&country=${countries[0]}&limit=15`);
+      const genres = [...new Set((probe?.results || []).map(r => r.primaryGenreName).filter(Boolean))];
+      for (const g of genres.slice(0, 3)) {
+        searchTerms.push({ term: `${g} indie`, origin: `類似ジャンル: ${g}`, isBase: false });
+      }
+    }
+
+    // 2. Collect permanent-URL tracks from iTunes JSONP
+    const collected = [];
+    const seenKeys = new Set();
+    const artistCount = {};
+    const maxPerArtist = searchTerms.length >= 6 ? 3 : 5;
+
+    for (let i = 0; i < searchTerms.length; i++) {
+      if (collected.length >= target) break;
+      const item = searchTerms[i];
+      const country = countries[i % countries.length];
+      const pct = 25 + ((i + 1) / searchTerms.length) * 70;
+      setAutoProg(pct, `収集中 (${collected.length}/${target}曲) : ${item.term}`);
+
+      const limit = item.isBase ? 45 : 20;
+      const res = await jsonp(`https://itunes.apple.com/search?term=${encodeURIComponent(item.term)}&media=music&entity=song&country=${country}&limit=${limit}`);
+      const results = res?.results || [];
+      // Skip top few mainstream tracks to favor deeper cuts when enough results exist
+      const pool = results.length > 12 ? results.slice(3) : results;
+      pool.sort(() => Math.random() - 0.5);
+
+      let addedHere = 0;
+      const capHere = item.isBase ? Math.ceil(target * 0.28) : Math.max(4, Math.ceil(target / Math.max(4, searchTerms.length - 1)) + 2);
+
+      for (const r of pool) {
+        if (collected.length >= target || addedHere >= capHere) break;
+        if (!r.previewUrl || !r.trackName || !r.artistName) continue;
+        if (!isCleanCandidate(r.trackName, r.artistName, r.trackTimeMillis)) continue;
+
+        const ak = r.artistName.toLowerCase();
+        const tk = `${ak}::${r.trackName.toLowerCase()}`;
+        if (seenKeys.has(tk)) continue;
+        if ((artistCount[ak] || 0) >= maxPerArtist) continue;
+
+        seenKeys.add(tk);
+        artistCount[ak] = (artistCount[ak] || 0) + 1;
+        addedHere++;
+
+        const yr = r.releaseDate ? String(r.releaseDate).slice(0, 4) : "----";
+        const g = r.primaryGenreName || "Indie";
+        collected.push({
+          id: `it_${r.trackId || Math.floor(Math.random() * 1e9)}`,
+          analyzed: false,
+          title: String(r.trackName).trim(),
+          artist: String(r.artistName).trim(),
+          album: String(r.collectionName || "SINGLE").trim(),
+          year: yr,
+          genre: g,
+          duration_sec: r.trackTimeMillis ? Math.round(r.trackTimeMillis / 1000) : null,
+          cover: String(r.artworkUrl100 || "").replace("100x100bb", "600x600bb"),
+          preview_url: r.previewUrl,
+          source: `AUTO-DIG (${country})`,
+          discovery: item.origin,
+          tags: [g, yr !== "----" ? `${yr.slice(0, 3)}0s` : "Indie"].filter(Boolean),
+          pop_note: `【AUTO DIG】${item.origin} から発掘。ジャンル: ${g} (${yr})`,
+          spotify_query: `${r.artistName} ${r.trackName}`
+        });
+      }
+      if (addedHere > 0) appendAutoLog(`  + ${addedHere}曲 (${item.term})`);
+    }
+
+    autoDigHarvested = collected.sort(() => Math.random() - 0.5);
+    autoDigRunning = false;
+    el.btnRunAutoDig.disabled = false;
+
+    if (autoDigHarvested.length) {
+      setAutoProg(100, `完了！ ${autoDigHarvested.length}曲を収集しました`);
+      appendAutoLog(`=== 合計 ${autoDigHarvested.length}曲を確保（期限切れしない恒久試聴URL） ===`);
+      el.autoDigResultBtns.classList.remove("is-hidden");
+    } else {
+      setAutoProg(100, "該当する曲が見つかりませんでした");
+      appendAutoLog(`> 別のキーワード（英語表記やジャンル名など）でお試しください`);
+    }
+  }
+
+  // --- COVER SVG & WAVEFORM ---
   function makeCoverSvg(t) {
     const seed = [...String(t.title || "DIG")].reduce((a, c) => a + c.charCodeAt(0) * 17, 0);
     const hue = Math.abs(seed) % 360;
-    const labelText = String(t.label || "INDIE").slice(0, 18).toUpperCase().replace(/[<>&"]/g, "");
+    const labelText = String(t.genre || "INDIE").slice(0, 16).toUpperCase().replace(/[<>&"]/g, "");
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><rect width="400" height="400" fill="#101012"/><circle cx="200" cy="200" r="154" fill="none" stroke="hsl(${hue},82%,54%)" stroke-width="18"/><circle cx="200" cy="200" r="102" fill="none" stroke="#facc15" stroke-width="4" stroke-dasharray="14 8"/><circle cx="200" cy="200" r="42" fill="hsl(${hue},82%,54%)"/><circle cx="200" cy="200" r="10" fill="#000"/><text x="20" y="376" fill="#fff" font-family="monospace" font-size="18" font-weight="bold">${labelText}</text></svg>`;
     return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
   }
 
-  function drawWave(arr, melody, progressRatio = 0) {
+  function drawWave(t, progressRatio = 0) {
     const cv = el.wave;
     const ctx = cv.getContext("2d");
     if (!ctx) return;
@@ -1222,10 +1660,27 @@ input[type="text"], textarea {
     ctx.fillStyle = "#050505";
     ctx.fillRect(0, 0, W, H);
 
-    const bars = (Array.isArray(arr) && arr.length) ? arr : Array.from({ length: 32 }, () => 0.35);
+    if (!t.analyzed || !t.waveform.length) {
+      ctx.strokeStyle = "#27272a";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, H / 2);
+      ctx.lineTo(W, H / 2);
+      ctx.stroke();
+      ctx.fillStyle = "#71717a";
+      ctx.font = "bold 11px monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("UNANALYZED // Colab解析すると実測波形が表示されます", W / 2, H / 2 + 4);
+      if (progressRatio > 0 && progressRatio < 1) {
+        ctx.fillStyle = "#facc15";
+        ctx.fillRect(progressRatio * W, 0, 2, H);
+      }
+      return;
+    }
+
+    const bars = t.waveform;
     const stepW = W / bars.length;
     const playX = Math.max(0, Math.min(W, progressRatio * W));
-
     bars.forEach((v, i) => {
       const val = Math.max(0.08, Math.min(1, Number(v) || 0.3));
       const h = Math.max(4, val * (H - 10));
@@ -1234,13 +1689,13 @@ input[type="text"], textarea {
       ctx.fillRect(x, (H - h) / 2, Math.max(2, stepW - 4), h);
     });
 
-    if (Array.isArray(melody) && melody.length > 1) {
+    if (t.melody_curve && t.melody_curve.length > 1) {
       ctx.beginPath();
       ctx.strokeStyle = "#facc15";
       ctx.lineWidth = 2.5;
-      melody.forEach((v, i) => {
+      t.melody_curve.forEach((v, i) => {
         const val = Math.max(0, Math.min(1, Number(v) || 0.5));
-        const x = (i / (melody.length - 1)) * (W - 12) + 6;
+        const x = (i / (t.melody_curve.length - 1)) * (W - 12) + 6;
         const y = H - 6 - (val * (H - 12));
         if (i === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
@@ -1254,10 +1709,8 @@ input[type="text"], textarea {
     }
   }
 
-  // --- AUDIO CONTROL (HARD RESET + 6s TIMEOUT + AUTO ITUNES RESCUE) ---
-  function clearLoadWatch() {
-    if (loadWatchTimer) { clearTimeout(loadWatchTimer); loadWatchTimer = null; }
-  }
+  // --- AUDIO ENGINE ---
+  function clearLoadWatch() { if (loadWatchTimer) { clearTimeout(loadWatchTimer); loadWatchTimer = null; } }
 
   function setPlayUI(playing, statusText) {
     isPlaying = playing;
@@ -1272,91 +1725,42 @@ input[type="text"], textarea {
     const ratio = cur / dur;
     el.seekFill.style.width = `${(ratio * 100).toFixed(2)}%`;
     el.timeTxt.textContent = `${formatSec(cur)}/${formatSec(dur)}`;
-    if (flipped && currentTrack) drawWave(currentTrack.waveform, currentTrack.melody_curve, ratio);
-  }
-
-  function stopDemoSynth() {
-    if (synthTimer) { clearInterval(synthTimer); synthTimer = null; }
+    if (flipped && currentTrack) drawWave(currentTrack, ratio);
   }
 
   function hardStopAudio() {
     audioReqId++;
     clearLoadWatch();
-    stopDemoSynth();
-    try {
-      audioEl.pause();
-      audioEl.removeAttribute("src");
-      audioEl.load(); // Drops stalled mobile network connections cleanly
-    } catch (e) {}
-    synthOffsetSec = 0;
+    try { audioEl.pause(); audioEl.removeAttribute("src"); audioEl.load(); } catch (e) {}
     setPlayUI(false);
     setProgressUI(0, 30);
-  }
-
-  function startDemoSynth(t, fromSec = 0) {
-    try {
-      if (!synthCtx) {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) { setPlayUI(false, "DEMO TRACK // +JSON で本物を読込"); return; }
-        synthCtx = new AC();
-      }
-      if (synthCtx.state === "suspended") synthCtx.resume();
-      stopDemoSynth();
-      synthStartMs = Date.now() - fromSec * 1000;
-      setPlayUI(true, "DEMO TONE (+JSON で実音源を再生)");
-
-      const stepMs = Math.max(120, (60 / (t.bpm || 110) / 2) * 1000);
-      const base = [110, 130.8, 146.8, 164.8, 196][Math.abs((t.title || "A").charCodeAt(0)) % 5];
-      let step = Math.floor((fromSec * 1000) / stepMs);
-
-      synthTimer = setInterval(() => {
-        const elapsed = (Date.now() - synthStartMs) / 1000;
-        if (elapsed >= 30) {
-          stopDemoSynth();
-          setPlayUI(false, "DEMO FINISHED // +JSON で実音源を再生");
-          return;
-        }
-        if (!isSeeking) setProgressUI(elapsed, 30);
-        if (synthCtx && synthCtx.state === "running") {
-          const o = synthCtx.createOscillator(), g = synthCtx.createGain();
-          o.type = step % 4 === 0 ? "triangle" : "sine";
-          o.frequency.value = base * [1, 1.5, 1.25, 2, 1.5, 1, 1.75, 1.25][step % 8];
-          g.gain.setValueAtTime(0.06, synthCtx.currentTime);
-          g.gain.exponentialRampToValueAtTime(0.001, synthCtx.currentTime + 0.16);
-          o.connect(g); g.connect(synthCtx.destination);
-          o.start(); o.stop(synthCtx.currentTime + 0.17);
-        }
-        step++;
-      }, stepMs);
-    } catch (e) { setPlayUI(false, "DEMO TRACK"); }
   }
 
   async function tryRescuePreviewUrl(t, reqId) {
     if (!t || t._rescued || isDemoTrack(t)) return false;
     t._rescued = true;
-    el.audioStatus.textContent = "URL期限切れ → 自動救済検索中...";
-    try {
-      const ctrl = new AbortController();
-      const abortT = setTimeout(() => ctrl.abort(), 5000);
-      const q = encodeURIComponent(`${t.artist} ${t.title}`);
-      const res = await fetch(`https://itunes.apple.com/search?term=${q}&media=music&entity=song&limit=3`, { signal: ctrl.signal });
-      clearTimeout(abortT);
-      if (reqId !== audioReqId || !res.ok) return false;
-      const data = await res.json();
-      const hit = (data.results || []).find(it => it.previewUrl);
-      if (hit && hit.previewUrl && reqId === audioReqId) {
-        t.preview_url = hit.previewUrl;
-        t.source = "AUTO-RESCUED (iTunes)";
-        saveShelfToStorage(shelf); // Persist fixed permanent URL
-        audioEl.src = t.preview_url;
-        audioEl.load();
-        attemptRealPlay(reqId, true);
-        return true;
-      }
-    } catch (e) {}
-    if (reqId === audioReqId) {
-      setPlayUI(false, "再生不可(期限切れ) → NEXTかSPOTIFYへ ↗");
+    el.audioStatus.textContent = "URL再取得中...";
+    const res = await jsonp(`https://itunes.apple.com/search?term=${encodeURIComponent(`${t.artist} ${t.title}`)}&media=music&entity=song&limit=5`);
+    if (reqId !== audioReqId || !res || !Array.isArray(res.results)) {
+      if (reqId === audioReqId) setPlayUI(false, "試聴不可 → NEXT または SPOTIFY ↗");
+      return false;
     }
+    const normA = t.artist.toLowerCase().slice(0, 4);
+    const normT = t.title.toLowerCase().slice(0, 4);
+    const hit = res.results.find(r =>
+      r.previewUrl &&
+      String(r.artistName || "").toLowerCase().includes(normA) &&
+      String(r.trackName || "").toLowerCase().includes(normT)
+    );
+    if (hit && reqId === audioReqId) {
+      t.preview_url = hit.previewUrl;
+      saveShelfToStorage(shelf);
+      audioEl.src = t.preview_url;
+      audioEl.load();
+      attemptRealPlay(reqId, true);
+      return true;
+    }
+    if (reqId === audioReqId) setPlayUI(false, "一致音源なし → NEXT または SPOTIFY ↗");
     return false;
   }
 
@@ -1364,39 +1768,28 @@ input[type="text"], textarea {
     hardStopAudio();
     const myReq = audioReqId;
     const url = extractPreviewUrl(t);
-
     if (url) {
       audioMode = "real";
       audioEl.src = url;
-      if (autoPlay) {
-        attemptRealPlay(myReq, false);
-      } else {
-        setPlayUI(false, "TAP ▶ PLAY (OR SPACE) TO LISTEN");
-      }
-    } else if (isDemoTrack(t)) {
-      audioMode = "demo_synth";
-      setPlayUI(false, "DEMO TRACK // +JSON で実音源を読込");
+      if (autoPlay) attemptRealPlay(myReq, false);
+      else setPlayUI(false, "TAP ▶ PLAY (OR SPACE) TO LISTEN");
     } else {
       audioMode = "none";
-      setPlayUI(false, "NO PREVIEW URL // OPEN SPOTIFY ↗");
+      setPlayUI(false, isDemoTrack(t) ? "⚡ AUTO DIG で曲を集めよう" : "NO PREVIEW // OPEN SPOTIFY ↗");
     }
   }
 
   function attemptRealPlay(reqId, fromRescue) {
     if (audioMode !== "real" || reqId !== audioReqId || !audioEl.src) return;
     clearLoadWatch();
-    el.audioStatus.textContent = fromRescue ? "RESCUED! LOADING..." : "BUFFERING PREVIEW...";
+    el.audioStatus.textContent = fromRescue ? "URL救済成功・読込中..." : "BUFFERING...";
 
-    // 6-second freeze/stall guard
     loadWatchTimer = setTimeout(() => {
       if (reqId !== audioReqId) return;
       if (audioEl.paused || audioEl.readyState < 2) {
         try { audioEl.pause(); audioEl.removeAttribute("src"); audioEl.load(); } catch (e) {}
-        if (!fromRescue && currentTrack && !currentTrack._rescued) {
-          tryRescuePreviewUrl(currentTrack, reqId);
-        } else {
-          setPlayUI(false, "TIMEOUT → NEXT または SPOTIFY ↗");
-        }
+        if (!fromRescue && currentTrack && !currentTrack._rescued) tryRescuePreviewUrl(currentTrack, reqId);
+        else setPlayUI(false, "TIMEOUT → NEXT または SPOTIFY ↗");
       }
     }, 6000);
 
@@ -1405,19 +1798,14 @@ input[type="text"], textarea {
       p.then(() => {
         if (reqId !== audioReqId) return;
         clearLoadWatch();
-        setPlayUI(true, fromRescue ? "PLAYING (AUTO-RESCUED)" : "PLAYING REAL 30s PREVIEW");
+        setPlayUI(true, "PLAYING 30s PREVIEW");
       }).catch(err => {
         if (reqId !== audioReqId) return;
         clearLoadWatch();
-        if (err && err.name === "NotAllowedError") {
-          setPlayUI(false, "AUTOPLAY BLOCKED → TAP ▶ PLAY");
-        } else if (err && err.name === "AbortError") {
-          // Ignore normal abort caused by fast swiping
-        } else if (!fromRescue && currentTrack && !currentTrack._rescued) {
-          tryRescuePreviewUrl(currentTrack, reqId);
-        } else {
-          setPlayUI(false, "URL ERROR → NEXT または SPOTIFY ↗");
-        }
+        if (err && err.name === "NotAllowedError") setPlayUI(false, "TAP ▶ PLAY TO START");
+        else if (err && err.name === "AbortError") {}
+        else if (!fromRescue && currentTrack && !currentTrack._rescued) tryRescuePreviewUrl(currentTrack, reqId);
+        else setPlayUI(false, "PLAY ERROR → NEXT または SPOTIFY ↗");
       });
     }
   }
@@ -1432,48 +1820,32 @@ input[type="text"], textarea {
       } else {
         clearLoadWatch();
         audioEl.pause();
-        setPlayUI(false, "PAUSED // SPACE OR ▶ TO RESUME");
+        setPlayUI(false, "PAUSED");
       }
-    } else if (audioMode === "demo_synth") {
-      if (isPlaying) {
-        synthOffsetSec = (Date.now() - synthStartMs) / 1000;
-        stopDemoSynth();
-        setPlayUI(false, "DEMO PAUSED");
-      } else {
-        startDemoSynth(currentTrack, synthOffsetSec);
-      }
-    } else {
+    } else if (!isDemoTrack(currentTrack)) {
       tryRescuePreviewUrl(currentTrack, audioReqId);
+    } else {
+      openModal("autoDigModal");
     }
   }
 
   function restartAudio() {
-    if (!currentTrack) return;
-    if (audioMode === "real") {
-      if (!audioEl.src && currentTrack.preview_url) audioEl.src = currentTrack.preview_url;
-      try { audioEl.currentTime = 0; } catch (e) {}
-      setProgressUI(0, audioEl.duration || 30);
-      attemptRealPlay(audioReqId, false);
-    } else if (audioMode === "demo_synth") {
-      synthOffsetSec = 0;
-      startDemoSynth(currentTrack, 0);
-    }
+    if (!currentTrack || audioMode !== "real") return;
+    if (!audioEl.src && currentTrack.preview_url) audioEl.src = currentTrack.preview_url;
+    try { audioEl.currentTime = 0; } catch (e) {}
+    setProgressUI(0, audioEl.duration || 30);
+    attemptRealPlay(audioReqId, false);
   }
 
   function seekToClientX(clientX, playAfter = false) {
+    if (audioMode !== "real") return;
     const rect = el.seekWrap.getBoundingClientRect();
     if (!rect.width) return;
     const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-    if (audioMode === "real") {
-      const dur = (audioEl.duration && isFinite(audioEl.duration) && audioEl.duration > 0) ? audioEl.duration : 30;
-      try { audioEl.currentTime = ratio * dur; } catch (e) {}
-      setProgressUI(ratio * dur, dur);
-      if (playAfter && audioEl.paused) attemptRealPlay(audioReqId, false);
-    } else if (audioMode === "demo_synth" && currentTrack) {
-      synthOffsetSec = ratio * 30;
-      setProgressUI(synthOffsetSec, 30);
-      if (playAfter || isPlaying) startDemoSynth(currentTrack, synthOffsetSec);
-    }
+    const dur = (audioEl.duration && isFinite(audioEl.duration) && audioEl.duration > 0) ? audioEl.duration : 30;
+    try { audioEl.currentTime = ratio * dur; } catch (e) {}
+    setProgressUI(ratio * dur, dur);
+    if (playAfter && audioEl.paused) attemptRealPlay(audioReqId, false);
   }
 
   audioEl.addEventListener("timeupdate", () => {
@@ -1481,15 +1853,8 @@ input[type="text"], textarea {
     if (audioEl.currentTime > 0.05) clearLoadWatch();
     setProgressUI(audioEl.currentTime, audioEl.duration || 30);
   });
-  audioEl.addEventListener("playing", () => {
-    if (audioMode === "real") {
-      clearLoadWatch();
-      setPlayUI(true, "PLAYING REAL 30s PREVIEW");
-    }
-  });
-  audioEl.addEventListener("pause", () => {
-    if (audioMode === "real" && !audioEl.ended && audioEl.src) setPlayUI(false, "PAUSED");
-  });
+  audioEl.addEventListener("playing", () => { if (audioMode === "real") { clearLoadWatch(); setPlayUI(true, "PLAYING 30s PREVIEW"); } });
+  audioEl.addEventListener("pause", () => { if (audioMode === "real" && !audioEl.ended && audioEl.src) setPlayUI(false, "PAUSED"); });
   audioEl.addEventListener("ended", () => {
     if (audioMode === "real") {
       clearLoadWatch();
@@ -1501,14 +1866,11 @@ input[type="text"], textarea {
     if (audioMode !== "real" || !audioEl.src) return;
     const req = audioReqId;
     clearLoadWatch();
-    if (currentTrack && !currentTrack._rescued) {
-      tryRescuePreviewUrl(currentTrack, req);
-    } else {
-      setPlayUI(false, "PREVIEW FAILED → NEXT または SPOTIFY ↗");
-    }
+    if (currentTrack && !currentTrack._rescued) tryRescuePreviewUrl(currentTrack, req);
+    else setPlayUI(false, "PREVIEW FAILED → NEXT または SPOTIFY ↗");
   });
 
-  // --- CARD RENDERING & 2D FLIP ---
+  // --- CARD RENDER & FLIP ---
   function setFaceVisible(showBack) {
     flipped = showBack;
     if (showBack) {
@@ -1517,8 +1879,7 @@ input[type="text"], textarea {
       el.backBody.scrollTop = 0;
       if (currentTrack) {
         const dur = (audioEl.duration && isFinite(audioEl.duration)) ? audioEl.duration : 30;
-        const ratio = audioMode === "real" ? (audioEl.currentTime / dur) : (synthOffsetSec / 30);
-        drawWave(currentTrack.waveform, currentTrack.melody_curve, ratio);
+        drawWave(currentTrack, audioMode === "real" ? (audioEl.currentTime / dur) : 0);
       }
     } else {
       el.backFace.classList.add("is-hidden");
@@ -1534,17 +1895,14 @@ input[type="text"], textarea {
     setTimeout(() => {
       setFaceVisible(!flipped);
       el.cardShell.classList.remove("is-flipping");
-      setTimeout(() => { flipLock = false; }, 130);
-    }, 120);
+      setTimeout(() => { flipLock = false; }, 120);
+    }, 110);
   }
 
-  function renderCard(autoPlay = true) {
-    if (!deck.length) deck = buildSmartDeck();
-    if (idx >= deck.length) { deck = buildSmartDeck(); idx = 0; }
-    const t = deck[idx];
+  function renderCurrentTrack(autoPlay = true) {
+    const t = currentTrack || pickNextTrack();
     currentTrack = t;
     cardStartMs = Date.now();
-
     el.cardShell.style.transform = "";
     el.swipeBadge.style.opacity = "0";
     setFaceVisible(false);
@@ -1552,183 +1910,237 @@ input[type="text"], textarea {
     const prof = computeTasteProfile();
     el.stockPill.innerHTML = `STOCK: <b>${shelf.length}</b>`;
     el.bCount.textContent = String(basket.length);
-    el.deckLabel.textContent = `DECK: #${idx + 1} / ${deck.length}`;
-    el.seedLabel.textContent = seedQuery
-      ? `SEED: ${seedQuery.slice(0, 16)}`
-      : (prof.hasModel ? `TASTE SYNC (${prof.totalLogs} LOGS)` : `MODE: RANDOM DIG`);
+    updateSubbarModeText();
 
     el.cImg.onerror = () => { el.cImg.src = makeCoverSvg(t); };
     el.cImg.src = t.cover ? t.cover : makeCoverSvg(t);
 
-    if (chaos >= 90) {
-      el.cMatch.textContent = "CHAOS DIG";
+    if (isDemoTrack(t)) {
+      el.cMatch.textContent = "STARTER";
+      el.cMatch.className = "stk cyan mono";
+    } else if (chaos >= 80) {
+      el.cMatch.textContent = `CHAOS ${chaos}%`;
       el.cMatch.className = "stk mono";
     } else if (prof.hasModel || seedQuery) {
-      el.cMatch.textContent = `MATCH ${t._match}%`;
-      el.cMatch.className = t._match >= 75 ? "stk green mono" : "stk mono";
+      el.cMatch.textContent = `MATCH ${t._match ?? 50}%`;
+      el.cMatch.className = (t._match ?? 50) >= 70 ? "stk green mono" : "stk mono";
     } else {
-      el.cMatch.textContent = isDemoTrack(t) ? "DEMO" : `OBSCURITY ${t.obscurity}%`;
+      el.cMatch.textContent = `LEARNING (${logs.length})`;
       el.cMatch.className = "stk mono";
     }
 
-    el.cTag2.textContent = `${t.lufs} LUFS`;
+    el.cTag2.textContent = (t.analyzed && t.lufs !== null) ? `${t.lufs} LUFS` : t.genre.slice(0, 14).toUpperCase();
+    el.cReason.textContent = `${t._reason || "ランダム"} // タップで裏返し`;
     el.cTitle.textContent = t.title;
     el.cArtist.textContent = t.artist;
-    el.cMeta.textContent = `${t.album} // ${t.year} // ${t.label}`;
+    el.cMeta.textContent = `${t.genre} // ${t.year} // ${t.album}`;
 
-    el.bSrc.textContent = t.analyzed ? `REAL SPEC // ${t.source}` : (t.source || "ARCHIVE SPEC");
-    el.bLufs.textContent = `${t.lufs}`;
-    el.bDr.textContent = `${t.dynamic_range} dB`;
-    el.bBpm.textContent = `${t.bpm}`;
-    el.bMel.textContent = `${t.melody_score}/100`;
+    // Back face (100% honest data: no fabricated specs!)
+    el.bSrc.textContent = t.analyzed ? `REAL MEASURED // ${t.source}` : `METADATA ONLY // ${t.source}`;
+    const setSpec = (node, val, suffix = "") => {
+      if (val !== null && val !== undefined) {
+        node.textContent = `${val}${suffix}`;
+        node.classList.remove("dim");
+      } else {
+        node.textContent = "--";
+        node.classList.add("dim");
+      }
+    };
+    setSpec(el.bLufs, t.lufs, "");
+    setSpec(el.bDr, t.dynamic_range, " dB");
+    setSpec(el.bBpm, t.bpm, "");
+    setSpec(el.bMel, t.melody_score, "/100");
 
-    const eq = t.eq || [35, 45, 20];
-    el.bEqTxt.textContent = `LOW ${eq[0]}% / MID ${eq[1]}% / HIGH ${eq[2]}%`;
-    el.bCent.textContent = `${t.centroid} Hz`;
-    el.eqL.style.width = `${eq[0]}%`;
-    el.eqM.style.width = `${eq[1]}%`;
-    el.eqH.style.width = `${eq[2]}%`;
+    if (t.analyzed && t.eq) {
+      el.bEqTxt.textContent = `実測帯域 LOW ${t.eq[0]}% / MID ${t.eq[1]}% / HIGH ${t.eq[2]}%`;
+      el.bCent.textContent = t.centroid ? `${t.centroid} Hz` : "--";
+      el.eqL.style.width = `${t.eq[0]}%`;
+      el.eqM.style.width = `${t.eq[1]}%`;
+      el.eqH.style.width = `${t.eq[2]}%`;
+    } else {
+      el.bEqTxt.textContent = "実測帯域: 未計測（JSONをColabで解析すると表示）";
+      el.bCent.textContent = "--";
+      el.eqL.style.width = "0%";
+      el.eqM.style.width = "0%";
+      el.eqH.style.width = "0%";
+    }
 
-    el.bComp.textContent = t.composer;
-    el.bEng.textContent = t.engineer;
-    el.bObs.textContent = `${t.obscurity}%`;
+    el.bGenre.textContent = t.genre;
+    el.bRelease.textContent = t.year;
+    el.bDur.textContent = formatSec(t.duration_sec);
+    el.bAlbum.textContent = t.album;
+    el.bDisc.textContent = t.discovery;
+    el.bTags.innerHTML = (t.tags || []).map(tg => `<span class="tag real">${escapeHtml(tg)}</span>`).join("");
     el.bNote.textContent = t.pop_note;
-    el.bInst.innerHTML = (t.instruments || []).map(i => `<span class="tag">${escapeHtml(i)}</span>`).join("");
     el.openSpLink.href = `https://open.spotify.com/search/${encodeURIComponent(t.spotify_query || `${t.artist} ${t.title}`)}`;
 
-    drawWave(t.waveform, t.melody_curve, 0);
+    drawWave(t, 0);
     loadTrackAudio(t, autoPlay);
   }
 
-  // --- SWIPE GESTURE (FRONT FACE ONLY) ---
-  let dragStartX = 0, dragStartY = 0, isDragging = false, dragMoved = false, pointerId = null;
+  // --- BULLETPROOF MOBILE TOUCH + DESKTOP MOUSE GESTURES ---
+  let gActive = false, gStartX = 0, gStartY = 0, gLastX = 0, gLastY = 0, gStartTime = 0, gMoved = false;
 
-  el.frontFace.addEventListener("pointerdown", e => {
-    if (e.target.closest("button") || e.target.closest("a")) return;
-    isDragging = true; dragMoved = false; pointerId = e.pointerId;
-    dragStartX = e.clientX; dragStartY = e.clientY;
+  function onDragStart(x, y) {
+    gActive = true;
+    gMoved = false;
+    gStartX = gLastX = x;
+    gStartY = gLastY = y;
+    gStartTime = Date.now();
     el.cardShell.classList.add("is-dragging");
-  });
+  }
 
-  window.addEventListener("pointermove", e => {
-    if (!isDragging || e.pointerId !== pointerId) return;
-    const dx = e.clientX - dragStartX, dy = e.clientY - dragStartY;
-    if (Math.abs(dx) > 10 || Math.abs(dy) > 10) dragMoved = true;
-    if (!dragMoved) return;
+  function onDragMove(x, y) {
+    if (!gActive) return;
+    gLastX = x; gLastY = y;
+    const dx = x - gStartX;
+    const dy = y - gStartY;
+    if (Math.abs(dx) > 10 || Math.abs(dy) > 10) gMoved = true;
+    if (!gMoved) return;
 
     el.cardShell.style.transform = `translate3d(${dx}px, ${dy}px, 0) rotate(${dx * 0.035}deg)`;
-    if (dy < -55 && Math.abs(dy) > Math.abs(dx)) {
+    if (dy < -42 && Math.abs(dy) > Math.abs(dx)) {
       el.swipeBadge.textContent = "KEEP ↑"; el.swipeBadge.style.background = "var(--yellow)"; el.swipeBadge.style.color = "#000"; el.swipeBadge.style.opacity = "1";
-    } else if (dx < -55) {
+    } else if (dx < -42) {
       el.swipeBadge.textContent = "SKIP ←"; el.swipeBadge.style.background = "var(--red)"; el.swipeBadge.style.color = "#fff"; el.swipeBadge.style.opacity = "1";
-    } else if (dx > 55) {
+    } else if (dx > 42) {
       el.swipeBadge.textContent = "NEXT →"; el.swipeBadge.style.background = "#fff"; el.swipeBadge.style.color = "#000"; el.swipeBadge.style.opacity = "1";
     } else {
       el.swipeBadge.style.opacity = "0";
     }
-  });
+  }
 
-  function finishDrag(e, cancelled) {
-    if (!isDragging || e.pointerId !== pointerId) return;
-    isDragging = false; pointerId = null;
+  function onDragEnd(cancelled) {
+    if (!gActive) return;
+    gActive = false;
     el.cardShell.classList.remove("is-dragging");
     el.swipeBadge.style.opacity = "0";
     el.cardShell.style.transform = "";
     if (cancelled) return;
 
-    const dx = e.clientX - dragStartX, dy = e.clientY - dragStartY;
-    if (!dragMoved && Math.abs(dx) < 16 && Math.abs(dy) < 16) {
-      if (e.target.closest("#coverTapArea")) toggleFlip();
+    const dx = gLastX - gStartX;
+    const dy = gLastY - gStartY;
+    const dt = Date.now() - gStartTime;
+
+    if (!gMoved && Math.abs(dx) < 16 && Math.abs(dy) < 16 && dt < 500) {
+      toggleFlip();
       return;
     }
-    if (dy < -72 && Math.abs(dy) > Math.abs(dx)) decide("keep");
-    else if (dx < -72) decide("skip");
-    else if (dx > 72) decide("next");
+    if (dy < -52 && Math.abs(dy) > Math.abs(dx)) decide("keep");
+    else if (dx < -52) decide("skip");
+    else if (dx > 52) decide("next");
   }
 
-  window.addEventListener("pointerup", e => finishDrag(e, false));
-  window.addEventListener("pointercancel", e => finishDrag(e, true));
+  // Native Touch Events (never hijacked by Android Chrome scroll/pull-to-refresh)
+  el.frontFace.addEventListener("touchstart", e => {
+    if (e.target.closest("button") || e.target.closest("a") || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    onDragStart(t.clientX, t.clientY);
+  }, { passive: true });
 
-  // --- SEEK BAR ---
-  el.seekWrap.addEventListener("pointerdown", e => {
+  el.frontFace.addEventListener("touchmove", e => {
+    if (!gActive || e.touches.length !== 1) return;
+    e.preventDefault();
+    const t = e.touches[0];
+    onDragMove(t.clientX, t.clientY);
+  }, { passive: false });
+
+  el.frontFace.addEventListener("touchend", e => {
+    if (!gActive) return;
+    e.preventDefault();
+    onDragEnd(false);
+  }, { passive: false });
+
+  el.frontFace.addEventListener("touchcancel", () => onDragEnd(true), { passive: true });
+
+  // Desktop Mouse Events
+  el.frontFace.addEventListener("mousedown", e => {
+    if (e.button !== 0 || e.target.closest("button") || e.target.closest("a")) return;
+    onDragStart(e.clientX, e.clientY);
+  });
+  window.addEventListener("mousemove", e => { if (gActive) onDragMove(e.clientX, e.clientY); });
+  window.addEventListener("mouseup", () => { if (gActive) onDragEnd(false); });
+
+  // Seek bar (Touch + Mouse)
+  el.seekWrap.addEventListener("touchstart", e => {
+    if (e.touches.length !== 1) return;
+    e.preventDefault(); e.stopPropagation();
+    isSeeking = true;
+    seekToClientX(e.touches[0].clientX, false);
+  }, { passive: false });
+  el.seekWrap.addEventListener("touchmove", e => {
+    if (!isSeeking || e.touches.length !== 1) return;
+    e.preventDefault();
+    seekToClientX(e.touches[0].clientX, false);
+  }, { passive: false });
+  el.seekWrap.addEventListener("touchend", e => {
+    if (!isSeeking) return;
+    isSeeking = false;
+    if (e.changedTouches && e.changedTouches[0]) seekToClientX(e.changedTouches[0].clientX, true);
+  }, { passive: true });
+
+  el.seekWrap.addEventListener("mousedown", e => {
     e.stopPropagation();
     isSeeking = true;
     seekToClientX(e.clientX, false);
     const onMove = ev => { if (isSeeking) seekToClientX(ev.clientX, false); };
     const onUp = ev => {
       if (isSeeking) { isSeeking = false; seekToClientX(ev.clientX, true); }
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
-      window.removeEventListener("pointercancel", onUp);
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
     };
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp);
-    window.addEventListener("pointercancel", onUp);
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
   });
 
-  // --- DECISIONS & SLIDER ---
+  // --- DECISIONS & CHAOS SLIDER ---
   function decide(action) {
     const t = currentTrack;
     if (!t) return;
-    logs.push({
-      track_id: t.id, title: t.title, artist: t.artist, action,
-      listen_ms: Date.now() - cardStartMs, flipped, chaos,
-      lufs: t.lufs, dynamic_range: t.dynamic_range, bpm: t.bpm,
-      eq: t.eq, centroid: t.centroid, melody_score: t.melody_score,
-      instruments: t.instruments, engineer: t.engineer, composer: t.composer,
-      ts: new Date().toISOString()
-    });
-    if (logs.length > 2500) logs = logs.slice(-2500);
-    safeLsSet("dig_logs", logs);
+    if (!isDemoTrack(t)) {
+      logs.push({
+        track_id: t.id, title: t.title, artist: t.artist, genre: t.genre, year: t.year,
+        action, listen_ms: Date.now() - cardStartMs, flipped, chaos,
+        analyzed: t.analyzed, lufs: t.lufs, dynamic_range: t.dynamic_range,
+        bpm: t.bpm, eq: t.eq, melody_score: t.melody_score, tags: t.tags,
+        ts: new Date().toISOString()
+      });
+      if (logs.length > 2500) logs = logs.slice(-2500);
+      safeLsSet("dig_logs", logs);
+    }
 
-    if (action === "keep") {
+    if (action === "keep" && !isDemoTrack(t)) {
       if (!basket.some(x => x.id === t.id)) {
-        const { _hay, _match, _rank, _rescued, ...clean } = t;
+        const { _hay, _match, _reason, _rescued, ...clean } = t;
         basket.unshift(clean);
         safeLsSet("dig_basket", basket);
       }
-      toast("KEPT & TASTE LEARNED!");
+      toast(`KEPT! (${t.genre} を学習しました)`);
       syncTrackToSpotify(t);
     }
 
-    idx++;
-    if (idx >= deck.length) { deck = buildSmartDeck(); idx = 0; }
-    renderCard(true);
+    currentTrack = pickNextTrack();
+    renderCurrentTrack(true);
   }
 
   function onChaosChange(val) {
     chaos = Number(val);
     localStorage.setItem("dig_chaos", String(chaos));
     el.chaosVal.textContent = String(chaos);
-    clearTimeout(chaosDebounce);
-    chaosDebounce = setTimeout(() => {
-      const curId = currentTrack ? currentTrack.id : null;
-      deck = buildSmartDeck();
-      if (curId) {
-        const pos = deck.findIndex(x => x.id === curId);
-        if (pos > 0) { const [cur] = deck.splice(pos, 1); deck.unshift(cur); }
-      }
-      idx = 0;
-      if (deck[0]) {
-        const prof = computeTasteProfile();
-        el.cMatch.textContent = chaos >= 90 ? "CHAOS DIG" : (prof.hasModel || seedQuery ? `MATCH ${deck[0]._match}%` : el.cMatch.textContent);
-      }
-    }, 120);
+    updateSubbarModeText();
   }
 
-  // --- JSON ACCUMULATION (1000+ TRACKS READY) ---
-  function extractArrayFromJson(parsed) {
+  // --- JSON ACCUMULATION ---
+  function extractArray(parsed) {
     if (Array.isArray(parsed)) return parsed;
     if (parsed && typeof parsed === "object") {
-      for (const k of ["tracks", "shelf", "items", "data"]) {
-        if (Array.isArray(parsed[k])) return parsed[k];
-      }
+      for (const k of ["tracks", "shelf", "items", "data"]) if (Array.isArray(parsed[k])) return parsed[k];
     }
     return null;
   }
 
-  async function mergeLoadedShelf(parsedData) {
-    const rawArr = extractArrayFromJson(parsedData);
+  async function mergeLoadedShelf(parsedData, switchToNewFirst = true) {
+    const rawArr = extractArray(parsedData);
     if (!rawArr || !rawArr.length) { toast("JSON形式が正しくありません"); return; }
 
     const incoming = rawArr.map((t, i) => normalizeTrack(t, i)).filter(Boolean);
@@ -1742,30 +2154,49 @@ input[type="text"], textarea {
     for (const t of base) map.set(keyOf(t), t);
 
     let added = 0, updated = 0;
+    let firstNewTrack = null;
+
     for (const t of incoming) {
       const k = keyOf(t);
       const prev = map.get(k);
       if (!prev) {
         map.set(k, t);
+        if (!firstNewTrack) firstNewTrack = t;
         added++;
       } else {
-        map.set(k, {
+        const merged = {
           ...prev, ...t,
           preview_url: t.preview_url || prev.preview_url,
           analyzed: Boolean(t.analyzed || prev.analyzed),
-          waveform: (t.waveform && t.waveform.length) ? t.waveform : prev.waveform,
-          melody_curve: (t.melody_curve && t.melody_curve.length) ? t.melody_curve : prev.melody_curve
-        });
+          lufs: t.analyzed ? t.lufs : prev.lufs,
+          dynamic_range: t.analyzed ? t.dynamic_range : prev.dynamic_range,
+          bpm: t.analyzed ? t.bpm : prev.bpm,
+          eq: t.analyzed ? t.eq : prev.eq,
+          centroid: t.analyzed ? t.centroid : prev.centroid,
+          melody_score: t.analyzed ? t.melody_score : prev.melody_score,
+          waveform: (t.analyzed && t.waveform.length) ? t.waveform : prev.waveform,
+          melody_curve: (t.analyzed && t.melody_curve.length) ? t.melody_curve : prev.melody_curve
+        };
+        map.set(k, merged);
+        if (!firstNewTrack) firstNewTrack = merged;
         updated++;
       }
     }
 
     shelf = Array.from(map.values());
     await saveShelfToStorage(shelf);
-    deck = buildSmartDeck();
-    idx = 0;
     closeModal("loadModal");
-    renderCard(true);
+    closeModal("autoDigModal");
+
+    if (switchToNewFirst && firstNewTrack) {
+      firstNewTrack._match = evaluateTrack(firstNewTrack, computeTasteProfile(), seedQuery.toLowerCase()).match;
+      firstNewTrack._reason = `新規追加 // ${firstNewTrack.discovery}`;
+      sessionSeen.add(firstNewTrack.id);
+      currentTrack = firstNewTrack;
+    } else {
+      currentTrack = pickNextTrack();
+    }
+    renderCurrentTrack(true);
     toast(`+${added}曲追加 / ${updated}曲更新 (合計 ${shelf.length}曲)`);
   }
 
@@ -1774,23 +2205,17 @@ input[type="text"], textarea {
     const files = Array.from(fileList);
     let combined = [], done = 0;
     files.forEach(file => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const arr = extractArrayFromJson(JSON.parse(String(reader.result || "")));
-          if (arr) combined = combined.concat(arr);
-        } catch (e) {}
+      const r = new FileReader();
+      r.onload = () => {
+        try { const arr = extractArray(JSON.parse(String(r.result || ""))); if (arr) combined = combined.concat(arr); } catch (e) {}
         done++;
         if (done === files.length) {
           if (combined.length) mergeLoadedShelf(combined);
           else toast("JSON読み込みエラー");
         }
       };
-      reader.onerror = () => {
-        done++;
-        if (done === files.length && combined.length) mergeLoadedShelf(combined);
-      };
-      reader.readAsText(file);
+      r.onerror = () => { done++; if (done === files.length && combined.length) mergeLoadedShelf(combined); };
+      r.readAsText(file);
     });
   }
 
@@ -1814,45 +2239,44 @@ input[type="text"], textarea {
   el.globalDrop.addEventListener("click", () => { dragDepth = 0; el.globalDrop.classList.remove("show"); el.dropZone.classList.remove("over"); });
 
   // --- MODALS ---
-  function openLoadModal() {
-    resetArmed = false;
-    el.btnResetShelf.textContent = "RESET";
-    el.modalStockCount.textContent = String(shelf.length);
-    openModal("loadModal");
-  }
-
   function openTasteModal() {
     const p = computeTasteProfile();
     if (!p.hasModel) {
-      el.tasteBody.innerHTML = `<div class="diag-banner"><div class="diag-type">データ収集中 (${p.totalLogs}件)</div><div style="font-size:11px;color:var(--muted);line-height:1.5">気になる曲を <b>KEEP（上スワイプ）</b> するか数曲ディグると、あなたの好みの音圧・帯域バランス・メロディ起伏・楽器傾向を自動診断します。</div></div>`;
+      el.tasteBody.innerHTML = `<div class="diag-banner"><div class="diag-type">学習データ収集中 (${p.totalLogs}件)</div><div style="font-size:11px;color:var(--muted);line-height:1.5">曲を <b>KEEP（上スワイプ）</b> や <b>SKIP（左スワイプ）</b> すると、好みのジャンル・年代・実測音圧をリアルタイム学習し、カオス度スライダーに即座に反映します。</div></div>`;
     } else {
-      const dynTag = p.dr >= 10.5 ? "余白・生音重視" : (p.dr <= 7.0 ? "高音圧・密度重視" : "バランス音圧派");
-      const eqTag = p.eq[0] >= 42 ? "ディープ低音" : (p.eq[2] >= 24 ? "ブライト高音" : "ウォーム中域");
-      const melTag = p.mel >= 60 ? "メロディ起伏派" : "反復グルーヴ派";
-      const chips = arr => arr.length ? arr.map(([k, v]) => `<span class="tag">${escapeHtml(k)} (+${v.toFixed(1)})</span>`).join("") : `<span style="color:var(--muted)">収集中</span>`;
+      const topG = p.topGenres[0] ? p.topGenres[0][0] : "ミックス";
+      const era = p.avgYear ? `${p.avgYear}年前後` : "幅広い年代";
+      const acSummary = p.hasAcoustic
+        ? `${p.lufs} LUFS / DR ${p.dr}dB`
+        : "音響値: Colab解析済み曲で学習";
+      const chips = (arr, cls = "") => arr.length
+        ? arr.map(([k, v]) => `<span class="tag ${cls}">${escapeHtml(k)} (${v > 0 ? "+" : ""}${v.toFixed(1)})</span>`).join("")
+        : `<span style="color:var(--muted)">まだ収集中</span>`;
+
       el.tasteBody.innerHTML = `
         <div class="diag-banner">
-          <div class="mono" style="font-size:10px;color:var(--muted)">YOUR ACOUSTIC SIGNATURE</div>
-          <div class="diag-type">${dynTag} × ${eqTag} × ${melTag}</div>
-          <div class="mono" style="font-size:10px">LOGS: ${p.totalLogs} (KEEP ${p.keepCnt} / SKIP ${p.skipCnt})</div>
+          <div class="mono" style="font-size:10px;color:var(--muted)">REAL-TIME TASTE PROFILE</div>
+          <div class="diag-type">${escapeHtml(topG)} × ${era}</div>
+          <div class="mono" style="font-size:10px">LOGS: ${p.totalLogs} (KEEP ${p.keepCnt} / SKIP ${p.skipCnt}) // ${acSummary}</div>
         </div>
+        <div class="cred-box"><b>好みのジャンル (SYNC時に優先):</b><div class="tags">${chips(p.topGenres, "real")}</div></div>
+        <div class="cred-box"><b>刺さったアーティスト:</b><div class="tags">${chips(p.topArtists)}</div></div>
+        <div class="cred-box"><b>スキップ傾向のジャンル:</b><div class="tags">${chips(p.avoidGenres)}</div></div>
+        ${p.hasAcoustic ? `
         <div class="spec-grid mono">
-          <div class="spec"><span class="spec-k">好みの音圧</span><span class="spec-v">${p.lufs}</span></div>
-          <div class="spec"><span class="spec-k">好みのDR</span><span class="spec-v">${p.dr} dB</span></div>
-          <div class="spec"><span class="spec-k">好みのBPM</span><span class="spec-v">${p.bpm}</span></div>
+          <div class="spec"><span class="spec-k">好みLUFS</span><span class="spec-v">${p.lufs}</span></div>
+          <div class="spec"><span class="spec-k">好みDR</span><span class="spec-v">${p.dr} dB</span></div>
+          <div class="spec"><span class="spec-k">好みBPM</span><span class="spec-v">${p.bpm}</span></div>
           <div class="spec"><span class="spec-k">メロディ</span><span class="spec-v">${p.mel}/100</span></div>
-        </div>
-        <div class="eq-box mono">
-          <div class="eq-head"><span>LOW ${p.eq[0]}% / MID ${p.eq[1]}% / HIGH ${p.eq[2]}%</span><span>${p.cent} Hz</span></div>
-          <div class="eq-bar"><div class="eq-l" style="width:${p.eq[0]}%"></div><div class="eq-m" style="width:${p.eq[1]}%"></div><div class="eq-h" style="width:${p.eq[2]}%"></div></div>
-        </div>
-        <div class="cred-box"><b>反応しやすい楽器構成:</b><div class="tags">${chips(p.topInst)}</div></div>
-        <div class="cred-box"><b>刺さったエンジニア / 作曲家:</b><div class="tags">${chips([...p.topEng, ...p.topComp].slice(0, 6))}</div></div>
+        </div>` : ""}
         <button id="btnResetLogs" class="btn-r" type="button">学習ログをリセット</button>
       `;
       $("btnResetLogs").addEventListener("click", () => {
-        logs = []; safeLsSet("dig_logs", []); deck = buildSmartDeck(); idx = 0;
-        closeModal("tasteModal"); renderCard(false); toast("TASTE PROFILE RESET");
+        logs = []; safeLsSet("dig_logs", []); sessionSeen.clear();
+        closeModal("tasteModal");
+        currentTrack = pickNextTrack();
+        renderCurrentTrack(false);
+        toast("TASTE PROFILE RESET");
       });
     }
     openModal("tasteModal");
@@ -1864,7 +2288,7 @@ input[type="text"], textarea {
       <div class="list-item">
         <div style="min-width:0;flex:1">
           <div style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(t.title)}</div>
-          <div class="mono" style="color:var(--muted);font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(t.artist)} // ${t.lufs ?? -12} LUFS</div>
+          <div class="mono" style="color:var(--muted);font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(t.artist)} // ${escapeHtml(t.genre || "")} (${t.year || "----"})</div>
         </div>
         <a href="https://open.spotify.com/search/${encodeURIComponent(`${t.artist} ${t.title}`)}" target="_blank" rel="noopener"><button class="btn-g" type="button">OPEN</button></a>
       </div>
@@ -1887,7 +2311,7 @@ input[type="text"], textarea {
     const tok = localStorage.getItem("sp_token");
     el.spBtn.textContent = tok ? "SPOTIFY: ON" : "SPOTIFY: OFF";
     el.spBtn.className = tok ? "btn-g" : "btn-r";
-    el.spStatusTxt.textContent = tok ? "STATUS: CONNECTED (READY TO SYNC)" : "STATUS: NOT CONNECTED";
+    el.spStatusTxt.textContent = tok ? "STATUS: CONNECTED" : "STATUS: NOT CONNECTED";
   }
 
   async function connectSpotify() {
@@ -1959,10 +2383,15 @@ input[type="text"], textarea {
   }
 
   // --- EVENTS ---
-  $("navSeed").addEventListener("click", () => { el.seedInput.value = seedQuery; openModal("seedModal"); });
-  $("navJson").addEventListener("click", openLoadModal);
+  $("navAutoDig").addEventListener("click", () => openModal("autoDigModal"));
+  $("navJson").addEventListener("click", () => {
+    resetArmed = false; el.btnResetShelf.textContent = "RESET";
+    el.modalStockCount.textContent = String(shelf.length);
+    openModal("loadModal");
+  });
   $("navTaste").addEventListener("click", openTasteModal);
   $("navBasket").addEventListener("click", openBasketModal);
+  $("navSeed").addEventListener("click", () => { el.seedInput.value = seedQuery; openModal("seedModal"); });
   el.spBtn.addEventListener("click", () => {
     el.redirUri.value = getRedirectUri();
     el.clientIdInput.value = localStorage.getItem("sp_client_id") || "";
@@ -1974,12 +2403,23 @@ input[type="text"], textarea {
 
   $("btnFlipFront").addEventListener("click", toggleFlip);
   $("btnFlipBack").addEventListener("click", toggleFlip);
+  $("btnFlipBottom").addEventListener("click", toggleFlip);
   el.playBtn.addEventListener("click", togglePlay);
   el.rewBtn.addEventListener("click", restartAudio);
   $("actSkip").addEventListener("click", () => decide("skip"));
   $("actKeep").addEventListener("click", () => decide("keep"));
   $("actNext").addEventListener("click", () => decide("next"));
   el.chaosSlider.addEventListener("input", e => onChaosChange(e.target.value));
+
+  el.btnRunAutoDig.addEventListener("click", runAutoDig);
+  el.autoDigQuery.addEventListener("keydown", e => { if (e.key === "Enter") runAutoDig(); });
+  $("btnAutoDigApply").addEventListener("click", () => { if (autoDigHarvested.length) mergeLoadedShelf(autoDigHarvested, true); });
+  $("btnAutoDigDownload").addEventListener("click", () => {
+    if (!autoDigHarvested.length) return;
+    const safeName = (el.autoDigQuery.value.trim() || "auto").replace(/[^\w\u3040-\u30ff\u4e00-\u9faf]+/g, "_").slice(0, 20);
+    downloadJson(`shelf_${safeName}_${autoDigHarvested.length}.json`, autoDigHarvested);
+    toast("JSONファイルを保存しました");
+  });
 
   $("btnFileSelect").addEventListener("click", () => el.jsonFile.click());
   el.jsonFile.addEventListener("change", e => { readJsonFiles(e.target.files); e.target.value = ""; });
@@ -1997,22 +2437,29 @@ input[type="text"], textarea {
       mergeLoadedShelf(await r.json());
     } catch (e) { toast("GitHubリポジトリに shelf_data.json がありません"); }
   });
-  $("btnExportShelf").addEventListener("click", () => { downloadJson("digstation_shelf_backup.json", stripInternalFields(shelf)); toast("SHELF BACKUP EXPORTED"); });
+  $("btnExportShelf").addEventListener("click", () => { downloadJson("digstation_shelf_backup.json", stripInternal(shelf)); toast("BACKUP EXPORTED"); });
   el.btnResetShelf.addEventListener("click", async () => {
     if (!resetArmed) { resetArmed = true; el.btnResetShelf.textContent = "CONFIRM?"; return; }
     shelf = DEFAULT_TRACKS.map((t, i) => normalizeTrack(t, i));
+    sessionSeen.clear();
     await saveShelfToStorage(shelf);
-    deck = buildSmartDeck(); idx = 0;
-    closeModal("loadModal"); renderCard(false); toast("SHELF RESET TO DEMO");
+    closeModal("loadModal");
+    currentTrack = pickNextTrack();
+    renderCurrentTrack(false);
+    toast("SHELF RESET");
   });
 
   $("btnApplySeed").addEventListener("click", () => {
     seedQuery = el.seedInput.value.trim(); localStorage.setItem("dig_seed", seedQuery);
-    deck = buildSmartDeck(); idx = 0; closeModal("seedModal"); renderCard(true);
+    closeModal("seedModal");
+    currentTrack = pickNextTrack();
+    renderCurrentTrack(true);
   });
   $("btnClearSeed").addEventListener("click", () => {
     seedQuery = ""; el.seedInput.value = ""; localStorage.removeItem("dig_seed");
-    deck = buildSmartDeck(); idx = 0; closeModal("seedModal"); renderCard(true);
+    closeModal("seedModal");
+    currentTrack = pickNextTrack();
+    renderCurrentTrack(true);
   });
 
   $("btnCopyUri").addEventListener("click", () => { if (navigator.clipboard) navigator.clipboard.writeText(getRedirectUri()).catch(() => {}); toast("REDIRECT URI COPIED"); });
@@ -2024,7 +2471,7 @@ input[type="text"], textarea {
   window.addEventListener("keydown", e => {
     if (isAnyModalOpen()) { if (e.key === "Escape") document.querySelectorAll(".modal.open").forEach(m => m.classList.remove("open")); return; }
     const tag = (document.activeElement && document.activeElement.tagName) || "";
-    if (tag === "INPUT" || tag === "TEXTAREA") return;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
     if (e.code === "Space" || e.key === " ") { e.preventDefault(); togglePlay(); }
     else if (e.key === "ArrowLeft") { e.preventDefault(); decide("skip"); }
     else if (e.key === "ArrowUp") { e.preventDefault(); decide("keep"); }
@@ -2040,17 +2487,10 @@ input[type="text"], textarea {
     await handleOAuthCallback();
     updateSpotifyUI();
     shelf = await loadShelfFromStorage();
-    deck = buildSmartDeck();
-    renderCard(false);
+    currentTrack = pickNextTrack();
+    renderCurrentTrack(false);
   })();
 })();
-</script>
-  <script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
-  });
-}
 </script>
 </body>
 </html>
