@@ -442,8 +442,9 @@ input[type="text"]:focus, input[type="password"]:focus, select:focus, textarea:f
 
       <div class="mono" style="font-size:10px;color:var(--ink-soft)">使用モデル（無料枠対応）:</div>
       <select id="aiModel">
-        <option value="gemini-2.5-flash" selected>gemini-2.5-flash（推奨・高精度＆無料枠）</option>
-        <option value="gemini-2.0-flash">gemini-2.0-flash（軽量・高速）</option>
+        <option value="gemini-3.5-flash-lite" selected>gemini-3.5-flash-lite（推奨・高速＆無料枠）</option>
+        <option value="gemini-3.8-flash">gemini-3.8-flash（高精度＆無料枠）</option>
+        <option value="gemini-3.6-flash">gemini-3.6-flash（バランス＆無料枠）</option>
       </select>
 
       <div class="toggle-line">
@@ -698,7 +699,7 @@ const STATE = {
   mode: "context",
   srcFilter: "all",
   sp: { clientId: "", accessToken: "", refreshToken: "", expiresAt: 0 },
-  ai: { apiKey: "", model: "gemini-2.5-flash", auto: true, cache: {} }
+  ai: { apiKey: "", model: "gemini-3.5-flash-lite", auto: true, cache: {} }
 };
 
 const $ = (id) => document.getElementById(id);
@@ -729,7 +730,12 @@ function loadBoothState() {
 
 function loadAiConfig() {
   STATE.ai.apiKey = localStorage.getItem("booth_gemini_key") || "";
-  STATE.ai.model = localStorage.getItem("booth_gemini_model") || "gemini-2.5-flash";
+  let savedModel = localStorage.getItem("booth_gemini_model") || "gemini-3.5-flash-lite";
+  if (/^gemini-2\./i.test(savedModel)) {
+    savedModel = "gemini-3.5-flash-lite";
+    localStorage.setItem("booth_gemini_model", savedModel);
+  }
+  STATE.ai.model = savedModel;
   STATE.ai.auto = localStorage.getItem("booth_gemini_auto") !== "0";
   try {
     STATE.ai.cache = JSON.parse(localStorage.getItem("booth_gemini_cache_v1") || "{}");
@@ -798,43 +804,94 @@ async function generateGeminiLiner(tr, wikiContext, mbContext, forceRefresh = fa
   "next_dig": ["次に聴くべき関連アーティスト名1", "関連アーティスト名2", "関連アーティスト名3"]
 }`;
 
-  const modelsToTry = [STATE.ai.model, "gemini-2.5-flash", "gemini-2.0-flash"].filter((v, i, a) => a.indexOf(v) === i);
+  const baseModels = [
+    STATE.ai.model,
+    "gemini-3.5-flash-lite",
+    "gemini-3.8-flash",
+    "gemini-3.6-flash",
+    "gemini-3.1-flash-lite"
+  ].filter((v, i, a) => v && a.indexOf(v) === i);
 
-  for (const model of modelsToTry) {
+  let lastErr = "";
+
+  async function tryCallModel(model) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          temperature: 0.72,
+          responseMimeType: "application/json"
+        }
+      })
+    });
+    if (!res.ok) {
+      let detail = "";
+      try {
+        const errJson = await res.json();
+        detail = errJson?.error?.message || "";
+      } catch (_) {}
+      lastErr = `${model}: HTTP ${res.status}${detail ? " - " + detail.slice(0, 110) : ""}`;
+      return null;
+    }
+    const data = await res.json();
+    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    if (!rawText) { lastErr = `${model}: 空の応答`; return null; }
+    const clean = rawText.replace(/^```json\s*/i, "").replace(/```\s*$/, "").trim();
+    const parsed = JSON.parse(clean);
+    if (parsed && parsed.buyer_pop) {
+      return {
+        buyer_pop: String(parsed.buyer_pop || ""),
+        craft_tip: String(parsed.craft_tip || ""),
+        critic_angle: String(parsed.critic_angle || ""),
+        next_dig: Array.isArray(parsed.next_dig) ? parsed.next_dig.slice(0, 4) : [],
+        model
+      };
+    }
+    return null;
+  }
+
+  for (const model of baseModels) {
     try {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0.72,
-            responseMimeType: "application/json"
-          }
-        })
-      });
-      if (!res.ok) continue;
-      const data = await res.json();
-      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-      if (!rawText) continue;
-      const clean = rawText.replace(/^```json\s*/i, "").replace(/```\s*$/, "").trim();
-      const parsed = JSON.parse(clean);
-      if (parsed && parsed.buyer_pop) {
-        const result = {
-          buyer_pop: String(parsed.buyer_pop || ""),
-          craft_tip: String(parsed.craft_tip || ""),
-          critic_angle: String(parsed.critic_angle || ""),
-          next_dig: Array.isArray(parsed.next_dig) ? parsed.next_dig.slice(0, 4) : [],
-          model
-        };
+      const result = await tryCallModel(model);
+      if (result) {
         STATE.ai.cache[cacheKey] = result;
         saveAiCache();
         return result;
       }
-    } catch (_) {}
+    } catch (e) {
+      lastErr = `${model}: ${e?.message || "通信エラー"}`;
+    }
   }
-  return { error: "Gemini APIからの生成に失敗しました（APIキーや利用上限を確認してください）" };
+
+  // Dynamic fallback: query available models for this API key and retry with a live flash model
+  try {
+    const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+    if (listRes.ok) {
+      const listData = await listRes.json();
+      const dynamicModels = (listData.models || [])
+        .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+        .map(m => String(m.name || "").replace(/^models\//, ""))
+        .filter(n => /flash/i.test(n) && !/(tts|image|audio|live|embedding)/i.test(n) && !baseModels.includes(n))
+        .slice(0, 3);
+      for (const dm of dynamicModels) {
+        try {
+          const result = await tryCallModel(dm);
+          if (result) {
+            STATE.ai.model = dm;
+            saveAiConfig();
+            STATE.ai.cache[cacheKey] = result;
+            saveAiCache();
+            return result;
+          }
+        } catch (_) {}
+      }
+    }
+  } catch (_) {}
+
+  return { error: `Gemini API生成失敗 (${lastErr || "APIキーまたは通信を確認してください"})` };
 }
 
 // Deep Wikipedia extractor: pulls both summary AND specific musicality/gear/reception paragraph!
