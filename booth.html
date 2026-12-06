@@ -349,8 +349,11 @@ input[type="text"]:focus, input[type="password"]:focus, select:focus, textarea:f
 
     <div id="tabSpotify" class="is-hidden">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:9px">
-        <div style="font-size:11.5px;color:var(--ink-soft)">自分のSpotifyプレイリストを解析し、未収録の「良質な次の一手」を文脈推薦します。</div>
-        <button id="btnFetchPlaylists" class="btn-sage" type="button">プレイリスト取得</button>
+        <div style="font-size:11.5px;color:var(--ink-soft)">自分のSpotifyプレイリストやお気に入り曲から、未収録の「良質な次の一手」を文脈推薦します。</div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap">
+          <button id="btnFetchPlaylists" class="btn-sage" type="button">プレイリスト取得</button>
+          <button id="btnRecFromLiked" class="btn-rust" type="button">お気に入り / Topから推薦</button>
+        </div>
       </div>
       <div id="spPlaylistArea" style="display:flex;flex-direction:column;gap:6px;max-height:210px;overflow-y:auto">
         <div class="mono" style="font-size:10.5px;color:var(--ink-faint)">※ 右上の「SP」から接続すると一覧を読み込めます。</div>
@@ -578,7 +581,7 @@ const QUALITY_INDIE_SEEDS = [
   "Nils Frahm", "haruka nakamura", "Parannoul", "Elephant Gym", "BadBadNotGood"
 ];
 
-const LOW_Q_RE = /(\bkaraoke\b|\boff[\s\-]?vocal\b|カラオケ|伴奏|music\s*box|オルゴール|lullaby|睡眠用|作業用bgm|自律神経|piano\s*cover|tribute\s*to\b|in\s*the\s*style\s*of\b|歌ってみた|弾いてみた|ringtone|white\s*noise)/i;
+const LOW_Q_RE = /(\bkaraoke\b|\boff[\s\-]?vocal\b|\(\s*instrumental\s*\)|\[\s*instrumental\s*\]|instrumental\s*ver|インストゥルメンタル|カラオケ|伴奏|music\s*box|オルゴール|lullaby|睡眠用|作業用bgm|自律神経|piano\s*cover|tribute\s*to\b|in\s*the\s*style\s*of\b|歌ってみた|弾いてみた|ringtone|white\s*noise)/i;
 
 const ZINE_CARDS = [
   {
@@ -664,25 +667,71 @@ function classifyBoothTrack(t) {
    2. SAFE AUDIO PLAYER (LOOP DEFAULT ON + LOUDNESS NORM + HOOK JUMP)
    ========================================================================= */
 
+const BOOTH_BASE_LUFS = {
+  "VOCALOID / NET-POP": -6.4,
+  "J-INDIE / ALT-ROCK": -8.8,
+  "INDIE ROCK / POST-PUNK": -9.0,
+  "ALT-HIPHOP / BEATS": -8.5,
+  "ELECTRONICA / IDM": -9.5,
+  "MATH ROCK / POST-ROCK": -10.2,
+  "SHOEGAZE / DREAM POP": -10.5,
+  "CITY POP / SHIBUYA-KEI": -11.6,
+  "JAZZ / NEO-SOUL": -13.0,
+  "SOUNDTRACK / SCORE": -13.8
+};
+
+function estimateBoothLufs(tr) {
+  if (!tr) return -10.5;
+  let lufs = BOOTH_BASE_LUFS[tr.subgenre] ?? -9.5;
+  const yr = Number(tr.year);
+  if (yr >= 1950 && yr <= 2030) {
+    if (yr <= 1985) lufs -= 3.4;
+    else if (yr <= 1995) lufs -= 2.1;
+    else if (yr <= 2004) lufs -= 0.8;
+    else if (yr >= 2016) lufs += 0.9;
+  }
+  const tL = normStr(`${tr.title || ""} ${tr.album || ""}`);
+  if (/(acoustic|unplugged|piano|solo|弾き語り)/i.test(tL)) lufs -= 2.5;
+  if (/(live|session)/i.test(tL)) lufs -= 1.6;
+  if (/(remix|remaster)/i.test(tL)) lufs += 1.2;
+  return Math.round(Math.max(-18.5, Math.min(-5.5, lufs)) * 10) / 10;
+}
+
 const AUDIO = {
   el: new Audio(),
   loopOn: true,
-  normOn: true,
+  normMode: "auto", // auto (-14 LUFS) | night (-17 LUFS) | off (0 dB)
   autoHook: false,
   current: null,
   peakSec: 13
 };
 AUDIO.el.loop = true;
 
+function calcBoothComp(tr) {
+  const estLufs = estimateBoothLufs(tr);
+  if (AUDIO.normMode === "off" || !tr) return { estLufs, gainDb: 0, linear: 1.0 };
+  const targetLufs = AUDIO.normMode === "night" ? -17.0 : -14.0;
+  const gainDb = Math.round(Math.max(-13.0, Math.min(0, targetLufs - estLufs)) * 10) / 10;
+  const linear = Math.max(0.22, Math.min(1.0, Math.pow(10, gainDb / 20)));
+  return { estLufs, gainDb, linear };
+}
+
+function getBoothNormLabel(tr) {
+  const c = calcBoothComp(tr);
+  if (AUDIO.normMode === "off") return "音圧整え: OFF";
+  const db = c.gainDb < 0 ? `${c.gainDb.toFixed(1)}dB` : "0dB";
+  return AUDIO.normMode === "night" ? `夜間音圧: ${db}` : `音圧整え: ${db}`;
+}
+
 function applyBoothVolume(tr, fade = false) {
-  const energy = tr?.energy ?? 0.58;
-  const target = AUDIO.normOn ? Math.max(0.56, Math.min(1.0, 1.06 - energy * 0.48)) : 0.92;
+  const target = calcBoothComp(tr).linear;
   if (!fade) { AUDIO.el.volume = target; return; }
-  AUDIO.el.volume = 0.05;
+  const startV = Math.min(0.04, target * 0.15);
+  AUDIO.el.volume = startV;
   const st = performance.now();
   const step = (ts) => {
-    const p = Math.min(1, (ts - st) / 340);
-    AUDIO.el.volume = Math.min(1, 0.05 + (target - 0.05) * p);
+    const p = Math.min(1, (ts - st) / 320);
+    AUDIO.el.volume = Math.min(1, startV + (target - startV) * p);
     if (p < 1) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
@@ -1173,7 +1222,7 @@ async function selectTrack(id) {
           <button class="mini-ctrl" data-bjump="8" type="button">8s</button>
           <button class="mini-ctrl" data-bjump="13" type="button">サビ</button>
           <button class="mini-ctrl ${AUDIO.autoHook ? "rust-on" : ""}" id="bAutoHook" type="button">自動サビ: ${AUDIO.autoHook ? "ON" : "OFF"}</button>
-          <button class="mini-ctrl ${AUDIO.normOn ? "on" : ""}" id="bNormBtn" type="button">音圧整え: ${AUDIO.normOn ? "ON" : "OFF"}</button>
+          <button class="mini-ctrl ${AUDIO.normMode !== "off" ? "on" : ""}" id="bNormBtn" type="button">${escHtml(getBoothNormLabel(tr))}</button>
         </div>
       </div>
     </div>
@@ -1294,10 +1343,13 @@ async function selectTrack(id) {
   };
 
   $("bNormBtn").onclick = () => {
-    AUDIO.normOn = !AUDIO.normOn;
+    const modes = ["auto", "night", "off"];
+    AUDIO.normMode = modes[(modes.indexOf(AUDIO.normMode) + 1) % modes.length];
     applyBoothVolume(tr, false);
-    $("bNormBtn").textContent = `音圧整え: ${AUDIO.normOn ? "ON" : "OFF"}`;
-    $("bNormBtn").classList.toggle("on", AUDIO.normOn);
+    $("bNormBtn").textContent = getBoothNormLabel(tr);
+    $("bNormBtn").classList.toggle("on", AUDIO.normMode !== "off");
+    const c = calcBoothComp(tr);
+    showToast(AUDIO.normMode === "off" ? "音圧整え: OFF (原音 0dB)" : `推定 ${c.estLufs} LUFS → ${c.gainDb.toFixed(1)}dB 補正`, 1800);
   };
 
   // Drag seek
@@ -1421,11 +1473,31 @@ async function fetchWikiLinks(keyword) {
   return Array.from(new Set(out));
 }
 
-async function searchItunes(term, limit = 20) {
+function baseTitleKey(artist, title) {
+  const cleanTitle = normStr(title)
+    .replace(/[\(\[（【].*?[\)\]）】]/g, "")
+    .replace(/feat\..*$/i, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return `${normStr(artist)}::${cleanTitle || normStr(title)}`;
+}
+
+async function searchItunes(term, limit = 20, artistOnly = false) {
   try {
-    const r = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=music&entity=song&country=JP&limit=${limit}`);
+    const attr = artistOnly ? "&attribute=artistTerm" : "";
+    const r = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=music&entity=song${attr}&country=JP&limit=${limit}`);
+    if (!r.ok) return [];
     const d = await r.json();
-    return d.results || [];
+    let results = d.results || [];
+    if (artistOnly) {
+      const tN = normStr(term);
+      const exactish = results.filter(x => {
+        const aN = normStr(x.artistName);
+        return aN === tN || aN.includes(tN) || tN.includes(aN);
+      });
+      if (exactish.length) results = exactish;
+    }
+    return results;
   } catch (_) { return []; }
 }
 
@@ -1465,9 +1537,9 @@ async function digFromDesk() {
     let queries = [];
     if (STATE.mode === "indie") {
       const seeds = kw ? [kw] : [...QUALITY_INDIE_SEEDS].sort(() => Math.random() - 0.5).slice(0, 7);
-      queries = seeds.map(s => ({ q: s, r: `良質インディー厳選: ${s}` }));
+      queries = seeds.map(s => ({ q: s, artistOnly: true, r: `良質インディー厳選: ${s}` }));
     } else if (STATE.mode === "artist") {
-      queries.push({ q: kw, r: `アーティスト深掘り: ${kw}` });
+      queries.push({ q: kw, artistOnly: true, r: `アーティスト深掘り: ${kw}` });
     } else if (STATE.mode === "ost") {
       queries.push({ q: `${kw} soundtrack`, r: `劇伴掘り: ${kw}` });
       queries.push({ q: kw, r: `作品文脈: ${kw}` });
@@ -1488,19 +1560,23 @@ async function digFromDesk() {
     }
 
     const seen = new Set();
+    const seenBase = new Set();
     const out = [];
     const perCap = Math.max(6, Math.ceil(limit / Math.max(2, queries.length)) + 2);
 
     for (const item of queries) {
       if (out.length >= limit) break;
-      const rows = await searchItunes(item.q, 20);
+      const rows = await searchItunes(item.q, 24, !!item.artistOnly);
       let cnt = 0;
       for (const rs of rows) {
         if (out.length >= limit || cnt >= perCap) break;
         const tr = makeBoothTrack(rs, item.r);
         if (!tr || !tr.previewUrl || seen.has(tr.id)) continue;
         if (LOW_Q_RE.test(`${tr.title} ${tr.artist} ${tr.album}`)) continue;
+        const bk = baseTitleKey(tr.artist, tr.title);
+        if (seenBase.has(bk)) continue; // Avoid 4x remix/live variants of the same track
         seen.add(tr.id);
+        seenBase.add(bk);
         out.push(tr);
         cnt++;
       }
@@ -1524,7 +1600,7 @@ async function digFromDesk() {
    7. SPOTIFY PKCE (CLEAN AUTH + RECOMMEND + PLAYLIST CREATE)
    ========================================================================= */
 
-const SP_SCOPES = "playlist-read-private playlist-read-collaborative playlist-modify-public playlist-modify-private";
+const SP_SCOPES = "playlist-read-private playlist-read-collaborative playlist-modify-public playlist-modify-private user-library-read user-top-read";
 
 function getRedirectUri() { return window.location.origin + window.location.pathname; }
 
@@ -1546,7 +1622,7 @@ function updateSpUI() {
   const on = !!(STATE.sp.accessToken && Date.now() < STATE.sp.expiresAt);
   $("btnOpenSp").textContent = on ? "SP: ON" : "SP: OFF";
   $("btnOpenSp").className = on ? "btn-sage" : "btn-rust";
-  $("spStatusTxt").textContent = on ? "接続済み（プレイリスト読込・作成が可能）" : "未接続";
+  $("spStatusTxt").textContent = on ? "接続済み（プレイリスト読込・作成・お気に入り推薦が可能）" : "未接続";
 }
 
 async function sha256B64(s) {
@@ -1602,21 +1678,58 @@ async function ensureToken() {
   if (!STATE.sp.accessToken) return null;
   if (Date.now() < STATE.sp.expiresAt) return STATE.sp.accessToken;
   if (!STATE.sp.refreshToken || !STATE.sp.clientId) return null;
-  const r = await fetch("https://accounts.spotify.com/api/token", {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({
-      client_id: STATE.sp.clientId, grant_type: "refresh_token", refresh_token: STATE.sp.refreshToken
-    })
-  });
-  const d = await r.json();
-  if (d.access_token) {
-    STATE.sp.accessToken = d.access_token;
-    STATE.sp.expiresAt = Date.now() + (d.expires_in || 3600) * 1000 - 30000;
-    saveSp();
-    return d.access_token;
-  }
+  try {
+    const r = await fetch("https://accounts.spotify.com/api/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        client_id: STATE.sp.clientId, grant_type: "refresh_token", refresh_token: STATE.sp.refreshToken
+      })
+    });
+    const d = await r.json();
+    if (d.access_token) {
+      STATE.sp.accessToken = d.access_token;
+      if (d.refresh_token) STATE.sp.refreshToken = d.refresh_token;
+      STATE.sp.expiresAt = Date.now() + (d.expires_in || 3600) * 1000 - 30000;
+      saveSp();
+      return d.access_token;
+    }
+  } catch (_) {}
   return null;
+}
+
+// Helper: Extract tracks from a Spotify playlist supporting 2026 /items AND legacy /tracks schemas
+async function fetchPlaylistTracksRobust(tok, plId) {
+  const endpoints = [
+    `https://api.spotify.com/v1/playlists/${plId}/items?limit=50`,
+    `https://api.spotify.com/v1/playlists/${plId}/tracks?limit=50`,
+    `https://api.spotify.com/v1/playlists/${plId}`
+  ];
+  let lastStatus = 0;
+  let lastMsg = "";
+  for (const url of endpoints) {
+    try {
+      const r = await fetch(url, { headers: { Authorization: `Bearer ${tok}` } });
+      lastStatus = r.status;
+      if (!r.ok) {
+        try { const e = await r.json(); lastMsg = e?.error?.message || ""; } catch (_) {}
+        continue;
+      }
+      const d = await r.json();
+      const rawItems = Array.isArray(d.items)
+        ? d.items
+        : (Array.isArray(d.items?.items) ? d.items.items : (Array.isArray(d.tracks?.items) ? d.tracks.items : []));
+      const tracks = rawItems
+        .map(x => x?.item || x?.track || x)
+        .filter(t => t && t.name && Array.isArray(t.artists) && t.artists.length > 0);
+      if (tracks.length > 0 || rawItems.length === 0) {
+        return { ok: true, tracks, status: r.status };
+      }
+    } catch (e) {
+      lastMsg = e?.message || "通信エラー";
+    }
+  }
+  return { ok: false, tracks: [], status: lastStatus, msg: lastMsg };
 }
 
 async function fetchSpPlaylists() {
@@ -1624,53 +1737,161 @@ async function fetchSpPlaylists() {
   if (!tok) { showToast("先に右上のSPボタンから接続してください"); return; }
   $("spPlaylistArea").innerHTML = `<div class="mono" style="font-size:10.5px">取得中...</div>`;
   const r = await fetch("https://api.spotify.com/v1/me/playlists?limit=30", { headers: { Authorization: `Bearer ${tok}` } });
-  if (!r.ok) { $("spPlaylistArea").innerHTML = `<div class="mono" style="color:var(--rust)">取得失敗 (${r.status})。一度切断して再接続してください。</div>`; return; }
+  if (!r.ok) {
+    $("spPlaylistArea").innerHTML = `<div class="mono" style="color:var(--rust)">取得失敗 (HTTP ${r.status})。右上の「SP」から一度 DISCONNECT して再接続してください。</div>`;
+    return;
+  }
   const d = await r.json();
   const list = d.items || [];
-  $("spPlaylistArea").innerHTML = list.map(pl => `
+  if (!list.length) {
+    $("spPlaylistArea").innerHTML = `<div class="mono" style="font-size:10.5px;color:var(--ink-soft)">プレイリストが見つかりませんでした。「お気に入り / Topから推薦」をお試しください。</div>`;
+    return;
+  }
+  $("spPlaylistArea").innerHTML = list.map(pl => {
+    // Support both 2026 pl.items.total and legacy pl.tracks.total!
+    const total = pl.items?.total ?? pl.tracks?.total ?? 0;
+    return `
     <div class="sp-pl-item">
       <div style="min-width:0;flex:1">
         <div style="font-weight:700;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(pl.name)}</div>
-        <div class="mono" style="font-size:9.5px;color:var(--ink-faint)">${pl.tracks?.total || 0} tracks</div>
+        <div class="mono" style="font-size:9.5px;color:var(--ink-faint)">${total} tracks</div>
       </div>
-      <button class="btn-rust" data-recpl="${escHtml(pl.id)}" type="button">次の一手を推薦</button>
-    </div>
-  `).join("");
+      <button class="btn-rust" data-recpl="${escHtml(pl.id)}" data-plname="${escHtml(pl.name)}" type="button">次の一手を推薦</button>
+    </div>`;
+  }).join("");
   $("spPlaylistArea").querySelectorAll("[data-recpl]").forEach(btn => {
-    btn.onclick = () => recommendFromPlaylist(btn.dataset.recpl);
+    btn.onclick = () => recommendFromPlaylist(btn.dataset.recpl, btn.dataset.plname);
   });
 }
 
-async function recommendFromPlaylist(plId) {
-  const tok = await ensureToken();
-  if (!tok) return;
-  $("statusTxt").textContent = "ANALYZING // プレイリストから文脈を解析中...";
-  const r = await fetch(`https://api.spotify.com/v1/playlists/${plId}/tracks?limit=40`, { headers: { Authorization: `Bearer ${tok}` } });
-  const d = await r.json();
-  const items = (d.items || []).map(x => x.track).filter(Boolean);
-  const existingTitles = new Set(items.map(t => normStr(t.name)));
-  const artists = Array.from(new Set(items.map(t => t.artists?.[0]?.name).filter(Boolean))).slice(0, 6);
-
+async function buildRecommendationsFromSeedArtists(artists, existingTitles, sourceLabel) {
   const out = [];
   const seen = new Set();
-  for (const a of artists) {
-    const links = await fetchWikiLinks(a);
-    const targets = [a, ...links.slice(0, 2)];
-    for (const q of targets) {
-      const songs = await searchItunes(q, 12);
-      for (const s of songs) {
-        if (existingTitles.has(normStr(s.trackName))) continue;
-        const tr = makeBoothTrack(s, `Spotify推薦(${a}) → ${q}`);
-        if (!tr || !tr.previewUrl || seen.has(tr.id) || LOW_Q_RE.test(`${tr.title} ${tr.artist}`)) continue;
-        seen.add(tr.id); out.push(tr);
-        if (out.length >= 45) break;
+  const seenBase = new Set();
+
+  // Shuffle & pick up to 6 distinct artists from the playlist/library
+  const seedArtists = [...artists].sort(() => Math.random() - 0.5).slice(0, 6);
+  for (const a of seedArtists) {
+    $("statusTxt").textContent = `ANALYZING // 「${a}」の文脈から次の一手を探索中...`;
+    const targets = [{ q: a, artistOnly: true, r: `${sourceLabel}(${a})` }];
+
+    // Pull curated peers in same subgenre if known
+    const aL = normStr(a);
+    for (const [sub, cfg] of Object.entries(SUBGENRES)) {
+      if (cfg.artists.some(x => x === aL || aL.includes(x))) {
+        const peers = cfg.artists.filter(x => x !== aL).sort(() => Math.random() - 0.5).slice(0, 2);
+        for (const p of peers) targets.push({ q: p, artistOnly: true, r: `${sourceLabel}(${a}) → ${p}` });
+        break;
       }
-      if (out.length >= 45) break;
     }
+    const links = await fetchWikiLinks(a);
+    for (const l of links.slice(0, 2)) targets.push({ q: l, artistOnly: false, r: `${sourceLabel}(${a}) → ${l}` });
+
+    for (const t of targets) {
+      if (out.length >= 45) break;
+      const songs = await searchItunes(t.q, 14, t.artistOnly);
+      let addedHere = 0;
+      for (const s of songs) {
+        if (out.length >= 45 || addedHere >= 4) break;
+        if (existingTitles.has(normStr(s.trackName))) continue;
+        const tr = makeBoothTrack(s, t.r);
+        if (!tr || !tr.previewUrl || seen.has(tr.id) || LOW_Q_RE.test(`${tr.title} ${tr.artist} ${tr.album}`)) continue;
+        const bk = baseTitleKey(tr.artist, tr.title);
+        if (seenBase.has(bk)) continue;
+        seen.add(tr.id);
+        seenBase.add(bk);
+        out.push(tr);
+        addedHere++;
+      }
+    }
+    if (out.length >= 45) break;
   }
+  return out;
+}
+
+async function recommendFromPlaylist(plId, plName = "Spotify") {
+  const tok = await ensureToken();
+  if (!tok) { showToast("先に右上のSPボタンから接続してください"); return; }
+  $("statusTxt").textContent = `ANALYZING // 「${plName}」の中身を読み込み中...`;
+  const res = await fetchPlaylistTracksRobust(tok, plId);
+
+  if (!res.ok) {
+    const msg = res.status === 401 || res.status === 403
+      ? `Spotify権限エラー (HTTP ${res.status})。右上のSPから一度切断して再接続してください`
+      : `プレイリスト読込失敗 (HTTP ${res.status}${res.msg ? ": " + res.msg : ""})`;
+    $("statusTxt").textContent = `ERROR // ${msg}`;
+    showToast(msg, 4000);
+    return;
+  }
+
+  if (!res.tracks.length) {
+    $("statusTxt").textContent = `EMPTY // 「${plName}」には曲が0件でした。別のプレイリストか「お気に入り / Topから推薦」をお試しください。`;
+    showToast("このプレイリストは0曲でした", 3000);
+    return;
+  }
+
+  const existingTitles = new Set(res.tracks.map(t => normStr(t.name)));
+  const artists = Array.from(new Set(res.tracks.map(t => t.artists?.[0]?.name).filter(Boolean)));
+  const out = await buildRecommendationsFromSeedArtists(artists, existingTitles, `Spotify推薦:${plName}`);
+
   if (out.length) {
     STATE.shelf = out; saveBoothState(); renderShelf(); selectTrack(out[0].id);
-    $("statusTxt").textContent = `DONE // 未収録の次の一手 ${out.length}枚を推薦しました。`;
+    $("statusTxt").textContent = `DONE // 「${plName}」(${res.tracks.length}曲解析) から未収録の ${out.length}枚を推薦しました。`;
+  } else {
+    $("statusTxt").textContent = "NOT FOUND // 推薦候補が見つかりませんでした。";
+    showToast("推薦曲が見つかりませんでした");
+  }
+}
+
+async function recommendFromLikedOrTop() {
+  const tok = await ensureToken();
+  if (!tok) { showToast("先に右上のSPボタンから接続してください"); return; }
+  $("statusTxt").textContent = "ANALYZING // お気に入り曲とTopアーティストを読み込み中...";
+
+  const artists = [];
+  const existingTitles = new Set();
+  let authErr = false;
+
+  try {
+    const topRes = await fetch("https://api.spotify.com/v1/me/top/artists?limit=15&time_range=short_term", {
+      headers: { Authorization: `Bearer ${tok}` }
+    });
+    if (topRes.status === 401 || topRes.status === 403) authErr = true;
+    else if (topRes.ok) {
+      const td = await topRes.json();
+      for (const a of (td.items || [])) if (a?.name) artists.push(a.name);
+    }
+  } catch (_) {}
+
+  try {
+    const libRes = await fetch("https://api.spotify.com/v1/me/tracks?limit=30", {
+      headers: { Authorization: `Bearer ${tok}` }
+    });
+    if (libRes.status === 401 || libRes.status === 403) authErr = true;
+    else if (libRes.ok) {
+      const ld = await libRes.json();
+      for (const x of (ld.items || [])) {
+        const t = x?.item || x?.track;
+        if (t?.name) existingTitles.add(normStr(t.name));
+        if (t?.artists?.[0]?.name) artists.push(t.artists[0].name);
+      }
+    }
+  } catch (_) {}
+
+  const uniqueArtists = Array.from(new Set(artists));
+  if (!uniqueArtists.length) {
+    const msg = authErr
+      ? "権限追加のため、右上の「SP」から一度 DISCONNECT → CONNECT SPOTIFY で再接続してください"
+      : "お気に入り曲・Topアーティストが取得できませんでした";
+    $("statusTxt").textContent = `INFO // ${msg}`;
+    showToast(msg, 4200);
+    return;
+  }
+
+  const out = await buildRecommendationsFromSeedArtists(uniqueArtists, existingTitles, "Spotifyお気に入り推薦");
+  if (out.length) {
+    STATE.shelf = out; saveBoothState(); renderShelf(); selectTrack(out[0].id);
+    $("statusTxt").textContent = `DONE // お気に入り/Topアーティストから未収録の ${out.length}枚を推薦しました。`;
   } else {
     showToast("推薦曲が見つかりませんでした");
   }
@@ -1682,27 +1903,49 @@ async function createSpPlaylistFromPicks() {
   const picked = STATE.shelf.filter(t => STATE.pickedIds.has(t.id));
   if (!picked.length) { showToast("まず曲をPICKしてください"); return; }
   showToast(`Spotifyに${picked.length}曲のプレイリストを作成中...`, 3500);
-  const me = await (await fetch("https://api.spotify.com/v1/me", { headers: { Authorization: `Bearer ${tok}` } })).json();
-  const pl = await (await fetch(`https://api.spotify.com/v1/users/${me.id}/playlists`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${tok}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ name: `LINER BOOTH (${new Date().toISOString().slice(0,10)})`, public: false })
-  })).json();
-  const uris = [];
-  for (const tr of picked.slice(0, 50)) {
-    const sr = await fetch(`https://api.spotify.com/v1/search?q=${encodeURIComponent(`${tr.artist} ${tr.title}`)}&type=track&limit=1`, { headers: { Authorization: `Bearer ${tok}` } });
-    const sd = await sr.json();
-    const u = sd?.tracks?.items?.[0]?.uri;
-    if (u) uris.push(u);
-  }
-  if (uris.length) {
-    await fetch(`https://api.spotify.com/v1/playlists/${pl.id}/tracks`, {
+  try {
+    const body = JSON.stringify({ name: `LINER BOOTH (${new Date().toISOString().slice(0,10)})`, public: false });
+    let plRes = await fetch("https://api.spotify.com/v1/me/playlists", {
       method: "POST",
       headers: { Authorization: `Bearer ${tok}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ uris })
+      body
     });
+    if (!plRes.ok) {
+      const me = await (await fetch("https://api.spotify.com/v1/me", { headers: { Authorization: `Bearer ${tok}` } })).json();
+      plRes = await fetch(`https://api.spotify.com/v1/users/${me.id}/playlists`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${tok}`, "Content-Type": "application/json" },
+        body
+      });
+    }
+    if (!plRes.ok) { showToast(`プレイリスト作成失敗 (HTTP ${plRes.status})`); return; }
+    const pl = await plRes.json();
+    const uris = [];
+    for (const tr of picked.slice(0, 50)) {
+      const sr = await fetch(`https://api.spotify.com/v1/search?q=${encodeURIComponent(`${tr.artist} ${tr.title}`)}&type=track&limit=1`, { headers: { Authorization: `Bearer ${tok}` } });
+      const sd = sr.ok ? await sr.json() : {};
+      const u = sd?.tracks?.items?.[0]?.uri;
+      if (u) uris.push(u);
+    }
+    if (uris.length) {
+      let addRes = await fetch(`https://api.spotify.com/v1/playlists/${pl.id}/items`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${tok}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ uris })
+      });
+      if (!addRes.ok) {
+        addRes = await fetch(`https://api.spotify.com/v1/playlists/${pl.id}/tracks`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${tok}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ uris })
+        });
+      }
+      if (!addRes.ok) { showToast(`曲追加に失敗 (HTTP ${addRes.status})`); return; }
+    }
+    showToast(`作成完了: ${pl.name} (${uris.length}曲)`);
+  } catch (_) {
+    showToast("Spotifyプレイリスト作成に失敗しました");
   }
-  showToast(`作成完了: ${pl.name} (${uris.length}曲)`);
 }
 
 /* =========================================================================
@@ -1862,6 +2105,7 @@ function wireEvents() {
   $("btnSpConnect").onclick = () => startSpAuth();
   $("btnSpDisconnect").onclick = () => { STATE.sp.accessToken = ""; STATE.sp.refreshToken = ""; STATE.sp.expiresAt = 0; saveSp(); showToast("切断しました"); };
   $("btnFetchPlaylists").onclick = () => fetchSpPlaylists();
+  $("btnRecFromLiked").onclick = () => recommendFromLikedOrTop();
 }
 
 async function init() {
