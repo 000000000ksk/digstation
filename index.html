@@ -36,19 +36,120 @@ html, body {
   margin: 0; padding: 0; height: 100%; width: 100%;
   background: var(--bg); color: var(--ink);
   font-family: var(--sans); overflow: hidden;
+  -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+  touch-action: manipulation;
   user-select: none; -webkit-user-select: none;
 }
 
 .mono { font-family: var(--mono); }
 .is-hidden { display: none !important; }
 
+/* ROOT FIX FOR MOBILE VIEWPORT SHRINK (SP mode locks viewport cleanly) */
 .app {
-  height: 100dvh; max-width: 540px; margin: 0 auto;
+  height: var(--app-h, 100dvh); width: 100%; max-width: 540px; margin: 0 auto;
   display: flex; flex-direction: column;
   background: var(--bg);
   padding-top: env(safe-area-inset-top);
   padding-bottom: env(safe-area-inset-bottom);
-  position: relative;
+  position: relative; overflow: hidden;
+}
+body.view-sp .app {
+  position: fixed; top: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 540px; height: var(--app-h, 100dvh);
+}
+body.view-sp input[type="text"],
+body.view-sp select,
+body.view-sp textarea {
+  font-size: 16px !important; /* Prevents iOS/Android auto-zoom & layout shrink on focus! */
+  max-width: 100%; min-width: 0;
+}
+
+/* VIEW SWITCHER (PC / SP) */
+.view-switch {
+  display: inline-flex; border: 2px solid #000; background: #0c0c10; flex-shrink: 0;
+}
+.vs-btn {
+  border: 0 !important; background: transparent; color: var(--muted);
+  padding: 4px 5px; font-size: 9.5px; font-weight: 900; line-height: 1;
+}
+.vs-btn + .vs-btn { border-left: 1px solid #3f3f46 !important; }
+.vs-btn.active { background: var(--cyan); color: #000; }
+
+/* WORKSPACE WRAPPER (1-col on SP, spacious 2-col Studio on PC) */
+.workspace {
+  flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden;
+}
+.main-deck {
+  flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden;
+}
+.pc-sidebar { display: none; }
+
+/* SPACIOUS PC STUDIO LAYOUT (body.view-pc) */
+body.view-pc {
+  background: radial-gradient(circle at 20% 0%, #15151e 0%, #09090b 65%);
+}
+body.view-pc .app {
+  max-width: 1180px; width: 100%; height: 100vh;
+  padding: 12px 18px 14px; gap: 8px;
+  border-left: 1px solid #1f1f26; border-right: 1px solid #1f1f26;
+  background: #0c0c10;
+}
+body.view-pc header {
+  border: var(--border); display: flex; align-items: center; justify-content: space-between;
+  padding: 4px 10px; gap: 10px;
+}
+body.view-pc .head-top {
+  border-bottom: 0; padding: 4px 2px; flex: 0 1 auto; gap: 10px;
+}
+body.view-pc .head-nav {
+  padding: 4px 0; display: flex; align-items: center; gap: 7px; flex: 1; justify-content: flex-end;
+}
+body.view-pc .head-nav button { padding: 7px 12px; font-size: 11px; }
+body.view-pc .head-right { order: 3; }
+body.view-pc .sub-bar {
+  height: 34px; border: 1px solid #27272a; padding: 0 12px; font-size: 11px;
+}
+body.view-pc .sub-btn { padding: 4px 8px; font-size: 10.5px; }
+body.view-pc .workspace {
+  display: grid; grid-template-columns: minmax(420px, 1.08fr) minmax(340px, 0.92fr);
+  gap: 16px; align-items: stretch;
+}
+body.view-pc .main-deck {
+  border: 1px solid #27272a; background: #0f0f14;
+}
+body.view-pc .stage { padding: 14px 16px 8px; }
+body.view-pc .track-meta { height: 78px; padding: 9px 14px; }
+body.view-pc .track-title { font-size: 19px; height: 24px; line-height: 24px; }
+body.view-pc .track-artist { font-size: 14.5px; height: 19px; line-height: 19px; margin-top: 3px; }
+body.view-pc .track-sub { font-size: 11px; height: 16px; line-height: 16px; margin-top: 3px; }
+body.view-pc .reason-strip { height: 28px; line-height: 28px; font-size: 10.5px; padding: 0 12px; }
+body.view-pc .player-dock { padding: 10px 16px 14px; gap: 9px; }
+body.view-pc .seek-wrap { height: 28px; }
+body.view-pc .seek-bg { height: 22px; }
+body.view-pc .action-row button { padding: 11px 6px; font-size: 11.5px; }
+body.view-pc .chaos-wrap { padding: 7px 10px 8px; }
+
+body.view-pc .pc-sidebar {
+  display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+  border: 2px solid #27272a; background: var(--panel);
+}
+.pc-sb-tabs {
+  flex-shrink: 0; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px;
+  padding: 8px 10px; background: #141419; border-bottom: 2px solid #27272a;
+}
+.pc-sb-tab {
+  padding: 7px 6px; font-size: 10.5px; border: 1px solid #3f3f46;
+  background: #0d0d11; color: var(--muted);
+}
+.pc-sb-tab.active { background: var(--yellow); color: #000; border-color: #000; }
+.pc-sb-body {
+  flex: 1; min-height: 0; overflow-y: auto; padding: 12px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+
+@media (max-width: 840px) {
+  body.view-pc { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  body.view-pc .app { min-width: 820px; width: 820px; margin: 0; }
 }
 
 button {
@@ -77,14 +178,14 @@ header {
 }
 .head-top {
   display: flex; align-items: center; justify-content: space-between;
-  padding: 6px 8px; border-bottom: 1px solid #27272a; gap: 6px;
+  padding: 5px 6px; border-bottom: 1px solid #27272a; gap: 4px; max-width: 100%; overflow: hidden;
 }
 .brand-group {
-  display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1;
+  display: flex; align-items: center; gap: 4px; min-width: 0; flex: 1; overflow: hidden;
 }
 .brand {
   background: var(--yellow); color: #000; font-family: var(--mono);
-  font-weight: 900; font-size: 13px; padding: 4px 7px; letter-spacing: 0.04em;
+  font-weight: 900; font-size: 12px; padding: 4px 6px; letter-spacing: 0.03em;
   border: 2px solid #000; flex-shrink: 0;
 }
 .stock-pill {
@@ -97,16 +198,16 @@ header {
 .stock-pill b { color: var(--ink); font-size: 11px; }
 
 .head-right {
-  display: flex; align-items: center; gap: 5px; flex-shrink: 0;
+  display: flex; align-items: center; gap: 4px; flex-shrink: 0;
 }
 .booth-link {
   display: inline-flex; align-items: center; justify-content: center;
-  padding: 5px 7px; font-family: var(--mono); font-size: 10.5px; font-weight: 900;
+  padding: 4px 6px; font-family: var(--mono); font-size: 10px; font-weight: 900;
   text-decoration: none; background: var(--paper); color: #22201d;
   border: 2px solid #000; line-height: 1.1; white-space: nowrap;
 }
 .sp-mini {
-  padding: 5px 7px; font-size: 10.5px;
+  padding: 4px 6px; font-size: 10px;
 }
 
 .head-nav {
@@ -532,9 +633,19 @@ input[type="range"].chaos-slider::-webkit-slider-thumb {
 }
 .modal.open { display: flex; }
 .m-box {
-  width: 100%; max-width: 480px; max-height: 88dvh;
+  width: 100%; max-width: 480px; max-height: 86dvh;
   background: var(--panel); border: 2px solid var(--yellow);
   display: flex; flex-direction: column; overflow: hidden;
+}
+.m-body > *, .sp-sel-row, .sp-sel-row select { min-width: 0; max-width: 100%; }
+.sp-sel-row { display: flex; gap: 6px; width: 100%; align-items: center; }
+.sp-sel-row select { flex: 1; min-width: 0; width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.pl-mode-pill {
+  padding: 3px 6px; font-size: 9.5px; border: 1px solid var(--green);
+  background: #0c2918; color: var(--green); font-weight: 900; flex-shrink: 0; cursor: pointer;
+}
+.pl-ctrl-bar {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
 }
 .m-head {
   padding: 10px 12px; background: #18181f; border-bottom: 2px solid #27272a;
@@ -614,8 +725,12 @@ input[type="text"]:focus, select:focus, textarea:focus { border-color: var(--yel
         <div class="stock-pill mono" id="stockPill" title="タップしてSTOCK整理・消去">STOCK: <b>0</b></div>
       </div>
       <div class="head-right">
-        <a href="./booth.html" class="booth-link" id="boothLink">BOOTH ↗</a>
-        <button id="spBtn" class="btn-r sp-mini" type="button">SP: OFF</button>
+        <div class="view-switch" role="group" aria-label="表示切替">
+          <button id="btnViewPc" class="vs-btn" type="button">PC</button>
+          <button id="btnViewSp" class="vs-btn" type="button">SP</button>
+        </div>
+        <a href="./booth.html" class="booth-link" id="boothLink">BOOTH↗</a>
+        <button id="spBtn" class="btn-r sp-mini" type="button">SP:OFF</button>
       </div>
     </div>
     <div class="head-nav">
@@ -633,11 +748,15 @@ input[type="text"]:focus, select:focus, textarea:focus { border-color: var(--yel
       <button id="btnFilter" class="sub-btn btn-dim" type="button">FILTER</button>
       <button id="btnFlowToggle" class="sub-btn flow-on" type="button" title="前後の曲に音響・文脈のつながりを持たせる">FLOW</button>
       <button id="btnRadioToggle" class="sub-btn btn-dim" type="button" title="この曲をベースに似た音色のラジオを開始">📻</button>
+      <button id="btnPlModePill" class="pl-mode-pill is-hidden" type="button" title="タップしてKEPTプレイリスト再生を終了">🎵 KEPT ✕</button>
       <span class="next-label" id="nextModeLabel" title="タップしてUP NEXTキュー＆セッション履歴を表示">NEXT: BALANCED DIG</span>
     </div>
     <span class="unplayed-cnt" id="unplayedCnt" style="cursor:pointer" title="タップしてキュー/セッションを表示">未聴: 0/0</span>
   </div>
 
+  <!-- WORKSPACE (1-col Mobile / Spacious 2-col PC Studio) -->
+  <div class="workspace">
+  <div class="main-deck">
   <!-- MAIN CARD STAGE -->
   <main class="stage">
     <div class="card-shell" id="cardShell">
@@ -777,6 +896,18 @@ input[type="text"]:focus, select:focus, textarea:focus { border-color: var(--yel
       <button id="btnNext" type="button">→ NEXT</button>
     </div>
   </section>
+  </div>
+
+  <!-- PC STUDIO SIDEBAR (Hidden on Mobile SP mode, Spacious 2nd Column on PC mode) -->
+  <aside class="pc-sidebar" id="pcSidebar">
+    <div class="pc-sb-tabs" id="pcSbTabs">
+      <button class="pc-sb-tab active" data-pcsb="playlist" type="button">🎵 KEPT プレイリスト</button>
+      <button class="pc-sb-tab" data-pcsb="queue" type="button">⏭ UP NEXT / 履歴</button>
+      <button class="pc-sb-tab" data-pcsb="info" type="button">📖 音響・ライナー</button>
+    </div>
+    <div class="pc-sb-body" id="pcSbBody"></div>
+  </aside>
+  </div>
 </div>
 
 <!-- MODAL: AUTO DIG -->
@@ -1014,14 +1145,23 @@ input[type="text"]:focus, select:focus, textarea:focus { border-color: var(--yel
   </div>
 </div>
 
-<!-- MODAL: BASKET -->
+<!-- MODAL: BASKET / KEPT PLAYLIST -->
 <div class="modal" id="basketModal">
   <div class="m-box">
     <div class="m-head">
-      <span>BASKET // KEPT TRACKS (<span id="basketModalCnt">0</span>)</span>
+      <span>BASKET // KEPT プレイリスト (<span id="basketModalCnt">0</span>)</span>
       <button data-close="basketModal" type="button">✕</button>
     </div>
     <div class="m-body">
+      <div class="l-sec" style="padding:8px">
+        <div class="l-sec-h"><span>ジャンル別プレイリスト（KEPT曲のみ再生）</span><span id="plActiveStatus" style="color:var(--green)"></span></div>
+        <div id="basketGenreChips" class="chip-wrap" style="margin-bottom:8px"></div>
+        <div class="pl-ctrl-bar">
+          <button id="btnPlayKeptFlow" class="btn-g" style="padding:8px 5px" type="button">🌊 FLOW順で連続再生</button>
+          <button id="btnPlayKeptShuffle" class="btn-c" style="padding:8px 5px" type="button">🔀 シャッフル連続再生</button>
+        </div>
+        <button id="btnStopKeptPl" class="btn-drop is-hidden" style="width:100%;margin-top:6px;padding:7px" type="button">■ プレイリスト再生を終了して通常ディグへ戻る</button>
+      </div>
       <input type="text" id="basketSearch" placeholder="曲名・アーティスト・ジャンルで絞り込み...">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
         <button id="btnExportBasket" class="btn-y" type="button">BASKETをJSON出力</button>
@@ -1118,9 +1258,9 @@ input[type="text"]:focus, select:focus, textarea:focus { border-color: var(--yel
       </div>
       <div id="spPlSection" class="is-hidden">
         <div class="mono" style="font-size:10.5px;color:var(--green);margin-bottom:4px">対象Spotifyプレイリスト（KEEP自動追加先 ＆ 取込元）:</div>
-        <div style="display:flex;gap:6px">
+        <div class="sp-sel-row">
           <select id="spTargetPlaylist"></select>
-          <button id="btnRefreshSpPl" type="button">更新</button>
+          <button id="btnRefreshSpPl" style="flex-shrink:0" type="button">更新</button>
         </div>
         <button id="btnImportSpPlToStock" class="btn-y" style="width:100%;margin-top:7px;padding:8px" type="button">↓ 選択中プレイリストの曲をSTOCKへ一括取込</button>
         <div id="spImportProg" class="mono is-hidden" style="font-size:10px;color:var(--cyan);margin-top:4px"></div>
@@ -1280,7 +1420,56 @@ const QUALITY_INDIE_SEEDS = [
 // Low-quality / spam / karaoke / cover-mill detector
 const LOW_QUALITY_RE = /(\bkaraoke\b|\boff[\s\-]?vocal\b|\(\s*instrumental\s*\)|\[\s*instrumental\s*\]|instrumental\s*ver|インストゥルメンタル|カラオケ|ｵﾌﾎﾞｰｶﾙ|伴奏|ガイドメロディ|music\s*box|オルゴール|lullaby|睡眠用|作業用bgm|自律神経|α波|alpha\s*wave|relaxing\s*piano|piano\s*cover|guitar\s*cover|8[\-\s]?bit\s*cover|chiptune\s*cover|tribute\s*to\b|in\s*the\s*style\s*of\b|originally\s*performed\s*by|歌ってみた|弾いてみた|叩いてみた|吹奏楽アレンジ|ringtone|着メロ|baby\s*sleep|meditation\s*music|spa\s*music|white\s*noise|sound\s*effect|効果音)/i;
 const SPAM_ALBUM_RE = /(100\s*greatest|50\s*best|ultimate\s*hits\s*collection|workout\s*mega\s*mix|karaoke\s*hits|tribute\s*band|music\s*box\s*collection|オルゴールコレクション|ベスト・ヒッツ\d{2})/i;
-const QUALITY_LABEL_RE = /(warp|4ad|sub pop|ninja tune|stones throw|domino|brainfeeder|matador|rough trade|sacred bones|topshelf|kscope|jagjaguwar|secretly canadian|captured tracks|kakubarhythm|カクバリズム|残響|p-vine|felicity|awdr|origami|summit|jazzy sport|hyderabad|brainfeeder|hyperdub|planet mu|kranky|erased tapes|gondwana|brownswood|international anthem)/i;
+const QUALITY_LABEL_RE = /(warp|4ad|sub pop|ninja tune|stones throw|domino|brainfeeder|matador|rough trade|sacred bones|topshelf|kscope|jagjaguwar|secretly canadian|captured tracks|kakubarhythm|カクバリズム|残響|p-vine|felicity|awdr|origami|summit|jazzy sport|hyderabad|brainfeeder|hyperdub|planet mu|kranky|erased tapes|gondwana|brownswood|international anthem|flau|noble|rallye|second royal|sazanami|feline|niw!|machupicchu|merge|saddle creek|bella union|mexican summer|carpark|run for cover|polyvinyl|big dada|tru thoughts|partisan|leaving records|light in the attic)/i;
+
+// Mega-hit commercial / major pop artists so INDIE Q stays strict & honest
+const MAINSTREAM_MAJOR_RE = /^(yoasobi|ado|official髭男dism|official hige dandism|mrs\.?\s*green apple|米津玄師|kenshi yonezu|あいみょん|aimyon|優里|yuuri|back number|radwimps|mr\.?\s*children|サザンオールスターズ|vaundy|藤井風|fujii kaze|king gnu|星野源|gen hoshino|imase|lisa|aimer|tuki\.?|niziu|jo1|creepy nuts|yama|eve|まふまふ|そらる|deco\*27|ayase|緑黄色社会|ano|結束バンド|taylor swift|ed sheeran|billie eilish|the weeknd|bruno mars|justin bieber|ariana grande|dua lipa|coldplay|maroon 5|imagine dragons|bts|blackpink|newjeans|aespa|twice|stray kids|seventeen|drake|olivia rodrigo|sabrina carpenter|lady gaga|katy perry|rihanna|beyonc[eé]|post malone)$/i;
+
+const DERIVATIVE_PENALTY_RE = /(sped\s*up|slowed\s*[\+&]?\s*reverb|nightcore|tiktok|tv\s*size|short\s*ver|game\s*size|greatest\s*hits|best\s*of|complete\s*best|megamix|100\s*hits|ringtone)/i;
+
+const GENRE_INDIE_BIAS = {
+  "MATH ROCK / POST-ROCK": 16,
+  "SHOEGAZE / DREAM POP": 16,
+  "AMBIENT / MODERN CLASSICAL": 15,
+  "ELECTRONICA / IDM": 14,
+  "JAZZ / NEO-SOUL": 13,
+  "ART POP / CHAMBER": 13,
+  "FOLK / SINGER-SONGWRITER": 12,
+  "J-INDIE / ALT-ROCK": 10,
+  "INDIE ROCK / POST-PUNK": 10,
+  "ALT-HIPHOP / BEATS": 10,
+  "CITY POP / SHIBUYA-KEI": 8,
+  "SYNTH-POP / NEW WAVE": 7,
+  "GARAGE / PUNK / HEAVY": 8,
+  "R&B / GROOVE": 5,
+  "SOUNDTRACK / SCORE": 4,
+  "VOCALOID": 3,
+  "NET-POP / J-ROCK": -5,
+  "ANIME / GAME": -12,
+  "J-POP": -15
+};
+
+const GENRE_BASE_BPM = {
+  "AMBIENT / MODERN CLASSICAL": 74,
+  "FOLK / SINGER-SONGWRITER": 88,
+  "ALT-HIPHOP / BEATS": 90,
+  "JAZZ / NEO-SOUL": 94,
+  "R&B / GROOVE": 96,
+  "SOUNDTRACK / SCORE": 98,
+  "CITY POP / SHIBUYA-KEI": 112,
+  "SHOEGAZE / DREAM POP": 114,
+  "ART POP / CHAMBER": 116,
+  "ELECTRONICA / IDM": 122,
+  "SYNTH-POP / NEW WAVE": 122,
+  "J-POP": 124,
+  "J-INDIE / ALT-ROCK": 126,
+  "INDIE ROCK / POST-PUNK": 128,
+  "MATH ROCK / POST-ROCK": 132,
+  "NET-POP / J-ROCK": 136,
+  "ANIME / GAME": 146,
+  "VOCALOID": 152,
+  "GARAGE / PUNK / HEAVY": 162
+};
 
 function normStr(s) {
   return String(s || "").toLowerCase().normalize("NFKC").trim();
@@ -1396,23 +1585,51 @@ function classifyTrack(t) {
     baseVec[3] = Math.min(0.98, baseVec[3] + 0.12);
   }
 
-  // Quality score (0..100) for high-quality indie bias in Chaos mode
-  let quality = 52;
-  if (isLowQualityTrack(t)) quality = 10;
-  else {
-    // Recognised artist/scene in curated dictionary
-    if (ranked[0][1] >= 9) quality += 22;
-    else if (ranked[0][1] >= 5) quality += 10;
-    // Proper album / EP rather than generic compilation
-    if (albumL && !/(compilation|various|hits|best of)/i.test(albumL)) quality += 8;
-    if (/\bep\b|\blp\b|single/i.test(albumL)) quality += 4;
-    if (QUALITY_LABEL_RE.test(full)) quality += 14;
-    if (t.tags && t.tags.length >= 2) quality += 6;
-    if (t.previewUrl) quality += 5;
-    if (t.durationSec && t.durationSec >= 120 && t.durationSec <= 480) quality += 4;
-    if (t.route && /(芋づる|文脈|関連|インディー|bandcamp|wiki)/i.test(t.route)) quality += 6;
+  // Estimate per-track BPM (genre baseline + title/mood/duration cues + deterministic artist jitter)
+  let estBpm = GENRE_BASE_BPM[primary] ?? 118;
+  if (secondary && GENRE_BASE_BPM[secondary]) estBpm = estBpm * 0.75 + GENRE_BASE_BPM[secondary] * 0.25;
+  if (/(ballad|slow|lull|night|rain|sleep|ambient|waltz|piano|acoustic|弾き語り|静か|夜|眠|バラード)/i.test(titleL)) estBpm -= 16;
+  if (/(fast|speed|run|drive|rush|punk|dnb|drum\s*and\s*bass|club|dance|hyper|疾走|高速|ビート)/i.test(titleL)) estBpm += 16;
+  if (t.durationSec && t.durationSec > 340) estBpm -= 7;
+  let artHash = 0;
+  for (let i = 0; i < artistL.length; i++) artHash = (artHash * 31 + artistL.charCodeAt(i)) | 0;
+  estBpm += ((Math.abs(artHash) % 13) - 6);
+  estBpm = Math.max(62, Math.min(188, Math.round(estBpm)));
+
+  // Stricter & realistic INDIE Q score (0..98)
+  const cleanArtistForMain = artistL.replace(/\s*(feat\.|ft\.|&|,).*$/i, "").trim();
+  const isMainstream = MAINSTREAM_MAJOR_RE.test(cleanArtistForMain);
+  let quality = 34;
+  if (isLowQualityTrack(t)) {
+    quality = 8;
+  } else {
+    quality += (GENRE_INDIE_BIAS[primary] ?? 0);
+    if (secondary) quality += Math.round((GENRE_INDIE_BIAS[secondary] ?? 0) * 0.3);
+
+    if (!isMainstream) {
+      if (ranked[0][1] >= 12) quality += 14;
+      else if (ranked[0][1] >= 8) quality += 9;
+      else if (ranked[0][1] >= 5) quality += 4;
+    } else {
+      quality -= 16;
+    }
+
+    // Craft & indie-scene signals
+    if (QUALITY_LABEL_RE.test(full)) quality += 15;
+    if (albumL && !/(compilation|various|greatest hits|best of|complete)/i.test(albumL)) quality += 5;
+    if (/\b(ep|lp)\b/i.test(albumL)) quality += 5;
+    if (t.isInstrumental || baseVec[3] >= 0.78) quality += 7;
+    if (t.source === "niconico" || t.source === "soundcloud" || /(bandcamp|soundcloud|vocadb|良質インディー)/i.test(routeL)) quality += 8;
+    if (t.durationSec && t.durationSec >= 150 && t.durationSec <= 540) quality += 3;
+    if (t.tags && t.tags.length >= 3) quality += 3;
+
+    // Derivative / commercial filler penalties
+    if (DERIVATIVE_PENALTY_RE.test(`${titleL} ${albumL}`)) quality -= 22;
+    if (t.durationSec && t.durationSec > 0 && t.durationSec < 95) quality -= 10;
+
+    if (isMainstream) quality = Math.min(quality, 52);
   }
-  quality = Math.max(5, Math.min(99, Math.round(quality)));
+  quality = Math.max(5, Math.min(98, Math.round(quality)));
 
   // Derived concise tags
   const staleGenreTags = new Set(["VOCALOID","NET-POP","J-POP","ANIME","J-INDIE","INDIE ROCK","MATH ROCK","SHOEGAZE","CITY POP","JAZZ","ALT-HIPHOP","ELECTRONICA","AMBIENT","ART POP","FOLK","SOUNDTRACK","SYNTH-POP","R&B","GARAGE"]);
@@ -1430,6 +1647,7 @@ function classifyTrack(t) {
     subgenre: primary,
     subgenre2: secondary,
     sonicVec: baseVec.map(v => Number(Math.max(0.05, Math.min(0.98, v)).toFixed(2))),
+    estBpm,
     qualityScore: quality,
     tags: Array.from(tagSet).slice(0, 8)
   };
@@ -1444,6 +1662,7 @@ function enrichTrack(t) {
     subgenre: c.subgenre,
     subgenre2: c.subgenre2,
     sonicVec: t.measuredSonicVec || c.sonicVec,
+    estBpm: c.estBpm,
     qualityScore: c.qualityScore,
     tags: c.tags
   };
@@ -2024,6 +2243,9 @@ const STATE = {
   history: [], // recently played tracks (most recent last)
   upNextQueue: [], // precomputed next 5 picks for instant cover preload & Up Next peek
   radioSeed: null, // active Track Radio seed track
+  playlistMode: { active: false, genre: "", order: "flow", playedIds: new Set() },
+  basketGenre: "",
+  pcSbTab: "playlist",
   embedOpen: false,
   embedSrc: "yt",
   recentArtists: [],
@@ -2177,47 +2399,81 @@ function calcTasteScore(track) {
   return { score, reasons, sSim };
 }
 
-// Compute Sonic & Contextual Flow Continuity with previous track (0..100)
+// High-Precision DJ/Curator Flow Continuity (Sonic 5D + BPM Harmonic + LUFS + Acousticness + Arc)
 function calcFlowScore(prev, cand) {
   if (!prev || !cand) return { flow: 50, label: "" };
 
-  const sSim = sonicSimilarity(prev.sonicVec, cand.sonicVec);
-  const eDiff = Math.abs((prev.sonicVec?.[0] ?? 0.5) - (cand.sonicVec?.[0] ?? 0.5));
+  const pVec = prev.sonicVec || [0.55, 0.55, 0.45, 0.60, 0.60];
+  const cVec = cand.sonicVec || [0.55, 0.55, 0.45, 0.60, 0.60];
+  const sSim = sonicSimilarity(pVec, cVec);
+  const eDiff = Math.abs(pVec[0] - cVec[0]);
+  const acoDiff = Math.abs(pVec[2] - cVec[2]);
   const sameSub = prev.subgenre === cand.subgenre;
+  const shareSub2 = !!(prev.subgenre2 && (prev.subgenre2 === cand.subgenre || prev.subgenre2 === cand.subgenre2));
   const isAdj = SUBGENRE_PROFILES[prev.subgenre]?.adj?.includes(cand.subgenre) ||
                 SUBGENRE_PROFILES[cand.subgenre]?.adj?.includes(prev.subgenre);
 
-  let flow = sSim * 62;
-  if (sameSub) flow += 22;
-  else if (isAdj) flow += 16;
+  let flow = sSim * 44;
 
-  // Penalize jarring energy cliffs (fatigue prevention)
-  if (eDiff > 0.36) flow -= (eDiff - 0.36) * 65;
+  // 1. Genre / scene bridge
+  if (sameSub) flow += 16;
+  else if (shareSub2) flow += 14;
+  else if (isAdj) flow += 12;
 
-  // Automatic breathing curve: if last 3 tracks were intense (energy > 0.72), reward gentle cooldown
+  // 2. Estimated BPM / Tempo harmonic compatibility (supports half-time & double-time bridges!)
+  const pBpm = prev.estBpm || GENRE_BASE_BPM[prev.subgenre] || 118;
+  const cBpm = cand.estBpm || GENRE_BASE_BPM[cand.subgenre] || 118;
+  const ratios = [cBpm / pBpm, (cBpm * 2) / pBpm, cBpm / (pBpm * 2)];
+  const bestBpmDelta = Math.min(...ratios.map(r => Math.abs(1 - r)));
+  let bpmLocked = false;
+  if (bestBpmDelta <= 0.08) { flow += 17; bpmLocked = true; }
+  else if (bestBpmDelta <= 0.16) { flow += 10; }
+  else if (bestBpmDelta > 0.34) { flow -= Math.min(20, (bestBpmDelta - 0.34) * 45); }
+
+  // 3. Mastering / LUFS loudness continuity (prevents ear shock between tracks)
+  const lufsDiff = Math.abs(estimateTrackLufs(prev) - estimateTrackLufs(cand));
+  if (lufsDiff <= 2.4) flow += 9;
+  else if (lufsDiff > 5.5) flow -= (lufsDiff - 5.5) * 3.8;
+
+  // 4. Organic/Acoustic texture & Instrumental continuity
+  if (acoDiff > 0.48) flow -= (acoDiff - 0.48) * 34;
+  if (!!prev.isInstrumental === !!cand.isInstrumental) flow += 5;
+
+  // 5. Energy cliff guard + DJ Breathing Arc
+  if (eDiff > 0.32) flow -= (eDiff - 0.32) * 58;
+  let arcType = "";
   if (STATE.recentEnergies.length >= 3) {
     const avgE = STATE.recentEnergies.slice(-3).reduce((a,b)=>a+b, 0) / 3;
-    const candE = cand.sonicVec?.[0] ?? 0.5;
-    if (avgE > 0.72 && candE >= 0.42 && candE <= 0.65) {
-      flow += 14; // smooth breath
-    } else if (avgE < 0.35 && candE >= 0.45 && candE <= 0.65) {
-      flow += 10; // gentle lift
+    const candE = cVec[0];
+    if (avgE > 0.72 && candE >= 0.40 && candE <= 0.64) {
+      flow += 14; arcType = "cooldown";
+    } else if (avgE < 0.36 && candE >= 0.42 && candE <= 0.64) {
+      flow += 11; arcType = "lift";
+    } else if (eDiff <= 0.15) {
+      flow += 5;
     }
   }
 
-  // Avoid same artist back-to-back
-  if (normStr(prev.artist) === normStr(cand.artist)) flow -= 40;
-  else if (STATE.recentArtists.slice(-4).includes(normStr(cand.artist))) flow -= 18;
+  // 6. Production Era continuity
+  if (prev.year && cand.year) {
+    const yDiff = Math.abs(Number(prev.year) - Number(cand.year));
+    if (yDiff <= 5) flow += 6;
+    else if (yDiff <= 10) flow += 3;
+  }
 
-  // Decade / scene continuity
-  if (prev.year && cand.year && Math.abs(Number(prev.year) - Number(cand.year)) <= 6) flow += 5;
+  // 7. Anti-repeat artist guard
+  if (normStr(prev.artist) === normStr(cand.artist)) flow -= 48;
+  else if (STATE.recentArtists.slice(-4).includes(normStr(cand.artist))) flow -= 20;
 
-  flow = Math.max(0, Math.min(100, Math.round(flow)));
+  flow = Math.max(0, Math.min(99, Math.round(flow)));
   let label = "";
-  if (sameSub && sSim >= 0.78) label = `FLOW: 同系統接続 (${Math.round(sSim*100)}%)`;
-  else if (isAdj) label = `FLOW: ${prev.subgenre.split(" / ")[0]}→${cand.subgenre.split(" / ")[0]}`;
-  else if (sSim >= 0.80) label = `FLOW: 音響トーン接続 (${Math.round(sSim*100)}%)`;
-  else if (flow >= 60) label = `FLOW: 滑らか遷移`;
+  if (arcType === "cooldown") label = `FLOW ${flow}%: クールダウン遷移`;
+  else if (arcType === "lift") label = `FLOW ${flow}%: 緩やかリフト`;
+  else if (bpmLocked && sSim >= 0.76) label = `FLOW ${flow}%: ~${cBpm}BPM同調`;
+  else if (sameSub && sSim >= 0.76) label = `FLOW ${flow}%: 同系統・音圧均一`;
+  else if (isAdj) label = `FLOW ${flow}%: ${prev.subgenre.split(" / ")[0]}→${cand.subgenre.split(" / ")[0]}`;
+  else if (lufsDiff <= 2.4 && sSim >= 0.74) label = `FLOW ${flow}%: 質感・音圧接続`;
+  else if (flow >= 62) label = `FLOW ${flow}%: 滑らか遷移`;
   return { flow, label };
 }
 
@@ -2269,7 +2525,29 @@ function applyScenePreset(sceneKey) {
   showToast(`${sc.label} モードに切り替えました！`);
 }
 
+function getKeptTracksByGenre(genre = "") {
+  return STATE.tracks.filter(t => {
+    if (!t.kept || t.dropped) return false;
+    if (genre && t.subgenre !== genre && t.subgenre2 !== genre) return false;
+    return true;
+  });
+}
+
 function getEligiblePool() {
+  // KEPT Playlist Mode: exclusively draw from KEPT tracks (optionally split by genre!)
+  if (STATE.playlistMode.active) {
+    const allPl = getKeptTracksByGenre(STATE.playlistMode.genre);
+    if (!allPl.length) return [];
+    let unplayedInCycle = allPl.filter(t => !STATE.playlistMode.playedIds.has(t.id) && (!STATE.current || t.id !== STATE.current.id));
+    if (!unplayedInCycle.length) {
+      // Seamless cycle reset when every song in this KEPT genre has been played
+      STATE.playlistMode.playedIds.clear();
+      if (STATE.current) STATE.playlistMode.playedIds.add(STATE.current.id);
+      unplayedInCycle = allPl.filter(t => !STATE.current || t.id !== STATE.current.id);
+    }
+    return unplayedInCycle.length ? unplayedInCycle : allPl;
+  }
+
   const minQ = STATE.filterMinQuality || 0;
   const sc = STATE.filterScene ? SCENE_PRESETS[STATE.filterScene] : null;
   let pool = STATE.tracks.filter(t => {
@@ -2298,8 +2576,28 @@ function rankCandidates(excludeIds = new Set()) {
   const pool = getEligiblePool().filter(t => !excludeIds.has(t.id));
   if (!pool.length) return [];
 
-  const chaos = STATE.chaos / 100;
   const prev = STATE.current;
+
+  // Dedicated KEPT Playlist Sequencing (FLOW DJ order or Shuffle)
+  if (STATE.playlistMode.active) {
+    const isFlowPl = STATE.playlistMode.order === "flow";
+    const plGenreLbl = STATE.playlistMode.genre ? STATE.playlistMode.genre.split(" / ")[0] : "ALL KEPT";
+    const scored = pool.map(tr => {
+      const tasteInfo = { score: calcTasteScore(tr).score, reasons: [`🎵 KEPTプレイリスト (${plGenreLbl})`] };
+      const flowInfo = isFlowPl ? calcFlowScore(prev, tr) : { flow: 50, label: `🔀 SHUFFLE: ${plGenreLbl}` };
+      const candArtN = normStr(tr.artist);
+      const prevArtN = prev ? normStr(prev.artist) : "";
+      const sameArtPen = (prevArtN && prevArtN === candArtN) ? 55 : 0;
+      const finalScore = isFlowPl
+        ? (flowInfo.flow * 1.15 + (Math.random() - 0.5) * 8 - sameArtPen)
+        : (Math.random() * 100 - sameArtPen);
+      return { tr, finalScore, tasteInfo, flowInfo };
+    });
+    scored.sort((a, b) => b.finalScore - a.finalScore);
+    return scored;
+  }
+
+  const chaos = STATE.chaos / 100;
   const radio = STATE.radioSeed;
   const now = Date.now();
 
@@ -2311,8 +2609,8 @@ function rankCandidates(excludeIds = new Set()) {
     const hoursSincePlayed = tr.lastPlayedAt ? (now - tr.lastPlayedAt) / 3600000 : 999;
     const recencyPenalty = hoursSincePlayed < 2 ? 42 : (hoursSincePlayed < 24 ? 18 : 0);
     const artistKnown = (STATE.taste.artists[normStr(tr.artist)] || 0) > 0;
-    const novelty = (isUnplayed ? 35 : 5) + (artistKnown ? 0 : 30) + ((tr.qualityScore || 50) * 0.45);
-    const qualityBoost = ((tr.qualityScore || 50) - 45) * (0.35 + chaos * 0.45);
+    const novelty = (isUnplayed ? 35 : 5) + (artistKnown ? 0 : 30) + ((tr.qualityScore || 45) * 0.52);
+    const qualityBoost = ((tr.qualityScore || 45) - 45) * (0.42 + chaos * 0.55);
 
     let core = tasteInfo.score * (1 - chaos) + novelty * chaos;
 
@@ -2329,9 +2627,10 @@ function rankCandidates(excludeIds = new Set()) {
       }
     }
 
-    const flowWeight = STATE.flowMode ? (0.42 - chaos * 0.16) : 0;
+    // Stronger, cleaner FLOW weight when enabled
+    const flowWeight = STATE.flowMode ? (0.62 - chaos * 0.20) : 0;
     const flowPart = flowInfo.flow * flowWeight;
-    const jitter = (Math.random() - 0.5) * (radio ? 10 : (8 + chaos * 24));
+    const jitter = (Math.random() - 0.5) * (radio ? 9 : (7 + chaos * 20));
 
     const candArtN = normStr(tr.artist);
     const prevArtN = prev ? normStr(prev.artist) : "";
@@ -2345,6 +2644,36 @@ function rankCandidates(excludeIds = new Set()) {
 
   scored.sort((a, b) => b.finalScore - a.finalScore);
   return scored;
+}
+
+async function startKeptPlaylist(genre = "", order = "flow", startTrack = null) {
+  const list = getKeptTracksByGenre(genre);
+  if (!list.length) {
+    showToast("このジャンルにKEPT済みの曲がありません");
+    return;
+  }
+  STATE.radioSeed = null;
+  STATE.playlistMode = { active: true, genre, order, playedIds: new Set() };
+  STATE.upNextQueue = [];
+  closeModal("basketModal");
+  const gLbl = genre ? genre.split(" / ")[0] : "ALL KEPT";
+  const ordLbl = order === "flow" ? "FLOW順" : "シャッフル";
+  showToast(`🎵 KEPTプレイリスト開始: ${gLbl} (${list.length}曲 / ${ordLbl})`, 2600);
+  if (startTrack) {
+    STATE.playlistMode.playedIds.add(startTrack.id);
+    await loadTrack({ tr: startTrack, tasteInfo: { score: calcTasteScore(startTrack).score, reasons: [`🎵 KEPTプレイリスト (${gLbl})`] }, flowInfo: { flow: 80, label: `🎵 ${ordLbl}` } }, true);
+  } else {
+    await goNext(true);
+  }
+}
+
+function stopKeptPlaylist() {
+  if (!STATE.playlistMode.active) return;
+  STATE.playlistMode = { active: false, genre: "", order: "flow", playedIds: new Set() };
+  buildUpNextQueue(5);
+  updateHeaderStats();
+  renderPcSidebar();
+  showToast("通常ディグモードに戻りました");
 }
 
 function buildUpNextQueue(count = 5) {
@@ -2695,9 +3024,19 @@ function updateHeaderStats() {
   $("chaosValLabel").textContent = `CHAOS: ${c}%`;
   const nextPeek = STATE.upNextQueue[0]?.tr;
   let modeTxt = nextPeek ? `UP NEXT: ${nextPeek.title} / ${nextPeek.artist}` : "BALANCED DIG";
-  if (STATE.radioSeed) modeTxt = `📻 RADIO(${STATE.radioSeed.artist}) → ${nextPeek ? nextPeek.title : "..."}`;
-  else if (STATE.filterScene && SCENE_PRESETS[STATE.filterScene]) modeTxt = `${SCENE_PRESETS[STATE.filterScene].label} → ${nextPeek ? nextPeek.title : "..."}`;
-  else if (STATE.filterGenre) modeTxt = `[${STATE.filterGenre.split(" / ")[0]}] ${modeTxt}`;
+  const plPill = $("btnPlModePill");
+  if (STATE.playlistMode.active) {
+    const gLbl = STATE.playlistMode.genre ? STATE.playlistMode.genre.split(" / ")[0] : "ALL";
+    const totalPl = getKeptTracksByGenre(STATE.playlistMode.genre).length;
+    plPill.classList.remove("is-hidden");
+    plPill.textContent = `🎵 ${gLbl}(${totalPl}) ✕`;
+    modeTxt = nextPeek ? `NEXT: ${nextPeek.title} / ${nextPeek.artist}` : "KEPT PLAYLIST";
+  } else {
+    plPill.classList.add("is-hidden");
+    if (STATE.radioSeed) modeTxt = `📻 RADIO(${STATE.radioSeed.artist}) → ${nextPeek ? nextPeek.title : "..."}`;
+    else if (STATE.filterScene && SCENE_PRESETS[STATE.filterScene]) modeTxt = `${SCENE_PRESETS[STATE.filterScene].label} → ${nextPeek ? nextPeek.title : "..."}`;
+    else if (STATE.filterGenre) modeTxt = `[${STATE.filterGenre.split(" / ")[0]}] ${modeTxt}`;
+  }
   $("nextModeLabel").textContent = modeTxt;
 
   $("btnFilter").classList.toggle("active", !!(STATE.filterGenre || STATE.filterScene || STATE.filterMinQuality >= 65));
@@ -2901,7 +3240,7 @@ async function loadTrack(pickObj, autoPlay = true) {
   } else {
     tlHtml = `<span class="pill-tag pill-match">MATCH ${tasteInfo.score}%</span>`;
   }
-  if ((tr.qualityScore || 0) >= 75) {
+  if ((tr.qualityScore || 0) >= 62) {
     tlHtml += `<span class="pill-tag pill-sub">INDIE Q:${tr.qualityScore}</span>`;
   }
   $("badgeTL").innerHTML = tlHtml;
@@ -2919,7 +3258,7 @@ async function loadTrack(pickObj, autoPlay = true) {
 
   $("trackTitle").textContent = tr.title;
   $("trackArtist").textContent = tr.artist;
-  $("trackSub").textContent = `${tr.subgenre} // ${tr.year || "----"} // ${tr.album || "Single"}`;
+  $("trackSub").textContent = `${tr.subgenre} // ~${tr.estBpm || 118}BPM // ${tr.year || "----"} // ${tr.album || "Single"}`;
 
   // External links
   const qEnc = encodeURIComponent(`${tr.artist} ${tr.title}`);
@@ -2933,11 +3272,16 @@ async function loadTrack(pickObj, autoPlay = true) {
   // Pass exact track ID + artist context to BOOTH for instant shared-DB open!
   $("boothLink").href = `./booth.html?id=${encodeURIComponent(tr.id)}&q=${encodeURIComponent(tr.artist)}`;
 
+  if (STATE.playlistMode.active) {
+    STATE.playlistMode.playedIds.add(tr.id);
+  }
+
   // Build SoundCloud-style waveform + Media Session + precompute UP NEXT (and preload next cover!)
   buildWaveformForTrack(tr, 13, 30);
   updateMediaSession(tr);
   buildUpNextQueue(5);
   updateHeaderStats();
+  renderPcSidebar();
 
   // Setup audio playback
   await startTrackAudio(tr, autoPlay);
@@ -3131,6 +3475,7 @@ async function toggleKeepCurrent() {
     await dbPut(STATE.db, "tracks", tr);
     updateKeepButtonUI();
     updateHeaderStats();
+    renderPcSidebar();
     showToast(`★ KEPT を解除しました: ${tr.title}`);
     if (STATE.sp.accessToken && STATE.sp.targetPlaylistId && tr.spotifyUri) {
       removeTrackFromSpotifyPlaylist(tr.spotifyUri).catch(() => {});
@@ -3145,6 +3490,7 @@ async function toggleKeepCurrent() {
     await dbPut(STATE.db, "tracks", tr);
     updateKeepButtonUI();
     updateHeaderStats();
+    renderPcSidebar();
     showToast(`★ KEPT に保存: ${tr.title}`);
     if (STATE.sp.accessToken && STATE.sp.targetPlaylistId) {
       addTrackToSpotifyPlaylist(tr).catch(() => {});
@@ -3166,6 +3512,7 @@ async function dropCurrent() {
 }
 
 async function skipCurrent() {
+  if (STATE.playlistMode.active) { await goNext(true); return; }
   const tr = STATE.current;
   if (tr && STATE.playStartedAt > 0) {
     const elapsed = (Date.now() - STATE.playStartedAt) / 1000;
@@ -3845,7 +4192,7 @@ function saveSpotifyStorage() {
 function updateSpotifyUI() {
   const on = !!(STATE.sp.accessToken && Date.now() < STATE.sp.expiresAt);
   const btn = $("spBtn");
-  btn.textContent = on ? "SP: ON" : "SP: OFF";
+  btn.textContent = on ? "SP:ON" : "SP:OFF";
   btn.className = `sp-mini ${on ? "btn-g" : "btn-r"}`;
   $("spStatusText").textContent = on ? "接続済み（プレイリスト同期可能）" : "未接続";
   $("spPlSection").classList.toggle("is-hidden", !on);
@@ -3911,6 +4258,7 @@ async function handleSpotifyCallback() {
       STATE.sp.expiresAt = Date.now() + (data.expires_in || 3600) * 1000 - 30000;
       saveSpotifyStorage();
       window.history.replaceState({}, document.title, window.location.pathname);
+      resetMobileViewport();
       showToast("Spotifyと接続しました！");
       await fetchSpotifyPlaylists();
     }
@@ -3959,7 +4307,8 @@ async function fetchSpotifyPlaylists() {
     sel.innerHTML = `<option value="">-- 自動追加しない --</option>` +
       STATE.sp.playlists.map(p => {
         const cnt = p.items?.total ?? p.tracks?.total ?? 0;
-        return `<option value="${escHtml(p.id)}">${escHtml(p.name)} (${cnt})</option>`;
+        const nm = String(p.name || "").length > 26 ? String(p.name).slice(0, 25) + "…" : String(p.name || "");
+        return `<option value="${escHtml(p.id)}">${escHtml(nm)} (${cnt})</option>`;
       }).join("");
     if (STATE.sp.targetPlaylistId) sel.value = STATE.sp.targetPlaylistId;
   } catch (_) {}
@@ -4298,7 +4647,10 @@ function openModal(id) {
   }
 }
 
-function closeModal(id) { $(id).classList.remove("open"); }
+function closeModal(id) {
+  $(id).classList.remove("open");
+  resetMobileViewport();
+}
 
 function renderTasteModal() {
   $("chkExcludeKept").checked = STATE.excludeKept;
@@ -4320,10 +4672,35 @@ function renderTasteModal() {
   renderSonicBars($("tasteSonicBars"), getTasteCentroid());
 }
 
+function getKeptGenreCounts() {
+  const counts = {};
+  for (const t of STATE.tracks) {
+    if (!t.kept || t.dropped) continue;
+    counts[t.subgenre] = (counts[t.subgenre] || 0) + 1;
+  }
+  return Object.entries(counts).sort((a,b) => b[1] - a[1]);
+}
+
 function renderBasketModal() {
+  const allKept = STATE.tracks.filter(t => t.kept && !t.dropped);
+  const gList = getKeptGenreCounts();
+  if (STATE.basketGenre && !gList.some(([g]) => g === STATE.basketGenre)) STATE.basketGenre = "";
+
+  $("basketGenreChips").innerHTML =
+    `<button type="button" class="f-chip ${!STATE.basketGenre ? "active" : ""}" data-bg="">ALL (${allKept.length})</button>` +
+    gList.map(([g, c]) => `<button type="button" class="f-chip ${STATE.basketGenre === g ? "active" : ""}" data-bg="${escHtml(g)}">${escHtml(g.split(" / ")[0])} (${c})</button>`).join("");
+  $("basketGenreChips").querySelectorAll("[data-bg]").forEach(btn => {
+    btn.onclick = () => { STATE.basketGenre = btn.dataset.bg; renderBasketModal(); };
+  });
+
+  $("plActiveStatus").textContent = STATE.playlistMode.active
+    ? `再生中: ${STATE.playlistMode.genre ? STATE.playlistMode.genre.split(" / ")[0] : "ALL"}`
+    : "";
+  $("btnStopKeptPl").classList.toggle("is-hidden", !STATE.playlistMode.active);
+
   const q = normStr($("basketSearch").value);
-  const kept = STATE.tracks
-    .filter(t => t.kept && !t.dropped)
+  const kept = allKept
+    .filter(t => !STATE.basketGenre || t.subgenre === STATE.basketGenre || t.subgenre2 === STATE.basketGenre)
     .sort((a, b) => (b.keptAt || 0) - (a.keptAt || 0))
     .filter(t => !q || normStr(`${t.title} ${t.artist} ${t.subgenre}`).includes(q));
   $("basketModalCnt").textContent = kept.length;
@@ -4333,16 +4710,16 @@ function renderBasketModal() {
       <div class="list-meta" data-playid="${escHtml(t.id)}" style="cursor:pointer">
         <div class="list-t">${escHtml(t.title)}</div>
         <div class="list-a">${escHtml(t.artist)}</div>
-        <div class="list-g">${escHtml(t.subgenre.split(" / ")[0])} // ${escHtml(t.year || "-")}</div>
+        <div class="list-g">${escHtml(t.subgenre.split(" / ")[0])} // ~${t.estBpm || 118}BPM // Q:${t.qualityScore || 45}</div>
       </div>
       <button class="btn-drop" data-unkeep="${escHtml(t.id)}" style="padding:5px 7px;font-size:10px" type="button">解除</button>
     </div>
-  `).join("") : `<div class="mono" style="font-size:11px;color:var(--muted);padding:12px;text-align:center">KEPT済みの曲はありません</div>`;
+  `).join("") : `<div class="mono" style="font-size:11px;color:var(--muted);padding:12px;text-align:center">該当するKEPT曲はありません</div>`;
 
   $("basketList").querySelectorAll("[data-playid]").forEach(el => {
     el.onclick = () => {
       const tr = STATE.tracks.find(x => x.id === el.dataset.playid);
-      if (tr) { closeModal("basketModal"); loadTrack(tr, true); }
+      if (tr) startKeptPlaylist(STATE.basketGenre, "flow", tr);
     };
   });
   $("basketList").querySelectorAll("[data-unkeep]").forEach(btn => {
@@ -4355,9 +4732,199 @@ function renderBasketModal() {
       if (STATE.current?.id === tr.id) updateKeepButtonUI();
       updateHeaderStats();
       renderBasketModal();
+      renderPcSidebar();
       showToast(`KEPT解除: ${tr.title}`);
     };
   });
+}
+
+/* --- PC STUDIO SIDEBAR & PC/SP VIEW SWITCHER & MOBILE VIEWPORT LOCK --- */
+let _baseInnerH = window.innerHeight;
+
+function updateAppHeightVar(force = false) {
+  if (!document.body.classList.contains("view-sp")) {
+    document.documentElement.style.removeProperty("--app-h");
+    return;
+  }
+  const activeTag = document.activeElement?.tagName;
+  const anyModalOpen = !!document.querySelector(".modal.open");
+  // Ignore soft-keyboard vertical collapse while typing in a modal input!
+  if (!force && (anyModalOpen || ["INPUT", "TEXTAREA", "SELECT"].includes(activeTag))) return;
+  const h = Math.round(window.visualViewport?.height || window.innerHeight);
+  if (h > 320) {
+    _baseInnerH = h;
+    document.documentElement.style.setProperty("--app-h", `${h}px`);
+  }
+}
+
+function resetMobileViewport() {
+  if (!document.body.classList.contains("view-sp")) return;
+  try {
+    if (document.activeElement && ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
+      document.activeElement.blur();
+    }
+  } catch (_) {}
+  window.scrollTo(0, 0);
+  setTimeout(() => {
+    window.scrollTo(0, 0);
+    updateAppHeightVar(true);
+  }, 120);
+}
+
+function applyDigViewMode(mode, persist = true) {
+  const m = mode === "pc" ? "pc" : "sp";
+  document.body.classList.toggle("view-pc", m === "pc");
+  document.body.classList.toggle("view-sp", m === "sp");
+  $("btnViewPc").classList.toggle("active", m === "pc");
+  $("btnViewSp").classList.toggle("active", m === "sp");
+  if (persist) {
+    try { localStorage.setItem("dig_view_mode", m); } catch (_) {}
+  }
+  updateAppHeightVar(true);
+  if (m === "pc") renderPcSidebar();
+}
+
+function initDigViewMode() {
+  const saved = localStorage.getItem("dig_view_mode");
+  if (saved === "pc" || saved === "sp") applyDigViewMode(saved, false);
+  else applyDigViewMode(window.innerWidth >= 860 ? "pc" : "sp", false);
+}
+
+function renderPcSidebar() {
+  if (!document.body.classList.contains("view-pc")) return;
+  const body = $("pcSbBody");
+  if (!body) return;
+
+  $("pcSbTabs").querySelectorAll("[data-pcsb]").forEach(b => {
+    b.classList.toggle("active", b.dataset.pcsb === STATE.pcSbTab);
+  });
+
+  if (STATE.pcSbTab === "playlist") {
+    const allKept = STATE.tracks.filter(t => t.kept && !t.dropped);
+    const gList = getKeptGenreCounts();
+    if (STATE.basketGenre && !gList.some(([g]) => g === STATE.basketGenre)) STATE.basketGenre = "";
+    const shown = allKept
+      .filter(t => !STATE.basketGenre || t.subgenre === STATE.basketGenre || t.subgenre2 === STATE.basketGenre)
+      .sort((a, b) => (b.keptAt || 0) - (a.keptAt || 0));
+
+    body.innerHTML = `
+      <div class="l-sec">
+        <div class="l-sec-h"><span>ジャンル別 KEPT プレイリスト</span><span style="color:var(--green)">${shown.length}曲</span></div>
+        <div class="chip-wrap" style="margin-bottom:8px">
+          <button type="button" class="f-chip ${!STATE.basketGenre ? "active" : ""}" data-pcbg="">ALL (${allKept.length})</button>
+          ${gList.map(([g, c]) => `<button type="button" class="f-chip ${STATE.basketGenre === g ? "active" : ""}" data-pcbg="${escHtml(g)}">${escHtml(g.split(" / ")[0])} (${c})</button>`).join("")}
+        </div>
+        <div class="pl-ctrl-bar">
+          <button id="pcPlayKeptFlow" class="btn-g" style="padding:8px 5px" type="button">🌊 FLOW連続再生</button>
+          <button id="pcPlayKeptShuf" class="btn-c" style="padding:8px 5px" type="button">🔀 シャッフル再生</button>
+        </div>
+        ${STATE.playlistMode.active ? `<button id="pcStopPl" class="btn-drop" style="width:100%;margin-top:6px;padding:7px" type="button">■ プレイリスト終了（通常ディグへ）</button>` : ""}
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        ${shown.length ? shown.slice(0, 80).map(t => `
+          <div class="list-item" style="${STATE.current?.id === t.id ? "border-color:var(--yellow);background:#1b1a10" : ""}">
+            <img class="list-thumb" src="${escHtml(t.cover || "")}" alt="">
+            <div class="list-meta" data-pcplay="${escHtml(t.id)}" style="cursor:pointer">
+              <div class="list-t">${escHtml(t.title)}</div>
+              <div class="list-a">${escHtml(t.artist)}</div>
+              <div class="list-g">${escHtml(t.subgenre.split(" / ")[0])} // ~${t.estBpm || 118}BPM // Q:${t.qualityScore || 45}</div>
+            </div>
+            <button class="btn-y" data-pcplay="${escHtml(t.id)}" style="padding:5px 7px;font-size:10px" type="button">▶</button>
+          </div>
+        `).join("") : `<div class="mono" style="color:var(--muted);padding:16px;text-align:center">まだKEPTされた曲がありません（↑ KEEP で追加）</div>`}
+      </div>`;
+
+    body.querySelectorAll("[data-pcbg]").forEach(btn => {
+      btn.onclick = () => { STATE.basketGenre = btn.dataset.pcbg; renderPcSidebar(); };
+    });
+    if ($("pcPlayKeptFlow")) $("pcPlayKeptFlow").onclick = () => startKeptPlaylist(STATE.basketGenre, "flow");
+    if ($("pcPlayKeptShuf")) $("pcPlayKeptShuf").onclick = () => startKeptPlaylist(STATE.basketGenre, "shuffle");
+    if ($("pcStopPl")) $("pcStopPl").onclick = () => stopKeptPlaylist();
+    body.querySelectorAll("[data-pcplay]").forEach(el => {
+      el.onclick = () => {
+        const tr = STATE.tracks.find(x => x.id === el.dataset.pcplay);
+        if (tr) startKeptPlaylist(STATE.basketGenre, "flow", tr);
+      };
+    });
+  } else if (STATE.pcSbTab === "queue") {
+    const hist = [...STATE.history].reverse().slice(0, 12);
+    body.innerHTML = `
+      <div class="l-sec">
+        <div class="l-sec-h"><span>UP NEXT (先読みキュー)</span><button id="pcReshuf" class="btn-dim" style="padding:2px 6px;font-size:9px" type="button">↻ 再抽選</button></div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          ${STATE.upNextQueue.length ? STATE.upNextQueue.map((item, i) => `
+            <div class="list-item">
+              <img class="list-thumb" src="${escHtml(item.tr.cover || "")}" alt="">
+              <div class="list-meta" data-pcq="${i}" style="cursor:pointer">
+                <div class="list-t">${i + 1}. ${escHtml(item.tr.title)}</div>
+                <div class="list-a">${escHtml(item.tr.artist)}</div>
+                <div class="list-g">${escHtml(item.flowInfo?.label || `MATCH ${item.tasteInfo?.score || 50}%`)} // ~${item.tr.estBpm || 118}BPM</div>
+              </div>
+              <button class="btn-y" data-pcq="${i}" style="padding:5px 7px;font-size:10px" type="button">▶</button>
+            </div>
+          `).join("") : `<div class="mono" style="color:var(--muted)">候補なし</div>`}
+        </div>
+      </div>
+      <div class="l-sec">
+        <div class="l-sec-h"><span>直近の試聴履歴</span><span>${hist.length}件</span></div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          ${hist.length ? hist.map(t => `
+            <div class="list-item">
+              <img class="list-thumb" src="${escHtml(t.cover || "")}" alt="">
+              <div class="list-meta" data-pch="${escHtml(t.id)}" style="cursor:pointer">
+                <div class="list-t">${t.dropped ? "[DROP] " : (t.kept ? "★ " : "")}${escHtml(t.title)}</div>
+                <div class="list-a">${escHtml(t.artist)}</div>
+              </div>
+              <button class="${t.dropped ? "btn-g" : "btn-dim"}" data-pch="${escHtml(t.id)}" style="padding:4px 7px;font-size:9.5px" type="button">${t.dropped ? "復活" : "▶"}</button>
+            </div>
+          `).join("") : `<div class="mono" style="color:var(--muted)">履歴はまだありません</div>`}
+        </div>
+      </div>`;
+    if ($("pcReshuf")) $("pcReshuf").onclick = () => { buildUpNextQueue(5); updateHeaderStats(); renderPcSidebar(); };
+    body.querySelectorAll("[data-pcq]").forEach(el => {
+      el.onclick = () => {
+        const picked = STATE.upNextQueue.splice(Number(el.dataset.pcq), 1)[0];
+        if (picked) loadTrack(picked, true);
+      };
+    });
+    body.querySelectorAll("[data-pch]").forEach(el => {
+      el.onclick = async () => {
+        const tr = STATE.tracks.find(x => x.id === el.dataset.pch);
+        if (!tr) return;
+        if (tr.dropped) { tr.dropped = false; applyTasteDelta(STATE.taste, tr, +1.1); await dbPut(STATE.db, "tracks", tr); }
+        loadTrack({ tr, _fromPrev: true }, true);
+      };
+    });
+  } else {
+    const tr = STATE.current;
+    if (!tr) {
+      body.innerHTML = `<div class="mono" style="color:var(--muted);padding:16px">曲を選択すると音響プロファイルと背景が表示されます。</div>`;
+      return;
+    }
+    const comp = engine.calcCompensation(tr);
+    body.innerHTML = `
+      <div class="l-sec">
+        <div class="l-sec-h"><span>NOW PLAYING SPEC</span><span style="color:var(--yellow)">INDIE Q: ${tr.qualityScore || 45}/98</span></div>
+        <div class="l-text mono" style="font-size:11px;line-height:1.7">
+          GENRE: ${escHtml(tr.subgenre)}${tr.subgenre2 ? ` + ${escHtml(tr.subgenre2)}` : ""}<br>
+          TEMPO: ~${tr.estBpm || 118} BPM // LUFS: ${comp.estLufs} (${comp.gainDb.toFixed(1)}dB)<br>
+          ALBUM: ${escHtml(tr.album || "-")} (${escHtml(tr.year || "-")})<br>
+          ROUTE: ${escHtml(tr.route || "-")}
+        </div>
+        <div class="sonic-bars" id="pcSonicBars"></div>
+        <div class="l-tags">${(tr.tags || []).map(tg => `<span class="l-tag">#${escHtml(tg)}</span>`).join("")}</div>
+      </div>
+      <div class="l-sec">
+        <div class="l-sec-h"><span>クイックアクション</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+          <button id="pcOpenLiner" class="btn-y" style="padding:8px" type="button">↻ ライナー＆歌詞を開く</button>
+          <button id="pcChainDig" class="btn-o" style="padding:8px" type="button">⚡ この文脈を芋づる掘り</button>
+        </div>
+      </div>`;
+    renderSonicBars($("pcSonicBars"), tr.sonicVec || [0.5,0.5,0.5,0.5,0.5]);
+    if ($("pcOpenLiner")) $("pcOpenLiner").onclick = () => openLinerNotes();
+    if ($("pcChainDig")) $("pcChainDig").onclick = () => { $("digKeyword").value = tr.artist; selectDigMode("chain"); openModal("autoDigModal"); };
+  }
 }
 
 function renderFilterModal() {
@@ -4750,6 +5317,28 @@ function wireEvents() {
   document.querySelectorAll(".modal").forEach(m => {
     m.addEventListener("click", (e) => { if (e.target === m) m.classList.remove("open"); });
   });
+
+  // PC / SP View Switcher + Mobile Viewport Guard
+  $("btnViewPc").onclick = () => { applyDigViewMode("pc", true); showToast("PCスタジオ版に切り替えました", 1500); };
+  $("btnViewSp").onclick = () => { applyDigViewMode("sp", true); showToast("スマホ版に切り替えました", 1500); };
+  window.addEventListener("orientationchange", () => setTimeout(() => resetMobileViewport(), 250));
+  window.addEventListener("resize", () => updateAppHeightVar(false));
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", () => {
+      if (!document.querySelector(".modal.open")) updateAppHeightVar(false);
+    });
+  }
+
+  // PC Sidebar Tabs
+  $("pcSbTabs").querySelectorAll("[data-pcsb]").forEach(b => {
+    b.onclick = () => { STATE.pcSbTab = b.dataset.pcsb; renderPcSidebar(); };
+  });
+
+  // KEPT Playlist Mode controls
+  $("btnPlayKeptFlow").onclick = () => startKeptPlaylist(STATE.basketGenre, "flow");
+  $("btnPlayKeptShuffle").onclick = () => startKeptPlaylist(STATE.basketGenre, "shuffle");
+  $("btnStopKeptPl").onclick = () => { stopKeptPlaylist(); renderBasketModal(); };
+  $("btnPlModePill").onclick = () => stopKeptPlaylist();
 
   // Header & Nav
   $("stockPill").onclick = () => openModal("stockModal");
@@ -5158,6 +5747,7 @@ function wireEvents() {
    ========================================================================= */
 
 async function init() {
+  initDigViewMode();
   loadPrefs();
   loadSpotifyStorage();
   wireEvents();
@@ -5194,10 +5784,10 @@ async function init() {
   rows = await deduplicateTracksInDB(STATE.db, rows);
   const removedDups = beforeDedup - rows.length;
   // Ensure every loaded track has upgraded precision subgenre & sonicVec
-  const reclassV3Done = await dbGetMeta(STATE.db, "reclassified_v3", false);
+  const reclassV4Done = await dbGetMeta(STATE.db, "reclassified_v4", false);
   let needsSave = false;
   rows = rows.map(r => {
-    if (!reclassV3Done || !r.subgenre || r.subgenre === "VOCALOID / NET-POP" || !Array.isArray(r.sonicVec) || typeof r.qualityScore !== "number") {
+    if (!reclassV4Done || !r.subgenre || !r.estBpm || r.subgenre === "VOCALOID / NET-POP" || !Array.isArray(r.sonicVec) || typeof r.qualityScore !== "number") {
       needsSave = true;
       return enrichTrack(r);
     }
@@ -5205,7 +5795,7 @@ async function init() {
   });
   if (needsSave && rows.length) {
     await dbPutMany(STATE.db, "tracks", rows);
-    await dbSetMeta(STATE.db, "reclassified_v3", true);
+    await dbSetMeta(STATE.db, "reclassified_v4", true);
   }
 
   STATE.tracks = rows;
