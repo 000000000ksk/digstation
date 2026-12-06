@@ -288,8 +288,8 @@ header {
 
 /* PLAYER DOCK */
 .player-dock {
-  flex-shrink: 0; padding: 5px 8px 6px; background: var(--panel);
-  border-top: var(--border); display: flex; flex-direction: column; gap: 5px;
+  flex-shrink: 0; padding: 5px 8px max(12px, calc(env(safe-area-inset-bottom) + 8px)); background: var(--panel);
+  border-top: var(--border); display: flex; flex-direction: column; gap: 6px;
 }
 .play-row {
   display: flex; align-items: center; gap: 6px;
@@ -340,22 +340,24 @@ header {
 }
 .action-row button { padding: 9px 4px; font-size: 11px; }
 
-/* CHAOS SLIDER */
+/* CHAOS SLIDER (Placed above action buttons for easy thumb reach & zero cut-off) */
 .chaos-wrap {
-  display: flex; flex-direction: column; gap: 2px; padding-top: 2px;
+  display: flex; flex-direction: column; gap: 3px;
+  padding: 5px 7px 6px; background: #0d0d11; border: 1px solid #27272a;
 }
 .chaos-labels {
   display: flex; justify-content: space-between; font-family: var(--mono); font-size: 9.5px;
 }
 .chaos-labels .mid { color: var(--orange); font-weight: 800; }
 input[type="range"].chaos-slider {
-  -webkit-appearance: none; appearance: none; width: 100%; height: 6px;
+  -webkit-appearance: none; appearance: none; width: 100%; height: 9px;
   background: linear-gradient(90deg, var(--green) 0%, var(--yellow) 48%, var(--red) 100%);
-  border: 1px solid #000; outline: none; margin: 2px 0;
+  border: 1px solid #000; outline: none; margin: 3px 0; touch-action: none;
 }
 input[type="range"].chaos-slider::-webkit-slider-thumb {
-  -webkit-appearance: none; appearance: none; width: 18px; height: 18px;
+  -webkit-appearance: none; appearance: none; width: 22px; height: 22px;
   background: #fff; border: 2px solid #000; cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.65);
 }
 
 /* MODALS */
@@ -544,7 +546,7 @@ input[type="text"]:focus, select:focus, textarea:focus { border-color: var(--yel
   <section class="player-dock">
     <div class="play-row">
       <button id="btnPlay" class="btn-y btn-play" type="button">▶ PLAY</button>
-      <button id="btnLoop" class="btn-dim btn-loop" type="button" title="リピート再生">↻</button>
+      <button id="btnLoop" class="btn-dim btn-loop on" type="button" title="ループ再生 ON/OFF">↻ LOOP</button>
       <div class="seek-wrap" id="seekWrap">
         <div class="seek-bg">
           <div class="seek-fill" id="seekFill"></div>
@@ -566,13 +568,6 @@ input[type="text"]:focus, select:focus, textarea:focus { border-color: var(--yel
       <a href="#" target="_blank" rel="noopener" class="open-sp-link" id="openSpQuick">SPOTIFY ↗</a>
     </div>
 
-    <div class="action-row">
-      <button id="btnSkip" class="btn-r" type="button">← SKIP</button>
-      <button id="btnDrop" class="btn-drop" type="button">↓ DROP</button>
-      <button id="btnKeep" class="btn-y" type="button">↑ KEEP</button>
-      <button id="btnNext" type="button">→ NEXT</button>
-    </div>
-
     <div class="chaos-wrap">
       <div class="chaos-labels">
         <span style="color:var(--green)">PURE SYNC (0%)</span>
@@ -580,6 +575,13 @@ input[type="text"]:focus, select:focus, textarea:focus { border-color: var(--yel
         <span style="color:var(--red)">INDIE CHAOS (100%)</span>
       </div>
       <input type="range" id="chaosSlider" class="chaos-slider" min="0" max="100" value="45">
+    </div>
+
+    <div class="action-row">
+      <button id="btnSkip" class="btn-r" type="button">← SKIP</button>
+      <button id="btnDrop" class="btn-drop" type="button">↓ DROP</button>
+      <button id="btnKeep" class="btn-y" type="button">↑ KEEP</button>
+      <button id="btnNext" type="button">→ NEXT</button>
     </div>
   </section>
 </div>
@@ -1126,6 +1128,7 @@ class SmartAudioEngine {
   constructor() {
     this.audio = new Audio();
     this.audio.preload = "auto";
+    this.audio.loop = true;
     this.ctx = null;
     this.source = null;
     this.hpf = null;
@@ -1556,6 +1559,7 @@ const STATE = {
   recentArtists: [],
   recentEnergies: [],
   chaos: 45,
+  loopMode: true,
   flowMode: true,
   excludeKept: true,
   autoHook: false,
@@ -2027,7 +2031,14 @@ function bindAudioEvents() {
   });
 
   a.addEventListener("ended", () => {
-    if (!a.loop) goNext(true);
+    if (STATE.loopMode || a.loop) {
+      try {
+        a.currentTime = STATE.autoHook ? (STATE.currentPeakSec || 0) : 0;
+        a.play().catch(() => {});
+      } catch (_) {}
+    } else {
+      goNext(true);
+    }
   });
 
   a.addEventListener("error", () => {
@@ -2066,6 +2077,7 @@ async function startTrackAudio(tr, autoPlay) {
   }
 
   const a = engine.audio;
+  a.loop = !!STATE.loopMode;
   a.pause();
   a.src = url;
   a.load();
@@ -2893,6 +2905,7 @@ function selectDigMode(mode) {
 function savePrefs() {
   localStorage.setItem("dig_prefs_v2", JSON.stringify({
     chaos: STATE.chaos,
+    loopMode: STATE.loopMode,
     flowMode: STATE.flowMode,
     excludeKept: STATE.excludeKept,
     autoHook: STATE.autoHook,
@@ -2905,6 +2918,7 @@ function loadPrefs() {
   try {
     const p = JSON.parse(localStorage.getItem("dig_prefs_v2") || "{}");
     if (typeof p.chaos === "number") STATE.chaos = p.chaos;
+    if (typeof p.loopMode === "boolean") STATE.loopMode = p.loopMode;
     if (typeof p.flowMode === "boolean") STATE.flowMode = p.flowMode;
     if (typeof p.excludeKept === "boolean") STATE.excludeKept = p.excludeKept;
     if (typeof p.autoHook === "boolean") STATE.autoHook = p.autoHook;
@@ -2912,6 +2926,9 @@ function loadPrefs() {
     if (typeof p.filterMinQuality === "number") STATE.filterMinQuality = p.filterMinQuality;
   } catch (_) {}
   $("chaosSlider").value = STATE.chaos;
+  engine.audio.loop = STATE.loopMode;
+  $("btnLoop").classList.toggle("on", STATE.loopMode);
+  $("btnLoop").textContent = STATE.loopMode ? "↻ LOOP" : "→ AUTO";
   engine.setNormalizer(STATE.normEnabled);
 }
 
@@ -3047,8 +3064,12 @@ function wireEvents() {
   };
 
   $("btnLoop").onclick = () => {
-    engine.audio.loop = !engine.audio.loop;
-    $("btnLoop").classList.toggle("on", engine.audio.loop);
+    STATE.loopMode = !STATE.loopMode;
+    engine.audio.loop = STATE.loopMode;
+    $("btnLoop").classList.toggle("on", STATE.loopMode);
+    $("btnLoop").textContent = STATE.loopMode ? "↻ LOOP" : "→ AUTO";
+    savePrefs();
+    showToast(STATE.loopMode ? "↻ ループ再生 ON（同じ曲を繰り返し再生）" : "→ 自動次曲 ON（終了後に次の曲へ）");
   };
 
   // Jump buttons (0s / 8s / サビ)

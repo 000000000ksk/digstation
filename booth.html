@@ -13,6 +13,7 @@
   --paper-card: #f8f5ee;
   --paper-pop: #ece3d0;
   --paper-kraft: #e4dccb;
+  --paper-ai: #f2efe4;
   --ink: #22201d;
   --ink-soft: #59554d;
   --ink-faint: #8f897d;
@@ -20,6 +21,7 @@
   --rule-dark: #2c2925;
   --sage: #4a5a44;
   --rust: #b5412a;
+  --indigo: #334e68;
   --serif: "Shippori Mincho", "Yu Mincho", "Hiragino Mincho ProN", Georgia, serif;
   --sans: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -48,7 +50,7 @@ body::before {
   padding-top: env(safe-area-inset-top);
 }
 .topbar-inner {
-  max-width: 1140px; margin: 0 auto; padding: 9px 12px;
+  max-width: 1140px; margin: 0 auto; padding: 8px 12px;
   display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
 }
 .brand-wrap { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
@@ -58,8 +60,8 @@ body::before {
 
 button, .btn-link {
   appearance: none; background: var(--paper-card); color: var(--ink);
-  border: 1px solid var(--rule-dark); padding: 6px 9px;
-  font-family: var(--mono); font-size: 10.5px; font-weight: 600;
+  border: 1px solid var(--rule-dark); padding: 6px 8px;
+  font-family: var(--mono); font-size: 10px; font-weight: 600;
   letter-spacing: 0.02em; cursor: pointer; text-decoration: none;
   display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;
 }
@@ -69,10 +71,12 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .btn-sage:hover { background: #384633; color: #fff; }
 .btn-rust { background: var(--rust); color: #f8f5ee; border-color: var(--rust); }
 .btn-rust:hover { background: #943320; color: #fff; }
+.btn-indigo { background: var(--indigo); color: #f8f5ee; border-color: var(--indigo); }
+.btn-indigo:hover { background: #243b53; color: #fff; }
 .btn-ghost { background: transparent; border-color: var(--rule); color: var(--ink-soft); }
 .btn-ghost:hover { border-color: var(--rule-dark); background: transparent; color: var(--ink); }
 
-.container { max-width: 1140px; margin: 0 auto; padding: 16px 12px 76px; }
+.container { max-width: 1140px; margin: 0 auto; padding: 15px 12px 76px; }
 
 /* DESK */
 .desk {
@@ -91,11 +95,11 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .desk-tab.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 
 .search-row { display: flex; gap: 6px; flex-wrap: wrap; }
-input[type="text"], select, textarea {
+input[type="text"], input[type="password"], select, textarea {
   background: var(--paper); color: var(--ink); border: 1px solid var(--rule-dark);
   padding: 8px 10px; font-size: 13px; font-family: var(--sans); outline: none;
 }
-input[type="text"]:focus, select:focus, textarea:focus { border-color: var(--rust); background: #fffdf9; }
+input[type="text"]:focus, input[type="password"]:focus, select:focus, textarea:focus { border-color: var(--rust); background: #fffdf9; }
 .search-row input[type="text"] { flex: 1; min-width: 190px; }
 
 .mode-pills { display: flex; gap: 5px; margin-top: 9px; flex-wrap: wrap; align-items: center; }
@@ -159,12 +163,12 @@ input[type="text"]:focus, select:focus, textarea:focus { border-color: var(--rus
 .detail-album { font-family: var(--mono); font-size: 10.5px; color: var(--ink-soft); margin-bottom: 10px; line-height: 1.45; }
 .hero-btns { display: flex; gap: 6px; flex-wrap: wrap; }
 
-/* LISTEN STRIP WITH HOOK & NORM */
+/* LISTEN STRIP WITH LOOP, HOOK & NORM */
 .listen-strip {
   margin-top: 12px; padding: 9px 10px; background: var(--paper); border: 1px solid var(--rule-dark);
   display: flex; flex-direction: column; gap: 7px;
 }
-.listen-row { display: flex; align-items: center; gap: 8px; }
+.listen-row { display: flex; align-items: center; gap: 7px; }
 .seek-wrap { flex: 1; height: 22px; display: flex; align-items: center; cursor: pointer; touch-action: none; }
 .seek-bar { width: 100%; height: 10px; background: var(--paper-kraft); border: 1px solid var(--rule-dark); position: relative; }
 .seek-fill { height: 100%; width: 0%; background: var(--ink); pointer-events: none; }
@@ -174,21 +178,57 @@ input[type="text"]:focus, select:focus, textarea:focus { border-color: var(--rus
 .mini-ctrl.on { border-color: var(--sage); background: var(--sage); color: #fff; }
 .mini-ctrl.rust-on { border-color: var(--rust); background: var(--rust); color: #fff; }
 
-.staff-pop {
+/* AI CURATOR & STAFF POP CARD */
+.ai-liner-card {
   margin-top: 14px; background: var(--paper-pop); border: 1px solid var(--rule-dark);
-  border-left: 5px solid var(--rust); padding: 13px 14px;
+  border-left: 5px solid var(--indigo); padding: 13px 14px;
 }
-.staff-pop-head {
-  font-family: var(--mono); font-size: 9.5px; font-weight: 600; color: var(--rust);
-  margin-bottom: 7px; padding-bottom: 5px; border-bottom: 1px dashed var(--rule);
-  display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+.ai-liner-head {
+  font-family: var(--mono); font-size: 9.5px; font-weight: 600; color: var(--indigo);
+  margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px dashed var(--rule);
+  display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
 }
-.staff-pop-body { font-family: var(--serif); font-size: 13.5px; line-height: 1.78; color: var(--ink); }
+.ai-section { margin-top: 9px; }
+.ai-section:first-of-type { margin-top: 0; }
+.ai-sec-label { font-family: var(--mono); font-size: 9px; font-weight: 600; color: var(--rust); letter-spacing: 0.06em; margin-bottom: 3px; }
+.ai-pop-text { font-family: var(--serif); font-size: 13.5px; line-height: 1.78; color: var(--ink); }
+.ai-tip-text { font-size: 12px; line-height: 1.72; color: var(--ink-soft); }
 
-.trivia-card { margin-top: 12px; background: #f4f1e8; border: 1px dashed var(--sage); padding: 12px 13px; }
-.trivia-kicker { font-family: var(--mono); font-size: 9px; font-weight: 600; color: var(--sage); margin-bottom: 3px; }
-.trivia-title { font-family: var(--serif); font-size: 14px; font-weight: 700; margin-bottom: 5px; }
-.trivia-body { font-size: 12px; line-height: 1.7; color: var(--ink-soft); }
+/* REAL CRITIC & ARCHIVE SECTION */
+.critic-card {
+  margin-top: 12px; background: #f4f1e8; border: 1px solid var(--rule-dark);
+  border-left: 4px solid var(--sage); padding: 12px 13px;
+}
+.critic-head {
+  font-family: var(--mono); font-size: 9.5px; font-weight: 600; color: var(--sage);
+  margin-bottom: 7px; padding-bottom: 5px; border-bottom: 1px dashed var(--rule);
+  display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
+}
+.critic-links { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 9px; }
+.critic-pill {
+  font-family: var(--mono); font-size: 9.5px; font-weight: 600;
+  padding: 4px 8px; border: 1px solid var(--rule-dark); background: var(--paper-card);
+  color: var(--ink); text-decoration: none;
+}
+.critic-pill:hover { background: var(--ink); color: var(--paper); }
+.critic-pill.pf { border-color: #b5412a; color: #b5412a; }
+.critic-pill.rym { border-color: #2c5282; color: #2c5282; }
+.critic-pill.jp { border-color: #4a5a44; color: #4a5a44; }
+.critic-pill.gear { border-color: #744210; color: #744210; }
+
+.thread-list { display: flex; flex-direction: column; gap: 5px; margin-top: 6px; }
+.thread-item {
+  display: block; padding: 6px 8px; background: var(--paper-card);
+  border: 1px solid var(--rule); text-decoration: none; color: var(--ink);
+  font-size: 11.5px; line-height: 1.45;
+}
+.thread-item:hover { border-color: var(--rule-dark); background: #fffdf8; }
+.thread-meta { font-family: var(--mono); font-size: 9px; color: var(--ink-faint); margin-top: 2px; }
+
+.wiki-deep-quote {
+  margin-top: 8px; padding: 8px 10px; background: rgba(248,245,238,0.85);
+  border-left: 2px solid var(--rust); font-size: 12px; line-height: 1.7; color: var(--ink-soft);
+}
 
 .liner-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
 @media (max-width: 640px) { .liner-grid { grid-template-columns: 1fr; } }
@@ -211,7 +251,7 @@ input[type="text"]:focus, select:focus, textarea:focus { border-color: var(--rus
 
 .ext-row { margin-top: 14px; padding-top: 10px; border-top: 1px dashed var(--rule); display: flex; gap: 6px; flex-wrap: wrap; }
 
-/* SLIM COLLAPSIBLE TRAY BAR (Mobile friendly!) */
+/* SLIM COLLAPSIBLE TRAY BAR */
 .tray-bar {
   position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
   background: var(--ink); color: var(--paper); border-top: 2px solid var(--rust);
@@ -250,6 +290,11 @@ input[type="text"]:focus, select:focus, textarea:focus { border-color: var(--rus
   display: flex; justify-content: space-between; align-items: center; gap: 8px;
 }
 
+.toggle-line {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px; background: var(--paper); border: 1px solid var(--rule);
+}
+
 .toast {
   position: fixed; bottom: 56px; left: 50%; transform: translateX(-50%);
   background: var(--ink); color: var(--paper); border: 1px solid var(--rust);
@@ -264,10 +309,11 @@ input[type="text"]:focus, select:focus, textarea:focus { border-color: var(--rus
   <div class="topbar-inner">
     <div class="brand-wrap">
       <h1 class="brand-title">LINER BOOTH</h1>
-      <span class="brand-sub">LISTENING ROOM &amp; STAFF POP</span>
+      <span class="brand-sub">AI LINER &amp; CRITIC ARCHIVE</span>
     </div>
     <div class="top-actions">
       <a href="./index.html" class="btn-link btn-ghost">← DIGSTATION</a>
+      <button id="btnOpenAi" class="btn-indigo" type="button">✦ AI: OFF</button>
       <button id="btnOpenImport" type="button">+JSON</button>
       <button id="btnOpenSp" class="btn-sage" type="button">SP: OFF</button>
     </div>
@@ -347,9 +393,9 @@ input[type="text"]:focus, select:focus, textarea:focus { border-color: var(--rus
     <article class="detail-panel" id="detailPanel">
       <div style="padding:32px 10px;text-align:center;color:var(--ink-soft)">
         <div class="mono" style="font-size:9.5px;letter-spacing:0.14em;margin-bottom:8px">LINER BOOTH // CATALOGUE 000</div>
-        <div class="serif" style="font-size:19px;color:var(--ink);margin-bottom:9px">静かな試聴室と、手書きPOPの棚</div>
-        <div style="font-size:12px;line-height:1.8;max-width:440px;margin:0 auto">
-          左の棚から1枚選ぶと、音圧均一化＆サビジャンプ対応の試聴プレイヤーとともに、Wikipedia解説・MusicBrainzメンバークレジット・楽器/録音小話POP・関連アルバムが開きます。
+        <div class="serif" style="font-size:19px;color:var(--ink);margin-bottom:9px">静かな試聴室と、AIライナー＆音楽批評の棚</div>
+        <div style="font-size:12px;line-height:1.8;max-width:460px;margin:0 auto">
+          左の棚から1枚選ぶと、無料Gemini APIによる「その曲専用の手書きバイヤーPOP＆機材/録音Tips」と、Wikipedia深掘り・MusicBrainz制作クレジット・実在の音楽批評サイト（Pitchfork / RYM / Mikiki / ele-king / Equipboard）＆Reddit議論スレッドが開きます。
         </div>
       </div>
     </article>
@@ -373,6 +419,47 @@ input[type="text"]:focus, select:focus, textarea:focus { border-color: var(--rus
     <button id="btnExportAll" type="button">棚すべてをJSON出力</button>
     <button id="btnCreateSpPl" class="btn-rust" type="button">Spotifyプレイリスト作成</button>
     <button id="btnClearPicked" class="btn-dark" type="button">PICK解除</button>
+  </div>
+</div>
+
+<!-- MODAL: AI (GEMINI FREE TIER) SETTINGS -->
+<div class="modal" id="aiModal">
+  <div class="m-box">
+    <div class="m-head">
+      <span>✦ AI LINER &amp; TIPS 設定 (Gemini 無料枠対応)</span>
+      <button data-close="aiModal" type="button">✕</button>
+    </div>
+    <div class="m-body">
+      <div style="line-height:1.6;color:var(--ink-soft)">
+        Google AI Studio の無料 API Key を登録すると、曲を選ぶたびに<strong>その曲専用のバイヤーPOP・楽器/録音Tips・批評的文脈・次に掘るべき盤</strong>をリアルタイム生成します。<br>
+        ※キーはこの端末のブラウザ内（localStorage）だけに保存され、GoogleのAPI以外へは送信されません。
+      </div>
+      <div>
+        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="btn-link btn-indigo" style="width:100%">Google AI Studio で無料APIキーを取得 ↗</a>
+      </div>
+      <div class="mono" style="font-size:10px;color:var(--ink-soft)">Gemini API Key (AIza...):</div>
+      <input type="password" id="aiApiKey" class="mono" placeholder="AIzaSy...">
+
+      <div class="mono" style="font-size:10px;color:var(--ink-soft)">使用モデル（無料枠対応）:</div>
+      <select id="aiModel">
+        <option value="gemini-2.5-flash" selected>gemini-2.5-flash（推奨・高精度＆無料枠）</option>
+        <option value="gemini-2.0-flash">gemini-2.0-flash（軽量・高速）</option>
+      </select>
+
+      <div class="toggle-line">
+        <div>
+          <strong style="font-size:11.5px">曲を選ぶたびに自動でAIライナー生成</strong>
+          <div style="font-size:10px;color:var(--ink-soft)">OFFの場合は詳細画面の「✦ AI生成」ボタンを押した時だけ生成</div>
+        </div>
+        <input type="checkbox" id="chkAiAuto" checked style="width:18px;height:18px">
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        <button id="btnSaveAi" class="btn-sage" type="button">保存して有効化</button>
+        <button id="btnClearAi" class="btn-rust" type="button">キーを削除</button>
+      </div>
+      <div id="aiStatusTxt" class="mono" style="font-size:10px;color:var(--ink-soft)">未設定（未設定時はWikipedia深掘り＋実在批評アーカイブのみ動作します）</div>
+    </div>
   </div>
 </div>
 
@@ -426,7 +513,7 @@ input[type="text"]:focus, select:focus, textarea:focus { border-color: var(--rus
 "use strict";
 
 /* =========================================================================
-   1. PRECISION SUBGENRE + QUALITY FILTER + GEAR/RECORDING ZINE
+   1. PRECISION SUBGENRE + QUALITY FILTER + FALLBACK ZINE
    ========================================================================= */
 
 const SUBGENRES = {
@@ -502,13 +589,13 @@ const ZINE_CARDS = [
   {
     kicker: "DRUM & RHYTHM // 02",
     title: "キックとベースが『語り合う』4つ打ちの秘密",
-    body: "踊れるのに聴き疲れしないトラックは、バスドラム（低い芯）とベースラインが同じ瞬間にぶつからず、16分音符単位で隙間を譲り合っています。サカナクションやUKジャズの気持ちよさは、この『鳴っていない隙間』の設計にあります。",
+    body: "踊れるのに聴き疲れしないトラックは、バスドラムとベースラインが同じ瞬間にぶつからず、16分音符単位で隙間を譲り合っています。サカナクションやUKジャズの気持ちよさは、この『鳴っていない隙間』の設計にあります。",
     query: "サカナクション"
   },
   {
     kicker: "STUDIO TECHNIQUE // 03",
     title: "部屋の鳴りを録る『ルームマイク』と生音インディー",
-    body: "toeや羊文学のようなバンドサウンドが立体的に聴こえるのは、楽器の目の前に立てるマイクだけでなく、数メートル離れた位置に『部屋の反響音』を拾うルームマイクを混ぜているから。スピーカーの奥に実際の部屋の奥行きが現れます。",
+    body: "toeや羊文学のようなバンドサウンドが立体的に聴こえるのは、楽器の目の前に立てるマイクだけでなく、数メートル離れた位置に『部屋の反響音』を拾うルームマイクを混ぜているから。スピーカーの奥に部屋の奥行きが現れます。",
     query: "toe"
   },
   {
@@ -572,29 +659,19 @@ function classifyBoothTrack(t) {
   return { subgenre: best, energy, qualityScore: q };
 }
 
-function pickTriviaForTrack(tr) {
-  const g = tr.subgenre || "";
-  if (g.includes("MATH") || g.includes("POST-ROCK")) return ZINE_CARDS[2];
-  if (g.includes("SHOEGAZE")) return ZINE_CARDS[3];
-  if (g.includes("JAZZ") || g.includes("NEO-SOUL")) return ZINE_CARDS[0];
-  if (g.includes("CITY POP")) return ZINE_CARDS[6];
-  if (g.includes("HIPHOP")) return ZINE_CARDS[4];
-  if (g.includes("SOUNDTRACK")) return ZINE_CARDS[7];
-  if (g.includes("J-INDIE")) return ZINE_CARDS[1];
-  return ZINE_CARDS[Math.abs(tr.title.length + tr.artist.length) % ZINE_CARDS.length];
-}
-
 /* =========================================================================
-   2. SAFE AUDIO PLAYER (LOUDNESS NORM + HOOK JUMP + DRAG SEEK)
+   2. SAFE AUDIO PLAYER (LOOP DEFAULT ON + LOUDNESS NORM + HOOK JUMP)
    ========================================================================= */
 
 const AUDIO = {
   el: new Audio(),
+  loopOn: true,
   normOn: true,
   autoHook: false,
   current: null,
   peakSec: 13
 };
+AUDIO.el.loop = true;
 
 function applyBoothVolume(tr, fade = false) {
   const energy = tr?.energy ?? 0.58;
@@ -611,7 +688,7 @@ function applyBoothVolume(tr, fade = false) {
 }
 
 /* =========================================================================
-   3. STATE & STORAGE
+   3. STATE & STORAGE (INCLUDING GEMINI AI SETTINGS & CACHE)
    ========================================================================= */
 
 const STATE = {
@@ -620,7 +697,8 @@ const STATE = {
   selectedId: null,
   mode: "context",
   srcFilter: "all",
-  sp: { clientId: "", accessToken: "", refreshToken: "", expiresAt: 0 }
+  sp: { clientId: "", accessToken: "", refreshToken: "", expiresAt: 0 },
+  ai: { apiKey: "", model: "gemini-2.5-flash", auto: true, cache: {} }
 };
 
 const $ = (id) => document.getElementById(id);
@@ -649,13 +727,235 @@ function loadBoothState() {
   } catch (_) {}
 }
 
+function loadAiConfig() {
+  STATE.ai.apiKey = localStorage.getItem("booth_gemini_key") || "";
+  STATE.ai.model = localStorage.getItem("booth_gemini_model") || "gemini-2.5-flash";
+  STATE.ai.auto = localStorage.getItem("booth_gemini_auto") !== "0";
+  try {
+    STATE.ai.cache = JSON.parse(localStorage.getItem("booth_gemini_cache_v1") || "{}");
+  } catch (_) { STATE.ai.cache = {}; }
+  updateAiUI();
+}
+
+function saveAiConfig() {
+  localStorage.setItem("booth_gemini_key", STATE.ai.apiKey);
+  localStorage.setItem("booth_gemini_model", STATE.ai.model);
+  localStorage.setItem("booth_gemini_auto", STATE.ai.auto ? "1" : "0");
+  updateAiUI();
+}
+
+function saveAiCache() {
+  try {
+    const keys = Object.keys(STATE.ai.cache);
+    if (keys.length > 80) {
+      for (const k of keys.slice(0, keys.length - 80)) delete STATE.ai.cache[k];
+    }
+    localStorage.setItem("booth_gemini_cache_v1", JSON.stringify(STATE.ai.cache));
+  } catch (_) {}
+}
+
+function updateAiUI() {
+  const on = !!STATE.ai.apiKey;
+  $("btnOpenAi").textContent = on ? "✦ AI: ON" : "✦ AI: OFF";
+  $("btnOpenAi").className = on ? "btn-indigo" : "btn-ghost";
+  $("aiStatusTxt").textContent = on
+    ? `有効 (${STATE.ai.model} / 自動生成: ${STATE.ai.auto ? "ON" : "OFF"})`
+    : "未設定（無料APIキーを入れると曲ごとのAIバイヤーPOP＆機材Tipsが自動生成されます）";
+}
+
 function formatTime(sec) {
   if (!isFinite(sec) || sec < 0) return "00:00";
   return `${String(Math.floor(sec/60)).padStart(2,"0")}:${String(Math.floor(sec%60)).padStart(2,"0")}`;
 }
 
 /* =========================================================================
-   4. RENDERING SHELF & DETAIL
+   4. GEMINI FREE-TIER AI LINER & REAL CRITIC / WIKI DEEP EXTRACTOR
+   ========================================================================= */
+
+async function generateGeminiLiner(tr, wikiContext, mbContext, forceRefresh = false) {
+  const key = STATE.ai.apiKey;
+  if (!key) return null;
+  const cacheKey = tr.id;
+  if (!forceRefresh && STATE.ai.cache[cacheKey]) return STATE.ai.cache[cacheKey];
+
+  const prompt = `あなたはタワーレコードの名物インディー担当バイヤー兼、音楽専門誌の編集者です。
+以下の楽曲について、聴き手が音楽をより深く味わえる「手書き試聴機POP」と「楽器・録音・アレンジの着目点」「音楽史・批評的文脈」を日本語で作成してください。
+不確かな事実や架空のエピソードは絶対に捏造せず、既知の音楽的特徴・背景・提供情報に基づいて的確かつ熱量のある文章にしてください。
+
+【対象楽曲】
+- 曲名: ${tr.title}
+- アーティスト: ${tr.artist}
+- アルバム: ${tr.album || "不明"} (${tr.year || "年代不明"})
+- サブジャンル: ${tr.subgenre}
+- Wikipedia参考情報: ${(wikiContext?.summary || "なし").slice(0, 320)}
+- メンバー/タグ参考: ${(mbContext?.text || "なし").slice(0, 220)}
+
+必ず以下のJSON形式のみを出力してください（マークダウン記法不要）：
+{
+  "buyer_pop": "レコード屋の手書きPOP風の紹介文（110〜160字。曲の空気感や魅力を鮮やかに）",
+  "craft_tip": "楽器の音色・リズム・録音質感・アレンジ面での具体的な聴きどころ（110〜160字）",
+  "critic_angle": "音楽シーンでの立ち位置や影響関係・文脈の解説（90〜140字）",
+  "next_dig": ["次に聴くべき関連アーティスト名1", "関連アーティスト名2", "関連アーティスト名3"]
+}`;
+
+  const modelsToTry = [STATE.ai.model, "gemini-2.5-flash", "gemini-2.0-flash"].filter((v, i, a) => a.indexOf(v) === i);
+
+  for (const model of modelsToTry) {
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 0.72,
+            responseMimeType: "application/json"
+          }
+        })
+      });
+      if (!res.ok) continue;
+      const data = await res.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      if (!rawText) continue;
+      const clean = rawText.replace(/^```json\s*/i, "").replace(/```\s*$/, "").trim();
+      const parsed = JSON.parse(clean);
+      if (parsed && parsed.buyer_pop) {
+        const result = {
+          buyer_pop: String(parsed.buyer_pop || ""),
+          craft_tip: String(parsed.craft_tip || ""),
+          critic_angle: String(parsed.critic_angle || ""),
+          next_dig: Array.isArray(parsed.next_dig) ? parsed.next_dig.slice(0, 4) : [],
+          model
+        };
+        STATE.ai.cache[cacheKey] = result;
+        saveAiCache();
+        return result;
+      }
+    } catch (_) {}
+  }
+  return { error: "Gemini APIからの生成に失敗しました（APIキーや利用上限を確認してください）" };
+}
+
+// Deep Wikipedia extractor: pulls both summary AND specific musicality/gear/reception paragraph!
+async function fetchWikiDeep(artist) {
+  for (const lang of ["ja", "en"]) {
+    try {
+      const r = await fetch(`https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(artist + (lang==="ja"?" 音楽 OR バンド":" band OR musician"))}&srlimit=1&format=json&origin=*`);
+      const d = await r.json();
+      const title = d?.query?.search?.[0]?.title;
+      if (!title) continue;
+
+      const [sumRes, extRes] = await Promise.all([
+        fetch(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`),
+        fetch(`https://${lang}.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&exchars=4500&titles=${encodeURIComponent(title)}&format=json&origin=*`)
+      ]);
+
+      const sumData = sumRes.ok ? await sumRes.json() : {};
+      const extData = extRes.ok ? await extRes.json() : {};
+      const pageObj = Object.values(extData?.query?.pages || {})[0] || {};
+      const fullText = pageObj.extract || "";
+
+      // Extract musicality / gear / style / influence snippet from full article
+      let styleSnippet = "";
+      if (fullText) {
+        const paras = fullText.split(/\n+/).map(p => p.trim()).filter(p => p.length > 45 && !p.startsWith("=="));
+        const kwRe = lang === "ja"
+          ? /(音楽性|サウンド|影響|ギター|ベース|ドラム|シンセ|録音|アレンジ|ジャンル|評価|機材|特徴)/
+          : /(musical style|sound|influences|guitar|drums|recording|production|critics|genre|instrumentation)/i;
+        const hit = paras.slice(1).find(p => kwRe.test(p));
+        if (hit) styleSnippet = hit.slice(0, 280) + (hit.length > 280 ? "…" : "");
+      }
+
+      if (sumData.extract && sumData.extract.length > 30) {
+        return {
+          lang,
+          title: sumData.title || title,
+          url: sumData.content_urls?.desktop?.page || `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(title)}`,
+          summary: sumData.extract,
+          styleSnippet
+        };
+      }
+    } catch (_) {}
+  }
+  return null;
+}
+
+// MusicBrainz credits + official/critic URL relations
+async function fetchMB(artist) {
+  try {
+    const r = await fetch(`https://musicbrainz.org/ws/2/artist/?query=artist:${encodeURIComponent(artist)}&limit=1&fmt=json`);
+    const d = await r.json();
+    const hit = d.artists?.[0];
+    if (!hit) return { text: "", tags: [], urls: [] };
+    const dr = await fetch(`https://musicbrainz.org/ws/2/artist/${hit.id}?inc=artist-rels+tags+url-rels&fmt=json`);
+    const det = await dr.json();
+    const lines = [];
+    if (det.area?.name) lines.push(`拠点: ${det.area.name} / ${det["life-span"]?.begin || "?"}〜`);
+    const mems = (det.relations || []).filter(x => x.type === "member of band" && x.artist?.name).slice(0, 7)
+      .map(x => x.attributes?.length ? `${x.artist.name} (${x.attributes.join("/")})` : x.artist.name);
+    if (mems.length) lines.push(`メンバー: ${mems.join(", ")}`);
+    const tags = (det.tags || []).sort((a,b)=>b.count-a.count).slice(0, 6).map(x => x.name);
+
+    const interestingHosts = [
+      { host: "discogs.com", label: "Discogs" },
+      { host: "rateyourmusic.com", label: "RYM" },
+      { host: "allmusic.com", label: "AllMusic" },
+      { host: "bandcamp.com", label: "Bandcamp公式" },
+      { host: "pitchfork.com", label: "Pitchfork" }
+    ];
+    const urls = [];
+    const seenLbl = new Set();
+    for (const rel of (det.relations || [])) {
+      const u = rel.url?.resource || "";
+      for (const ih of interestingHosts) {
+        if (u.includes(ih.host) && !seenLbl.has(ih.label)) {
+          seenLbl.add(ih.label);
+          urls.push({ label: ih.label, url: u });
+        }
+      }
+    }
+    return { text: lines.join("\n"), tags, urls };
+  } catch (_) { return { text: "", tags: [], urls: [] }; }
+}
+
+// Fetch real listener reviews & discussion threads from music subreddits (public JSON)
+async function fetchRedditMusicThreads(artist, title) {
+  try {
+    const subs = "indieheads+mathrock+shoegaze+japanesemusic+LetsTalkMusic+postrock+electronicmusic+Jazz";
+    const q = encodeURIComponent(`"${artist}"`);
+    const ctrl = new AbortController();
+    const tid = setTimeout(() => ctrl.abort(), 3500);
+    const res = await fetch(`https://www.reddit.com/r/${subs}/search.json?q=${q}&restrict_sr=1&sort=top&limit=4`, { signal: ctrl.signal });
+    clearTimeout(tid);
+    if (!res.ok) return [];
+    const data = await res.json();
+    return (data?.data?.children || [])
+      .map(c => c.data)
+      .filter(p => p && p.title && p.permalink)
+      .slice(0, 3)
+      .map(p => ({
+        title: p.title,
+        sub: p.subreddit_name_prefixed || `r/${p.subreddit}`,
+        score: p.score || 0,
+        comments: p.num_comments || 0,
+        url: `https://www.reddit.com${p.permalink}`
+      }));
+  } catch (_) {
+    return [];
+  }
+}
+
+async function fetchAlbums(artist) {
+  try {
+    const r = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(artist)}&media=music&entity=album&country=JP&limit=8`);
+    const d = await r.json();
+    return d.results || [];
+  } catch (_) { return []; }
+}
+
+/* =========================================================================
+   5. RENDERING SHELF & DETAIL
    ========================================================================= */
 
 function updateTrayUI() {
@@ -730,6 +1030,43 @@ function togglePick(id) {
   }
 }
 
+function renderAiResultIntoBox(res) {
+  const box = $("dAiBody");
+  if (!box) return;
+  if (!res) {
+    box.innerHTML = `<div class="ai-tip-text">右上の <strong>「✦ AI: OFF」</strong> から無料Gemini APIキーを登録すると、この曲専用のバイヤーPOP・楽器/録音Tips・批評的文脈が自動生成されます。</div>`;
+    return;
+  }
+  if (res.error) {
+    box.innerHTML = `<div class="ai-tip-text" style="color:var(--rust)">${escHtml(res.error)}</div>`;
+    return;
+  }
+  const digs = (res.next_dig || []).map(a => `<span class="tag-chip" data-aidig="${escHtml(a)}">→ ${escHtml(a)}</span>`).join("");
+  box.innerHTML = `
+    <div class="ai-section">
+      <div class="ai-sec-label">STAFF BUYER POP</div>
+      <div class="ai-pop-text">${escHtml(res.buyer_pop)}</div>
+    </div>
+    <div class="ai-section">
+      <div class="ai-sec-label">SOUND / GEAR / ARRANGEMENT TIP</div>
+      <div class="ai-tip-text">${escHtml(res.craft_tip)}</div>
+    </div>
+    <div class="ai-section">
+      <div class="ai-sec-label">CONTEXT &amp; CRITICAL ANGLE</div>
+      <div class="ai-tip-text">${escHtml(res.critic_angle)}</div>
+    </div>
+    ${digs ? `<div class="ai-section"><div class="ai-sec-label">NEXT DIG (タップで棚を掘る)</div><div class="tag-row">${digs}</div></div>` : ""}
+  `;
+  box.querySelectorAll("[data-aidig]").forEach(el => {
+    el.onclick = () => {
+      $("qInput").value = el.dataset.aidig;
+      STATE.mode = "context";
+      syncModePills();
+      digFromDesk();
+    };
+  });
+}
+
 async function selectTrack(id) {
   const tr = STATE.shelf.find(t => t.id === id);
   if (!tr) return;
@@ -740,8 +1077,9 @@ async function selectTrack(id) {
 
   const idx = STATE.shelf.findIndex(t => t.id === id) + 1;
   const picked = STATE.pickedIds.has(id);
-  const trivia = pickTriviaForTrack(tr);
-  const qEnc = encodeURIComponent(`${tr.artist} ${tr.title}`);
+  const qArt = encodeURIComponent(tr.artist);
+  const qFull = encodeURIComponent(`${tr.artist} ${tr.title}`);
+  const hasAi = !!STATE.ai.apiKey;
 
   $("detailPanel").innerHTML = `
     <div class="detail-hero">
@@ -762,7 +1100,8 @@ async function selectTrack(id) {
 
     <div class="listen-strip">
       <div class="listen-row">
-        <button id="bPlayBtn" class="btn-sage" style="min-width:74px" type="button">▶ 試聴</button>
+        <button id="bPlayBtn" class="btn-sage" style="min-width:72px" type="button">▶ 試聴</button>
+        <button id="bLoopBtn" class="mini-ctrl ${AUDIO.loopOn ? "on" : ""}" type="button" title="ループ再生">↻</button>
         <div class="seek-wrap" id="bSeekWrap">
           <div class="seek-bar">
             <div class="seek-fill" id="bSeekFill"></div>
@@ -782,18 +1121,42 @@ async function selectTrack(id) {
       </div>
     </div>
 
-    <div class="staff-pop">
-      <div class="staff-pop-head">
-        <span>STAFF POP // 試聴ブース案内</span>
-        <span>${escHtml(tr.subgenre)}</span>
+    <!-- AI BUYER POP & TIPS -->
+    <div class="ai-liner-card">
+      <div class="ai-liner-head">
+        <span>✦ AI LINER &amp; CRAFT TIPS (GEMINI)</span>
+        <div style="display:flex;gap:5px">
+          ${hasAi
+            ? `<button id="btnRunAi" class="btn-indigo" style="padding:3px 7px;font-size:9.5px" type="button">↻ AI再生成</button>`
+            : `<button id="btnSetupAiInline" class="btn-indigo" style="padding:3px 7px;font-size:9.5px" type="button">無料AIキーを設定</button>`}
+        </div>
       </div>
-      <div class="staff-pop-body" id="dWikiBody">Wikipediaから音楽性・背景を読み込み中...</div>
+      <div id="dAiBody">
+        <div class="ai-tip-text">${hasAi && STATE.ai.auto ? "背景データを収集してGeminiでライナー＆Tipsを執筆中..." : "右上の「✦ AI」から無料Gemini APIキーを設定すると、この曲専用のバイヤーPOPと楽器/録音Tipsが生成されます。"}</div>
+      </div>
     </div>
 
-    <div class="trivia-card">
-      <div class="trivia-kicker">${escHtml(trivia.kicker)}</div>
-      <div class="trivia-title">${escHtml(trivia.title)}</div>
-      <div class="trivia-body">${escHtml(trivia.body)}</div>
+    <!-- REAL MUSIC CRITICISM, WIKIPEDIA DEEP & REDDIT THREADS -->
+    <div class="critic-card">
+      <div class="critic-head">
+        <span>REAL CRITICS &amp; ARCHIVES // 実在の音楽批評・機材DB</span>
+        <span id="dWikiLang">LOADING...</span>
+      </div>
+      <div class="critic-links" id="dCriticLinks">
+        <a class="critic-pill pf" href="https://pitchfork.com/search/?query=${qArt}" target="_blank" rel="noopener">Pitchfork ↗</a>
+        <a class="critic-pill rym" href="https://rateyourmusic.com/search?searchterm=${qArt}&searchtype=a" target="_blank" rel="noopener">RateYourMusic ↗</a>
+        <a class="critic-pill jp" href="https://mikiki.tokyo.jp/search?fulltext=${qArt}" target="_blank" rel="noopener">Mikiki ↗</a>
+        <a class="critic-pill jp" href="https://www.ele-king.net/?s=${qArt}" target="_blank" rel="noopener">ele-king ↗</a>
+        <a class="critic-pill jp" href="https://ototoy.jp/find/?q=${qArt}" target="_blank" rel="noopener">OTOTOY ↗</a>
+        <a class="critic-pill gear" href="https://equipboard.com/search?search_term=${qArt}" target="_blank" rel="noopener">Equipboard(機材) ↗</a>
+        <a class="critic-pill" href="https://www.discogs.com/search/?q=${qArt}&type=artist" target="_blank" rel="noopener">Discogs ↗</a>
+      </div>
+      <div class="liner-text" id="dWikiSummary">Wikipediaから音楽性・背景を取得中...</div>
+      <div class="wiki-deep-quote is-hidden" id="dWikiStyle"></div>
+      <div id="dRedditWrap" class="is-hidden" style="margin-top:9px">
+        <div class="mono" style="font-size:9px;color:var(--sage);font-weight:600;margin-bottom:4px">REAL LISTENER &amp; CRITIC THREADS (REDDIT)</div>
+        <div class="thread-list" id="dRedditList"></div>
+      </div>
     </div>
 
     <div class="liner-grid">
@@ -809,9 +1172,9 @@ async function selectTrack(id) {
     </div>
 
     <div class="ext-row">
-      <a class="btn-link" href="https://open.spotify.com/search/${qEnc}" target="_blank" rel="noopener">SPOTIFY ↗</a>
-      <a class="btn-link" href="https://www.youtube.com/results?search_query=${qEnc}" target="_blank" rel="noopener">YOUTUBE ↗</a>
-      <a class="btn-link" href="https://bandcamp.com/search?q=${encodeURIComponent(tr.artist)}" target="_blank" rel="noopener">BANDCAMP ↗</a>
+      <a class="btn-link" href="https://open.spotify.com/search/${qFull}" target="_blank" rel="noopener">SPOTIFY ↗</a>
+      <a class="btn-link" href="https://www.youtube.com/results?search_query=${qFull}" target="_blank" rel="noopener">YOUTUBE ↗</a>
+      <a class="btn-link" href="https://bandcamp.com/search?q=${qArt}" target="_blank" rel="noopener">BANDCAMP ↗</a>
     </div>
   `;
 
@@ -829,8 +1192,10 @@ async function selectTrack(id) {
     syncModePills();
     digFromDesk();
   };
+  if ($("btnSetupAiInline")) $("btnSetupAiInline").onclick = () => openAiModal();
 
   // Wire booth audio player
+  AUDIO.el.loop = AUDIO.loopOn;
   AUDIO.el.src = tr.previewUrl || "";
   AUDIO.peakSec = 13;
   $("bSeekPeak").style.left = "43%";
@@ -852,6 +1217,13 @@ async function selectTrack(id) {
     } else {
       AUDIO.el.pause();
     }
+  };
+
+  $("bLoopBtn").onclick = () => {
+    AUDIO.loopOn = !AUDIO.loopOn;
+    AUDIO.el.loop = AUDIO.loopOn;
+    $("bLoopBtn").classList.toggle("on", AUDIO.loopOn);
+    showToast(AUDIO.loopOn ? "↻ ループ再生 ON" : "ループ再生 OFF", 1400);
   };
 
   $("detailPanel").querySelectorAll("[data-bjump]").forEach(btn => {
@@ -884,20 +1256,64 @@ async function selectTrack(id) {
   sw.addEventListener("pointermove", (e) => { if (dragging) doSeek(e.clientX); });
   sw.addEventListener("pointerup", () => { dragging = false; });
 
-  // Fetch Wikipedia, MusicBrainz, Albums
-  fetchWiki(tr.artist).then(w => {
-    if (STATE.selectedId !== id) return;
-    $("dWikiBody").textContent = w || `「${tr.route || tr.artist}」の文脈から棚に並べられた1枚。${tr.subgenre} の質感に注目して試聴してみてください。`;
-  });
+  // Fetch real external sources in parallel
+  const [wikiData, mbData] = await Promise.all([
+    fetchWikiDeep(tr.artist),
+    fetchMB(tr.artist)
+  ]);
 
-  fetchMB(tr.artist).then(mb => {
-    if (STATE.selectedId !== id) return;
-    $("dMbBody").textContent = mb.text || "MusicBrainzに詳細クレジットの登録はありませんでした。";
-    const tags = Array.from(new Set([...(mb.tags || []), ...(tr.tags || [])])).slice(0, 8);
-    $("dTags").innerHTML = tags.map(t => `<span class="tag-chip" data-tq="${escHtml(t)}">#${escHtml(t)}</span>`).join("");
-    $("dTags").querySelectorAll("[data-tq]").forEach(c => {
-      c.onclick = () => { $("qInput").value = c.dataset.tq; digFromDesk(); };
-    });
+  if (STATE.selectedId !== id) return;
+
+  // Render Wikipedia Deep info
+  if (wikiData) {
+    $("dWikiLang").textContent = `WIKI (${wikiData.lang.toUpperCase()})`;
+    $("dWikiSummary").textContent = wikiData.summary;
+    if (wikiData.styleSnippet) {
+      $("dWikiStyle").textContent = `【音楽性・機材・評価の抜粋】 ${wikiData.styleSnippet}`;
+      $("dWikiStyle").classList.remove("is-hidden");
+    }
+  } else {
+    $("dWikiLang").textContent = "ARCHIVE LINKS";
+    $("dWikiSummary").textContent = `${tr.artist} のWikipedia記事が見つかりませんでした。上の実在批評サイトリンクから直接レビューや機材情報を参照できます。`;
+  }
+
+  // Render MusicBrainz credits + official archive URLs
+  $("dMbBody").textContent = mbData.text || "MusicBrainzに詳細クレジットの登録はありませんでした。";
+  const tags = Array.from(new Set([...(mbData.tags || []), ...(tr.tags || [])])).slice(0, 8);
+  $("dTags").innerHTML = tags.map(t => `<span class="tag-chip" data-tq="${escHtml(t)}">#${escHtml(t)}</span>`).join("");
+  $("dTags").querySelectorAll("[data-tq]").forEach(c => {
+    c.onclick = () => { $("qInput").value = c.dataset.tq; digFromDesk(); };
+  });
+  if (mbData.urls && mbData.urls.length) {
+    const extraHtml = mbData.urls.map(u => `<a class="critic-pill" href="${escHtml(u.url)}" target="_blank" rel="noopener">★ ${escHtml(u.label)} ↗</a>`).join("");
+    $("dCriticLinks").insertAdjacentHTML("afterbegin", extraHtml);
+  }
+
+  // Wire AI run/regenerate button + auto-run if enabled
+  const runAiNow = async (force = false) => {
+    if (!STATE.ai.apiKey) { openAiModal(); return; }
+    if ($("dAiBody")) $("dAiBody").innerHTML = `<div class="ai-tip-text">✦ Gemini (${escHtml(STATE.ai.model)}) でこの曲専用のPOP＆Tipsを生成中...</div>`;
+    const aiRes = await generateGeminiLiner(tr, wikiData, mbData, force);
+    if (STATE.selectedId === id) renderAiResultIntoBox(aiRes);
+  };
+  if ($("btnRunAi")) $("btnRunAi").onclick = () => runAiNow(true);
+  if (STATE.ai.apiKey) {
+    if (STATE.ai.cache[tr.id]) renderAiResultIntoBox(STATE.ai.cache[tr.id]);
+    else if (STATE.ai.auto) runAiNow(false);
+    else $("dAiBody").innerHTML = `<button id="btnManualAi" class="btn-indigo" type="button">✦ この曲のAIライナー＆Tipsを生成する</button>`;
+    if ($("btnManualAi")) $("btnManualAi").onclick = () => runAiNow(false);
+  }
+
+  // Non-blocking: Reddit real threads + Albums
+  fetchRedditMusicThreads(tr.artist, tr.title).then(threads => {
+    if (STATE.selectedId !== id || !threads.length) return;
+    $("dRedditWrap").classList.remove("is-hidden");
+    $("dRedditList").innerHTML = threads.map(th => `
+      <a class="thread-item" href="${escHtml(th.url)}" target="_blank" rel="noopener">
+        <div>${escHtml(th.title)}</div>
+        <div class="thread-meta">${escHtml(th.sub)} // ▲${th.score} // 💬${th.comments}</div>
+      </a>
+    `).join("");
   });
 
   fetchAlbums(tr.artist).then(albs => {
@@ -926,50 +1342,8 @@ AUDIO.el.addEventListener("play", () => { const b = $("bPlayBtn"); if (b) b.text
 AUDIO.el.addEventListener("pause", () => { const b = $("bPlayBtn"); if (b) b.textContent = "▶ 試聴"; });
 
 /* =========================================================================
-   5. EXTERNAL DATA & CONTEXT DIGGING
+   6. CONTEXT DIGGING
    ========================================================================= */
-
-async function fetchWiki(artist) {
-  for (const lang of ["ja", "en"]) {
-    try {
-      const r = await fetch(`https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(artist + (lang==="ja"?" 音楽":" musician"))}&srlimit=1&format=json&origin=*`);
-      const d = await r.json();
-      const t = d?.query?.search?.[0]?.title;
-      if (!t) continue;
-      const sr = await fetch(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(t)}`);
-      if (!sr.ok) continue;
-      const s = await sr.json();
-      if (s.extract && s.extract.length > 35) return s.extract;
-    } catch (_) {}
-  }
-  return null;
-}
-
-async function fetchMB(artist) {
-  try {
-    const r = await fetch(`https://musicbrainz.org/ws/2/artist/?query=artist:${encodeURIComponent(artist)}&limit=1&fmt=json`);
-    const d = await r.json();
-    const hit = d.artists?.[0];
-    if (!hit) return { text: "", tags: [] };
-    const dr = await fetch(`https://musicbrainz.org/ws/2/artist/${hit.id}?inc=artist-rels+tags&fmt=json`);
-    const det = await dr.json();
-    const lines = [];
-    if (det.area?.name) lines.push(`拠点: ${det.area.name} / ${det["life-span"]?.begin || "?"}〜`);
-    const mems = (det.relations || []).filter(x => x.type === "member of band" && x.artist?.name).slice(0, 7)
-      .map(x => x.attributes?.length ? `${x.artist.name} (${x.attributes.join("/")})` : x.artist.name);
-    if (mems.length) lines.push(`メンバー: ${mems.join(", ")}`);
-    const tags = (det.tags || []).sort((a,b)=>b.count-a.count).slice(0, 6).map(x => x.name);
-    return { text: lines.join("\n"), tags };
-  } catch (_) { return { text: "", tags: [] }; }
-}
-
-async function fetchAlbums(artist) {
-  try {
-    const r = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(artist)}&media=music&entity=album&country=JP&limit=8`);
-    const d = await r.json();
-    return d.results || [];
-  } catch (_) { return []; }
-}
 
 async function fetchWikiLinks(keyword) {
   const out = [];
@@ -1090,7 +1464,7 @@ async function digFromDesk() {
 }
 
 /* =========================================================================
-   6. SPOTIFY PKCE (CLEAN AUTH + RECOMMEND + PLAYLIST CREATE)
+   7. SPOTIFY PKCE (CLEAN AUTH + RECOMMEND + PLAYLIST CREATE)
    ========================================================================= */
 
 const SP_SCOPES = "playlist-read-private playlist-read-collaborative playlist-modify-public playlist-modify-private";
@@ -1275,7 +1649,7 @@ async function createSpPlaylistFromPicks() {
 }
 
 /* =========================================================================
-   7. ZINE, DIGSTATION BRIDGE, JSON I/O & EVENTS
+   8. ZINE, DIGSTATION BRIDGE, AI MODAL, JSON I/O & EVENTS
    ========================================================================= */
 
 function renderZine() {
@@ -1283,9 +1657,9 @@ function renderZine() {
   $("zineGrid").innerHTML = cards.map(c => `
     <div style="border:1px solid var(--rule-dark);background:var(--paper);padding:11px;display:flex;flex-direction:column;justify-content:space-between;gap:8px">
       <div>
-        <div class="trivia-kicker">${escHtml(c.kicker)}</div>
-        <div class="trivia-title">${escHtml(c.title)}</div>
-        <div class="trivia-body">${escHtml(c.body)}</div>
+        <div class="mono" style="font-size:9px;color:var(--sage);font-weight:600;margin-bottom:3px">${escHtml(c.kicker)}</div>
+        <div class="serif" style="font-size:14px;font-weight:700;margin-bottom:5px">${escHtml(c.title)}</div>
+        <div style="font-size:12px;line-height:1.7;color:var(--ink-soft)">${escHtml(c.body)}</div>
       </div>
       <button class="btn-rust" data-zq="${escHtml(c.query)}" type="button">「${escHtml(c.query)}」から棚を掘る →</button>
     </div>
@@ -1297,6 +1671,13 @@ function renderZine() {
       digFromDesk();
     };
   });
+}
+
+function openAiModal() {
+  $("aiApiKey").value = STATE.ai.apiKey;
+  $("aiModel").value = STATE.ai.model;
+  $("chkAiAuto").checked = STATE.ai.auto;
+  $("aiModal").classList.add("open");
 }
 
 function switchTab(tab) {
@@ -1357,6 +1738,24 @@ function wireEvents() {
   $("qInput").addEventListener("keydown", (e) => { if (e.key === "Enter") digFromDesk(); });
   $("btnShuffleZine").onclick = () => renderZine();
 
+  // AI modal
+  $("btnOpenAi").onclick = () => openAiModal();
+  $("btnSaveAi").onclick = () => {
+    STATE.ai.apiKey = $("aiApiKey").value.trim();
+    STATE.ai.model = $("aiModel").value;
+    STATE.ai.auto = $("chkAiAuto").checked;
+    saveAiConfig();
+    $("aiModal").classList.remove("open");
+    showToast(STATE.ai.apiKey ? "✦ Gemini AIライナーを有効化しました！" : "APIキーが未入力です");
+    if (STATE.ai.apiKey && STATE.selectedId) selectTrack(STATE.selectedId);
+  };
+  $("btnClearAi").onclick = () => {
+    STATE.ai.apiKey = "";
+    saveAiConfig();
+    $("aiApiKey").value = "";
+    showToast("APIキーを削除しました");
+  };
+
   // Tray collapsible drawer
   $("btnToggleTray").onclick = () => {
     const bar = $("trayBar");
@@ -1410,12 +1809,12 @@ function wireEvents() {
 
 async function init() {
   loadSp();
+  loadAiConfig();
   loadBoothState();
   wireEvents();
   renderZine();
   await handleSpCallback();
 
-  // If navigated from DIGSTATION with ?q=Artist, auto-fill and dig!
   const qParam = new URLSearchParams(window.location.search).get("q");
   if (qParam) {
     $("qInput").value = qParam;
