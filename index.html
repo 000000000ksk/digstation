@@ -200,6 +200,10 @@ header {
 .card-shell.glow-drop #frontFace { border-color: #dc2626; box-shadow: 0 0 22px rgba(153,27,27,0.7); }
 
 /* FRONT FACE */
+.cover-stage {
+  flex: 1; min-height: 0; position: relative;
+  display: flex; flex-direction: column; overflow: hidden;
+}
 .cover-box {
   flex: 1; min-height: 0; position: relative; contain: layout style size;
   background: #0b0b0e; display: flex; align-items: center; justify-content: center;
@@ -387,10 +391,12 @@ header {
   box-shadow: 0 0 5px var(--orange); display: none;
 }
 
-/* EMBEDDED MULTI-SOURCE PLAYER OVERLAY (YouTube / NicoNico / Spotify) */
+/* EMBEDDED MULTI-SOURCE PLAYER OVERLAY (YouTube / NicoNico / Spotify / SC) */
 .embed-overlay {
-  position: absolute; inset: 0; z-index: 15;
+  position: absolute; inset: 0; z-index: 25;
   background: #09090c; display: flex; flex-direction: column;
+  cursor: default; touch-action: auto;
+  user-select: text; -webkit-user-select: text;
 }
 .embed-bar {
   flex-shrink: 0; display: flex; align-items: center; justify-content: space-between;
@@ -544,6 +550,7 @@ input[type="text"], select, textarea {
   width: 100%; background: #09090c; color: var(--ink);
   border: 2px solid #3f3f46; padding: 9px 10px; font-size: 13px;
   font-family: var(--sans); outline: none;
+  user-select: text; -webkit-user-select: text;
 }
 input[type="text"]:focus, select:focus, textarea:focus { border-color: var(--yellow); }
 
@@ -637,14 +644,16 @@ input[type="text"]:focus, select:focus, textarea:focus { border-color: var(--yel
       <div class="card-rotator" id="cardRotator">
       <!-- FRONT -->
       <div class="card-face" id="frontFace">
-        <div class="cover-box" id="coverBox">
-          <div class="cover-bg" id="coverBg"></div>
-          <div class="cover-skeleton" id="coverSkeleton">NO TRACK // TAP AUTO DIG</div>
-          <img class="cover-img" id="coverImg" alt="">
-          <div class="badge-tl" id="badgeTL"></div>
-          <div class="badge-tr" id="badgeTR"></div>
-          <div class="badge-br" id="badgeBR"></div>
-          <div class="swipe-overlay" id="swipeOverlay"><div class="swipe-stamp" id="swipeStamp"></div></div>
+        <div class="cover-stage">
+          <div class="cover-box" id="coverBox">
+            <div class="cover-bg" id="coverBg"></div>
+            <div class="cover-skeleton" id="coverSkeleton">NO TRACK // TAP AUTO DIG</div>
+            <img class="cover-img" id="coverImg" alt="">
+            <div class="badge-tl" id="badgeTL"></div>
+            <div class="badge-tr" id="badgeTR"></div>
+            <div class="badge-br" id="badgeBR"></div>
+            <div class="swipe-overlay" id="swipeOverlay"><div class="swipe-stamp" id="swipeStamp"></div></div>
+          </div>
           <div class="embed-overlay is-hidden" id="embedOverlay">
             <div class="embed-bar">
               <div class="embed-tabs" id="embedTabs">
@@ -2618,7 +2627,11 @@ function renderEmbedStage(tr, src) {
           <button id="btnBindEmbed" class="btn-o" style="padding:6px 8px;font-size:10px" type="button">再生</button>
         </div>
       </div>`;
+    const bscIn = $("bindEmbedInput");
     const bsc = $("btnBindEmbed");
+    if (bscIn && bsc) {
+      bscIn.addEventListener("keydown", (e) => { if (e.key === "Enter") bsc.click(); });
+    }
     if (bsc) {
       bsc.onclick = async () => {
         const parsed = parseExternalMediaUrl($("bindEmbedInput").value);
@@ -2649,7 +2662,11 @@ function renderEmbedStage(tr, src) {
       </div>
     </div>`;
 
+  const bindIn = $("bindEmbedInput");
   const bindBtn = $("btnBindEmbed");
+  if (bindIn && bindBtn) {
+    bindIn.addEventListener("keydown", (e) => { if (e.key === "Enter") bindBtn.click(); });
+  }
   if (bindBtn) {
     bindBtn.onclick = async () => {
       const parsed = parseExternalMediaUrl($("bindEmbedInput").value);
@@ -4597,8 +4614,15 @@ function setupSwipeGestures() {
     ov.style.opacity = "0";
   };
 
+  // Isolate embedded MV/search overlay so taps/inputs never leak to swipe or flip
+  const embOv = $("embedOverlay");
+  ["pointerdown", "pointermove", "pointerup", "touchstart", "click"].forEach(ev => {
+    embOv.addEventListener(ev, (e) => e.stopPropagation());
+  });
+
   area.addEventListener("pointerdown", (e) => {
-    if (_cardBusy || $("cardRotator").classList.contains("flipped")) return;
+    if (_cardBusy || STATE.embedOpen || $("cardRotator").classList.contains("flipped")) return;
+    if (e.target && e.target.closest("#embedOverlay, button, a, input, textarea, select, iframe")) return;
     if (e.button !== undefined && e.button !== 0) return;
     active = true;
     pointerId = e.pointerId;
@@ -4668,7 +4692,7 @@ function setupSwipeGestures() {
       shell.classList.remove("dragging");
       shell.style.transform = "";
       clearGlow();
-      if (STATE.current) openLinerNotes();
+      if (STATE.current && !STATE.embedOpen) openLinerNotes();
       return;
     }
 
