@@ -1,0 +1,3269 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>DIGSTATION // INFINITE CONTEXT DIGGER</title>
+<meta name="theme-color" content="#09090b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+:root {
+  --bg: #09090b;
+  --panel: #121216;
+  --panel-2: #18181d;
+  --ink: #f4f4f5;
+  --muted: #9ca3af;
+  --dim: #52525b;
+  --yellow: #facc15;
+  --orange: #fb923c;
+  --green: #22c55e;
+  --red: #ef4444;
+  --drop: #991b1b;
+  --cyan: #38bdf8;
+  --paper: #efebe2;
+  --border: 2px solid #27272a;
+  --border-dim: 1px solid #27272a;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0; height: 100%; width: 100%;
+  background: var(--bg); color: var(--ink);
+  font-family: var(--sans); overflow: hidden;
+  user-select: none; -webkit-user-select: none;
+}
+
+.mono { font-family: var(--mono); }
+.is-hidden { display: none !important; }
+
+.app {
+  height: 100dvh; max-width: 540px; margin: 0 auto;
+  display: flex; flex-direction: column;
+  background: var(--bg);
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  position: relative;
+}
+
+button {
+  appearance: none; background: var(--panel-2); color: var(--ink);
+  border: 2px solid #3f3f46; padding: 6px 8px;
+  font-family: var(--mono); font-size: 11px; font-weight: 800;
+  letter-spacing: 0.02em; cursor: pointer; line-height: 1.1;
+  transition: transform 0.08s ease, background 0.12s ease, border-color 0.12s ease;
+  white-space: nowrap;
+}
+button:active { transform: translateY(1px); }
+button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.btn-y { background: var(--yellow); color: #000; border-color: #000; }
+.btn-o { background: var(--orange); color: #000; border-color: #000; }
+.btn-g { background: var(--green); color: #000; border-color: #000; }
+.btn-r { background: var(--red); color: #fff; border-color: #000; }
+.btn-c { background: var(--cyan); color: #000; border-color: #000; }
+.btn-drop { background: #260d0d; color: #fca5a5; border: 2px solid var(--red); }
+.btn-dim { background: #101014; color: var(--muted); border: 1px solid #2f2f35; }
+.btn-kept-on { background: var(--green); color: #000; border-color: #000; box-shadow: 0 0 12px rgba(34,197,94,0.35); }
+
+/* HEADER - Compact single-row fix */
+header {
+  flex-shrink: 0; background: var(--panel); border-bottom: var(--border);
+}
+.head-top {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 6px 8px; border-bottom: 1px solid #27272a; gap: 6px;
+}
+.brand-group {
+  display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1;
+}
+.brand {
+  background: var(--yellow); color: #000; font-family: var(--mono);
+  font-weight: 900; font-size: 13px; padding: 4px 7px; letter-spacing: 0.04em;
+  border: 2px solid #000; flex-shrink: 0;
+}
+.stock-pill {
+  font-size: 10.5px; color: var(--muted); background: #0c0c0f;
+  border: 1px solid #27272a; padding: 3px 6px;
+  flex-shrink: 0; white-space: nowrap;
+}
+.stock-pill b { color: var(--ink); font-size: 11px; }
+
+.head-right {
+  display: flex; align-items: center; gap: 5px; flex-shrink: 0;
+}
+.booth-link {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 5px 7px; font-family: var(--mono); font-size: 10.5px; font-weight: 900;
+  text-decoration: none; background: var(--paper); color: #22201d;
+  border: 2px solid #000; line-height: 1.1; white-space: nowrap;
+}
+.sp-mini {
+  padding: 5px 7px; font-size: 10.5px;
+}
+
+.head-nav {
+  display: grid; grid-template-columns: 1.15fr 0.72fr 0.8fr 1.15fr;
+  gap: 5px; padding: 6px 8px;
+}
+.head-nav button { padding: 6px 4px; font-size: 10.5px; text-align: center; }
+
+/* SUB BAR */
+.sub-bar {
+  flex-shrink: 0; display: flex; align-items: center; justify-content: space-between;
+  gap: 6px; padding: 4px 8px; background: #0d0d11;
+  border-bottom: 1px solid #222228; font-size: 10px;
+}
+.sub-left { display: flex; align-items: center; gap: 5px; min-width: 0; flex: 1; }
+.sub-btn { padding: 3px 6px; font-size: 9.5px; border-width: 1px; }
+.sub-btn.active { background: var(--yellow); color: #000; border-color: #000; }
+.sub-btn.flow-on { background: #0c2633; color: var(--cyan); border-color: var(--cyan); }
+.next-label {
+  color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 10px;
+}
+.unplayed-cnt { color: var(--muted); flex-shrink: 0; font-size: 10px; }
+
+/* MAIN CARD STAGE */
+.stage {
+  flex: 1; min-height: 0; padding: 7px 8px 4px;
+  display: flex; flex-direction: column; position: relative;
+}
+.card-shell {
+  flex: 1; min-height: 0; position: relative;
+  border: 2px solid #27272a; background: var(--panel);
+  display: flex; flex-direction: column; overflow: hidden;
+  touch-action: pan-y;
+}
+.card-face {
+  flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden;
+}
+
+/* FRONT FACE */
+.cover-box {
+  flex: 1; min-height: 0; position: relative;
+  background: #0b0b0e; display: flex; align-items: center; justify-content: center;
+  overflow: hidden; cursor: pointer;
+}
+.cover-bg {
+  position: absolute; inset: -14px; background-size: cover; background-position: center;
+  filter: blur(22px) brightness(0.32); transform: scale(1.08);
+  transition: opacity 0.2s ease; opacity: 0;
+}
+.cover-bg.ready { opacity: 1; }
+.cover-img {
+  position: relative; z-index: 2; max-width: 100%; max-height: 100%;
+  width: 100%; height: 100%; object-fit: cover;
+  opacity: 0; transition: opacity 0.18s ease;
+}
+.cover-img.ready { opacity: 1; }
+.cover-skeleton {
+  position: absolute; z-index: 1; color: var(--dim);
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em;
+}
+
+.badge-tl {
+  position: absolute; top: 8px; left: 8px; z-index: 4;
+  display: flex; gap: 4px; flex-wrap: wrap; max-width: 58%;
+}
+.badge-tr {
+  position: absolute; top: 8px; right: 8px; z-index: 4;
+  display: flex; gap: 4px; flex-direction: column; align-items: flex-end; max-width: 44%;
+}
+.badge-br {
+  position: absolute; bottom: 8px; right: 8px; z-index: 4;
+  display: flex; gap: 4px;
+}
+.pill-tag {
+  font-family: var(--mono); font-size: 10px; font-weight: 900;
+  padding: 3px 6px; border: 2px solid #000; letter-spacing: 0.03em;
+  box-shadow: 2px 2px 0 rgba(0,0,0,0.65);
+}
+.pill-match { background: var(--green); color: #000; }
+.pill-chaos { background: #dc2626; color: #fff; }
+.pill-explore { background: var(--orange); color: #000; }
+.pill-genre { background: var(--yellow); color: #000; text-transform: uppercase; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pill-sub { background: rgba(12,12,16,0.86); color: #e4e4e7; border: 1px solid #52525b; font-size: 9px; font-weight: 700; }
+.pill-kept { background: var(--green); color: #000; }
+
+.swipe-overlay {
+  position: absolute; inset: 0; z-index: 10; pointer-events: none;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 28px; font-weight: 900; letter-spacing: 0.1em;
+  opacity: 0; transition: opacity 0.1s ease;
+}
+
+.reason-strip {
+  flex-shrink: 0; background: #141419; border-top: 1px solid #27272a;
+  padding: 4px 8px; font-family: var(--mono); font-size: 9.5px; color: #d4d4d8;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+}
+.reason-flow { color: var(--cyan); font-weight: 700; flex-shrink: 0; }
+
+.track-meta {
+  flex-shrink: 0; padding: 7px 9px; background: var(--panel);
+  border-top: 1px solid #27272a;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.track-info { min-width: 0; flex: 1; }
+.track-title {
+  font-size: 16px; font-weight: 900; line-height: 1.2;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.track-artist {
+  font-size: 13px; font-weight: 700; color: var(--yellow); margin-top: 1px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.track-sub {
+  font-family: var(--mono); font-size: 10px; color: var(--muted); margin-top: 2px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.btn-flip {
+  flex-shrink: 0; padding: 7px 9px; font-size: 10px; line-height: 1.25;
+  background: #141418; border: 2px solid var(--yellow); color: var(--yellow);
+}
+
+/* BACK FACE (LINER NOTES) */
+.liner-head {
+  flex-shrink: 0; padding: 7px 9px; background: #141419;
+  border-bottom: 2px solid #27272a;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.liner-head-title {
+  font-family: var(--mono); font-size: 11px; font-weight: 900; color: var(--yellow);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.liner-body {
+  flex: 1; min-height: 0; overflow-y: auto; padding: 10px;
+  display: flex; flex-direction: column; gap: 10px;
+  -webkit-overflow-scrolling: touch;
+}
+.l-sec {
+  background: #0d0d11; border: 1px solid #27272a; padding: 9px 10px;
+}
+.l-sec-h {
+  font-family: var(--mono); font-size: 9.5px; font-weight: 800; color: var(--muted);
+  letter-spacing: 0.06em; margin-bottom: 6px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.l-text { font-size: 12px; line-height: 1.65; color: #e4e4e7; user-select: text; -webkit-user-select: text; }
+.l-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.l-tag {
+  font-family: var(--mono); font-size: 9.5px; padding: 2px 6px;
+  background: #1b1b22; border: 1px solid #3f3f46; color: #e4e4e7; cursor: pointer;
+}
+.l-tag:hover { border-color: var(--yellow); color: var(--yellow); }
+
+.sonic-bars {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-top: 6px;
+}
+.s-bar-col { text-align: center; }
+.s-bar-track { height: 28px; background: #18181f; border: 1px solid #2f2f38; display: flex; align-items: flex-end; }
+.s-bar-fill { width: 100%; background: var(--cyan); transition: height 0.25s ease; }
+.s-bar-lbl { font-family: var(--mono); font-size: 8.5px; color: var(--muted); margin-top: 2px; }
+
+.alb-scroll { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+.alb-card {
+  flex: 0 0 88px; background: #141419; border: 1px solid #2f2f38; padding: 4px; cursor: pointer;
+}
+.alb-card img { width: 78px; height: 78px; object-fit: cover; display: block; background: #1f1f27; }
+.alb-name { font-size: 10px; line-height: 1.25; margin-top: 3px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.alb-yr { font-family: var(--mono); font-size: 9px; color: var(--muted); }
+
+.ext-links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.ext-links a {
+  text-decoration: none; text-align: center; padding: 7px 4px;
+  font-family: var(--mono); font-size: 10px; font-weight: 800;
+  background: #18181f; border: 1px solid #3f3f46; color: var(--ink);
+}
+.ext-links a.sp { border-color: var(--green); color: var(--green); }
+.ext-links a.yt { border-color: var(--red); color: #fca5a5; }
+.ext-links a.bc { border-color: var(--cyan); color: var(--cyan); }
+
+/* PLAYER DOCK */
+.player-dock {
+  flex-shrink: 0; padding: 5px 8px 6px; background: var(--panel);
+  border-top: var(--border); display: flex; flex-direction: column; gap: 5px;
+}
+.play-row {
+  display: flex; align-items: center; gap: 6px;
+}
+.btn-play { min-width: 78px; padding: 7px 8px; font-size: 11px; }
+.btn-loop { padding: 7px 8px; font-size: 11px; }
+.btn-loop.on { background: var(--yellow); color: #000; border-color: #000; }
+
+.seek-wrap {
+  flex: 1; height: 22px; display: flex; align-items: center; cursor: pointer;
+  position: relative; touch-action: none;
+}
+.seek-bg {
+  width: 100%; height: 10px; background: #1f1f26; border: 1px solid #3f3f46;
+  position: relative; overflow: hidden;
+}
+.seek-fill {
+  height: 100%; width: 0%; background: var(--yellow); pointer-events: none;
+}
+.seek-peak-mark {
+  position: absolute; top: 0; bottom: 0; width: 3px;
+  background: var(--orange); z-index: 3; pointer-events: none;
+  box-shadow: 0 0 6px var(--orange); display: none;
+}
+.time-txt { font-family: var(--mono); font-size: 10px; color: var(--muted); flex-shrink: 0; min-width: 66px; text-align: right; }
+
+/* AUDIO CONTROL STRIP (HOOK + NORM + SPOTIFY) */
+.audio-strip {
+  display: flex; align-items: center; justify-content: space-between; gap: 4px;
+  flex-wrap: nowrap; overflow-x: auto;
+}
+.jump-group { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
+.j-btn {
+  padding: 3px 6px; font-size: 9.5px; border: 1px solid #3f3f46;
+  background: #141419; color: #d4d4d8; font-weight: 800;
+}
+.j-btn.hook-on { background: #33200a; color: var(--orange); border-color: var(--orange); }
+.j-btn.norm-on { background: #0c2618; color: var(--green); border-color: var(--green); }
+.j-btn.norm-soft { background: #0c2230; color: var(--cyan); border-color: var(--cyan); }
+.open-sp-link {
+  font-family: var(--mono); font-size: 9.5px; font-weight: 800;
+  color: var(--green); text-decoration: none; flex-shrink: 0; padding: 2px 4px;
+}
+
+/* ACTION BUTTONS */
+.action-row {
+  display: grid; grid-template-columns: 1fr 1fr 1.25fr 1fr; gap: 5px;
+}
+.action-row button { padding: 9px 4px; font-size: 11px; }
+
+/* CHAOS SLIDER */
+.chaos-wrap {
+  display: flex; flex-direction: column; gap: 2px; padding-top: 2px;
+}
+.chaos-labels {
+  display: flex; justify-content: space-between; font-family: var(--mono); font-size: 9.5px;
+}
+.chaos-labels .mid { color: var(--orange); font-weight: 800; }
+input[type="range"].chaos-slider {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 6px;
+  background: linear-gradient(90deg, var(--green) 0%, var(--yellow) 48%, var(--red) 100%);
+  border: 1px solid #000; outline: none; margin: 2px 0;
+}
+input[type="range"].chaos-slider::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 18px; height: 18px;
+  background: #fff; border: 2px solid #000; cursor: pointer;
+}
+
+/* MODALS */
+.modal {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.82);
+  display: none; align-items: center; justify-content: center;
+  padding: 12px; z-index: 80;
+}
+.modal.open { display: flex; }
+.m-box {
+  width: 100%; max-width: 480px; max-height: 88dvh;
+  background: var(--panel); border: 2px solid var(--yellow);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.m-head {
+  padding: 10px 12px; background: #18181f; border-bottom: 2px solid #27272a;
+  display: flex; justify-content: space-between; align-items: center;
+  font-family: var(--mono); font-size: 12px; font-weight: 900; color: var(--yellow);
+}
+.m-body {
+  padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+  font-size: 12px; -webkit-overflow-scrolling: touch;
+}
+
+input[type="text"], select, textarea {
+  width: 100%; background: #09090c; color: var(--ink);
+  border: 2px solid #3f3f46; padding: 9px 10px; font-size: 13px;
+  font-family: var(--sans); outline: none;
+}
+input[type="text"]:focus, select:focus, textarea:focus { border-color: var(--yellow); }
+
+.mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.mode-card {
+  padding: 8px; background: #0d0d11; border: 2px solid #2f2f38;
+  text-align: left; cursor: pointer; white-space: normal;
+}
+.mode-card.active { border-color: var(--orange); background: #26180c; }
+.mode-card .mc-t { font-family: var(--sans); font-size: 12px; font-weight: 800; color: var(--ink); }
+.mode-card .mc-s { font-size: 9.5px; color: var(--muted); margin-top: 3px; font-weight: 400; }
+
+.prog-box {
+  background: #09090c; border: 1px solid #27272a; padding: 8px;
+  font-family: var(--mono); font-size: 10px; color: #a1a1aa;
+  max-height: 150px; overflow-y: auto; line-height: 1.5;
+}
+.prog-bar { height: 6px; background: #27272a; margin: 5px 0; overflow: hidden; }
+.prog-fill { height: 100%; width: 0%; background: var(--orange); transition: width 0.2s ease; }
+
+.list-item {
+  display: flex; align-items: center; gap: 8px; padding: 7px;
+  background: #0d0d11; border: 1px solid #27272a;
+}
+.list-thumb { width: 42px; height: 42px; object-fit: cover; flex-shrink: 0; background: #1f1f26; border: 1px solid #3f3f46; }
+.list-meta { min-width: 0; flex: 1; }
+.list-t { font-size: 12px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.list-a { font-size: 10.5px; color: var(--yellow); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.list-g { font-family: var(--mono); font-size: 9px; color: var(--muted); }
+
+.toggle-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px; background: #0d0d11; border: 1px solid #27272a;
+}
+.toggle-row label { font-size: 11.5px; font-weight: 700; }
+.toggle-row small { display: block; font-size: 10px; color: var(--muted); font-weight: 400; margin-top: 2px; }
+
+.chip-wrap { display: flex; flex-wrap: wrap; gap: 5px; }
+.f-chip {
+  padding: 4px 8px; font-size: 10px; border: 1px solid #3f3f46;
+  background: #101015; color: var(--muted);
+}
+.f-chip.active { background: var(--yellow); color: #000; border-color: #000; }
+
+.toast {
+  position: fixed; bottom: 106px; left: 50%; transform: translateX(-50%);
+  background: var(--yellow); color: #000; border: 2px solid #000;
+  padding: 7px 12px; font-family: var(--mono); font-size: 11px; font-weight: 900;
+  z-index: 95; display: none; max-width: 92vw; text-align: center;
+  box-shadow: 3px 3px 0 rgba(0,0,0,0.8);
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- HEADER -->
+  <header>
+    <div class="head-top">
+      <div class="brand-group">
+        <div class="brand">DIGSTATION</div>
+        <div class="stock-pill mono" id="stockPill">STOCK: <b>0</b></div>
+      </div>
+      <div class="head-right">
+        <a href="./booth.html" class="booth-link" id="boothLink">BOOTH ↗</a>
+        <button id="spBtn" class="btn-r sp-mini" type="button">SP: OFF</button>
+      </div>
+    </div>
+    <div class="head-nav">
+      <button id="navAutoDig" class="btn-o" type="button">⚡ AUTO DIG</button>
+      <button id="navJson" class="btn-y" type="button">+JSON</button>
+      <button id="navTaste" type="button">TASTE</button>
+      <button id="navBasket" type="button">BASKET(<span id="bCount">0</span>)</button>
+    </div>
+  </header>
+
+  <!-- SUB STATUS BAR -->
+  <div class="sub-bar mono">
+    <div class="sub-left">
+      <button id="btnFilter" class="sub-btn btn-dim" type="button">FILTER</button>
+      <button id="btnFlowToggle" class="sub-btn flow-on" type="button" title="前後の曲に音響・文脈のつながりを持たせる">FLOW: ON</button>
+      <span class="next-label" id="nextModeLabel">NEXT: BALANCED DIG</span>
+    </div>
+    <span class="unplayed-cnt" id="unplayedCnt">未聴: 0/0</span>
+  </div>
+
+  <!-- MAIN CARD STAGE -->
+  <main class="stage">
+    <div class="card-shell" id="cardShell">
+      <!-- FRONT -->
+      <div class="card-face" id="frontFace">
+        <div class="cover-box" id="coverBox">
+          <div class="cover-bg" id="coverBg"></div>
+          <div class="cover-skeleton" id="coverSkeleton">NO TRACK // TAP AUTO DIG</div>
+          <img class="cover-img" id="coverImg" alt="">
+          <div class="badge-tl" id="badgeTL"></div>
+          <div class="badge-tr" id="badgeTR"></div>
+          <div class="badge-br" id="badgeBR"></div>
+          <div class="swipe-overlay" id="swipeOverlay"></div>
+        </div>
+        <div class="reason-strip">
+          <span id="reasonText" style="overflow:hidden;text-overflow:ellipsis">⚡ AUTO DIG から曲を収集するか +JSON で読み込んでください</span>
+          <span class="reason-flow" id="flowText"></span>
+        </div>
+        <div class="track-meta">
+          <div class="track-info">
+            <div class="track-title" id="trackTitle">DIGSTATION READY</div>
+            <div class="track-artist" id="trackArtist">PRECISION INDIE &amp; CONTEXT DIGGER</div>
+            <div class="track-sub" id="trackSub">---</div>
+          </div>
+          <button class="btn-flip" id="btnFlipToBack" type="button">FLIP ↻<br>LINER</button>
+        </div>
+      </div>
+
+      <!-- BACK (LINER NOTES) -->
+      <div class="card-face is-hidden" id="backFace">
+        <div class="liner-head">
+          <span class="liner-head-title" id="linerTitle">LINER NOTES</span>
+          <button id="btnFlipToFront" class="btn-y" style="padding:4px 8px;font-size:10px" type="button">FRONT ↺</button>
+        </div>
+        <div class="liner-body" id="linerBody">
+          <div class="l-sec">
+            <div class="l-sec-h"><span>BACKGROUND // WIKIPEDIA</span><span id="wikiStatus">---</span></div>
+            <div class="l-text" id="wikiText">曲を選択するとアーティスト背景・機材・音楽性を取得します。</div>
+          </div>
+          <div class="l-sec">
+            <div class="l-sec-h"><span>MEMBERS &amp; CREDITS // MUSICBRAINZ</span><span id="mbStatus">---</span></div>
+            <div class="l-text" id="mbText">---</div>
+          </div>
+          <div class="l-sec">
+            <div class="l-sec-h"><span>SONIC PROFILE &amp; SUBGENRE</span><span id="qualBadge">QUALITY: --</span></div>
+            <div class="l-text" id="sonicSummary">---</div>
+            <div class="sonic-bars" id="sonicBars"></div>
+            <div class="l-tags" id="trackTags"></div>
+          </div>
+          <div class="l-sec">
+            <div class="l-sec-h"><span>RECOMMENDED ALBUMS</span><span>タップで周辺ディグ</span></div>
+            <div class="alb-scroll" id="recAlbums"></div>
+          </div>
+          <div class="l-sec">
+            <div class="l-sec-h"><span>TRACK SPEC &amp; DISCOVERY</span></div>
+            <div class="l-text mono" style="font-size:10.5px" id="trackSpec">---</div>
+            <div style="margin-top:8px">
+              <button id="btnChainDigCurrent" class="btn-o" style="width:100%;padding:8px" type="button">⚡ このアーティストの文脈を芋づる掘り</button>
+            </div>
+          </div>
+          <div class="ext-links" id="extLinks">
+            <a href="#" target="_blank" rel="noopener" class="sp" id="linkSp">SPOTIFY ↗</a>
+            <a href="#" target="_blank" rel="noopener" class="yt" id="linkYt">YOUTUBE ↗</a>
+            <a href="#" target="_blank" rel="noopener" class="bc" id="linkBc">BANDCAMP ↗</a>
+          </div>
+          <button id="btnBackToCoverBottom" class="btn-dim" style="width:100%;padding:8px" type="button">[ タップしてジャケット面へ戻る ]</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- PLAYER & CONTROLS DOCK -->
+  <section class="player-dock">
+    <div class="play-row">
+      <button id="btnPlay" class="btn-y btn-play" type="button">▶ PLAY</button>
+      <button id="btnLoop" class="btn-dim btn-loop" type="button" title="リピート再生">↻</button>
+      <div class="seek-wrap" id="seekWrap">
+        <div class="seek-bg">
+          <div class="seek-fill" id="seekFill"></div>
+          <div class="seek-peak-mark" id="seekPeakMark" title="推定サビ/ピーク位置"></div>
+        </div>
+      </div>
+      <span class="time-txt" id="timeTxt">00:00/00:30</span>
+    </div>
+
+    <!-- HOOK JUMP + LOUDNESS NORMALIZER STRIP -->
+    <div class="audio-strip">
+      <div class="jump-group">
+        <button class="j-btn" data-jump="0" type="button">0s</button>
+        <button class="j-btn" data-jump="8" type="button">8s</button>
+        <button class="j-btn" data-jump="15" type="button">サビ</button>
+        <button class="j-btn" id="btnAutoHook" type="button" title="曲切替時に自動でサビ/ピーク位置から再生">HOOK: OFF</button>
+        <button class="j-btn norm-on" id="btnNorm" type="button" title="音圧を自動調整して聴き疲れを防止">NORM: AUTO</button>
+      </div>
+      <a href="#" target="_blank" rel="noopener" class="open-sp-link" id="openSpQuick">SPOTIFY ↗</a>
+    </div>
+
+    <div class="action-row">
+      <button id="btnSkip" class="btn-r" type="button">← SKIP</button>
+      <button id="btnDrop" class="btn-drop" type="button">↓ DROP</button>
+      <button id="btnKeep" class="btn-y" type="button">↑ KEEP</button>
+      <button id="btnNext" type="button">→ NEXT</button>
+    </div>
+
+    <div class="chaos-wrap">
+      <div class="chaos-labels">
+        <span style="color:var(--green)">PURE SYNC (0%)</span>
+        <span class="mid" id="chaosValLabel">CHAOS: 45%</span>
+        <span style="color:var(--red)">INDIE CHAOS (100%)</span>
+      </div>
+      <input type="range" id="chaosSlider" class="chaos-slider" min="0" max="100" value="45">
+    </div>
+  </section>
+</div>
+
+<!-- MODAL: AUTO DIG -->
+<div class="modal" id="autoDigModal">
+  <div class="m-box">
+    <div class="m-head">
+      <span>⚡ AUTO DIG (文脈・良質インディー自動収集)</span>
+      <button data-close="autoDigModal" type="button">✕</button>
+    </div>
+    <div class="m-body">
+      <div class="mono" style="font-size:10px;color:var(--orange)">1. DIG MODE (掘り方を選択)</div>
+      <div class="mode-grid" id="digModeGrid">
+        <button type="button" class="mode-card active" data-mode="chain">
+          <div class="mc-t">芋づる・文脈掘り</div>
+          <div class="mc-s">関連アーティストを連鎖収集</div>
+        </button>
+        <button type="button" class="mode-card" data-mode="ost">
+          <div class="mc-t">作品・劇伴・周辺掘り</div>
+          <div class="mc-s">Wikiから作曲家/周辺抽出</div>
+        </button>
+        <button type="button" class="mode-card" data-mode="artist">
+          <div class="mc-t">アーティスト深掘り</div>
+          <div class="mc-s">本人の別盤＋直系関連</div>
+        </button>
+        <button type="button" class="mode-card" data-mode="indie">
+          <div class="mc-t">良質インディー・タグ探索</div>
+          <div class="mc-s">国内外の厳選シーンから探索</div>
+        </button>
+      </div>
+
+      <div class="mono" style="font-size:10px;color:var(--orange)">2. KEYWORD (空欄なら良質インディー厳選シードで自動探索)</div>
+      <input type="text" id="digKeyword" placeholder="例: toe / 羊文学 / Yussef Dayes / シューゲイザー / 空欄OK">
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div>
+          <div class="mono" style="font-size:9.5px;color:var(--muted);margin-bottom:3px">新規確保目標</div>
+          <select id="digCount">
+            <option value="40">新規 40曲</option>
+            <option value="60" selected>新規 60曲</option>
+            <option value="100">新規 100曲</option>
+          </select>
+        </div>
+        <div>
+          <div class="mono" style="font-size:9.5px;color:var(--muted);margin-bottom:3px">REGION</div>
+          <select id="digRegion">
+            <option value="JP" selected>日本中心 (JP)</option>
+            <option value="US">海外インディー (US)</option>
+            <option value="MIX">日英ミックス (JP+US)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="toggle-row">
+        <div>
+          <label>良質インディー品質フィルタ</label>
+          <small>カラオケ・オルゴール・カバー集・作業用BGM等を自動除外</small>
+        </div>
+        <input type="checkbox" id="chkQualityFilter" checked style="width:18px;height:18px">
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        <button id="btnStartDig" class="btn-o" style="padding:10px" type="button">⚡ 収集スタート</button>
+        <button id="btnChaosIndieDig" class="btn-c" style="padding:10px" type="button">🎲 良質インディーおまかせ</button>
+      </div>
+
+      <div class="prog-box is-hidden" id="digProgBox">
+        <div style="display:flex;justify-content:space-between"><span id="digProgHead">探索準備中...</span><span id="digProgPct">0%</span></div>
+        <div class="prog-bar"><div class="prog-fill" id="digProgFill"></div></div>
+        <div id="digLog"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: +JSON -->
+<div class="modal" id="jsonModal">
+  <div class="m-box">
+    <div class="m-head">
+      <span>+JSON // 棚の読込・バックアップ出力</span>
+      <button data-close="jsonModal" type="button">✕</button>
+    </div>
+    <div class="m-body">
+      <div style="font-size:11.5px;color:var(--muted);line-height:1.5">
+        LINER BOOTHやColabで作成したJSON、またはバックアップJSONを読み込みます（既存曲と重複せず高品質フィルタを通して追加）。
+      </div>
+      <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        <button id="btnPickJsonFile" class="btn-y" style="padding:9px" type="button">ファイルから読込</button>
+        <button id="btnExportBackup" class="btn-g" style="padding:9px" type="button">全データJSON出力</button>
+      </div>
+      <textarea id="jsonPaste" rows="5" class="mono" style="font-size:10.5px" placeholder="JSONテキストをここに直接貼り付けて読み込むこともできます..."></textarea>
+      <button id="btnLoadJsonPaste" class="btn-o" style="padding:9px" type="button">貼り付けたJSONを追加</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: TASTE & SETTINGS -->
+<div class="modal" id="tasteModal">
+  <div class="m-box">
+    <div class="m-head">
+      <span>TASTE &amp; AUDIO ENGINE</span>
+      <button data-close="tasteModal" type="button">✕</button>
+    </div>
+    <div class="m-body">
+      <div class="toggle-row">
+        <div>
+          <label>KEPT済み曲を通常再生から除外</label>
+          <small>再起動後にキープ済み曲が再登場するのを防ぎます</small>
+        </div>
+        <input type="checkbox" id="chkExcludeKept" checked style="width:18px;height:18px">
+      </div>
+      <div class="toggle-row">
+        <div>
+          <label>音響・文脈フロー接続 (FLOW)</label>
+          <small>前曲の質感・エネルギー・関連性から滑らかに選曲し聴き疲れを軽減</small>
+        </div>
+        <input type="checkbox" id="chkFlowMode" checked style="width:18px;height:18px">
+      </div>
+      <div class="toggle-row">
+        <div>
+          <label>音圧自動均一化 (LOUDNESS NORM)</label>
+          <small>Web Audio DSP + ソフトゲイン補正＋切替フェードで音量差を軽減</small>
+        </div>
+        <input type="checkbox" id="chkNormMode" checked style="width:18px;height:18px">
+      </div>
+      <div class="toggle-row">
+        <div>
+          <label>自動でサビ / ピーク付近から試聴開始</label>
+          <small>曲切替時に自動で盛り上がり位置へシーク</small>
+        </div>
+        <input type="checkbox" id="chkAutoHook" style="width:18px;height:18px">
+      </div>
+
+      <div class="l-sec">
+        <div class="l-sec-h"><span>学習済みの好みサブジャンル (TOP)</span></div>
+        <div id="tasteGenres" class="chip-wrap"></div>
+      </div>
+      <div class="l-sec">
+        <div class="l-sec-h"><span>学習済みの好みアーティスト (TOP)</span></div>
+        <div id="tasteArtists" class="chip-wrap"></div>
+      </div>
+      <div class="l-sec">
+        <div class="l-sec-h"><span>音響の好み重心 (5次元プロファイル)</span></div>
+        <div class="sonic-bars" id="tasteSonicBars"></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        <button id="btnReclassifyAll" class="btn-c" type="button">全曲ジャンル再解析</button>
+        <button id="btnResetTaste" class="btn-drop" type="button">好み学習をリセット</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: BASKET -->
+<div class="modal" id="basketModal">
+  <div class="m-box">
+    <div class="m-head">
+      <span>BASKET // KEPT TRACKS (<span id="basketModalCnt">0</span>)</span>
+      <button data-close="basketModal" type="button">✕</button>
+    </div>
+    <div class="m-body">
+      <input type="text" id="basketSearch" placeholder="曲名・アーティスト・ジャンルで絞り込み...">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        <button id="btnExportBasket" class="btn-y" type="button">BASKETをJSON出力</button>
+        <button id="btnPushBasketSp" class="btn-g" type="button">Spotifyへ一括作成</button>
+      </div>
+      <div id="basketList" style="display:flex;flex-direction:column;gap:6px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: FILTER -->
+<div class="modal" id="filterModal">
+  <div class="m-box">
+    <div class="m-head">
+      <span>FILTER // 棚の絞り込み</span>
+      <button data-close="filterModal" type="button">✕</button>
+    </div>
+    <div class="m-body">
+      <div class="mono" style="font-size:10px;color:var(--muted)">サブジャンルで絞り込み（未選択＝すべて）</div>
+      <div id="filterGenreChips" class="chip-wrap"></div>
+      <div class="mono" style="font-size:10px;color:var(--muted);margin-top:4px">最低品質スコア（カオス時の精度）</div>
+      <select id="filterMinQuality">
+        <option value="0">制限なし</option>
+        <option value="45" selected>標準以上（45+ / スパム除外）</option>
+        <option value="65">厳選インディー以上（65+）</option>
+      </select>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">
+        <button id="btnClearFilter" class="btn-dim" type="button">フィルタ解除</button>
+        <button id="btnApplyFilter" class="btn-y" type="button">適用して次へ</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: SPOTIFY -->
+<div class="modal" id="spModal">
+  <div class="m-box">
+    <div class="m-head">
+      <span>SPOTIFY CONNECTION (PKCE)</span>
+      <button data-close="spModal" type="button">✕</button>
+    </div>
+    <div class="m-body">
+      <div class="mono" style="font-size:10.5px;color:var(--muted);line-height:1.5">
+        Redirect URI（Spotify Developer Dashboardに登録するURL）:
+      </div>
+      <div style="display:flex;gap:5px">
+        <input type="text" id="spRedirectUri" readonly class="mono" style="font-size:10.5px">
+        <button id="btnCopyRedirect" class="btn-y" type="button">COPY</button>
+      </div>
+      <div class="mono" style="font-size:10.5px;color:var(--muted)">Spotify Client ID (32桁):</div>
+      <input type="text" id="spClientId" class="mono" placeholder="Client ID を入力">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        <button id="btnSpConnect" class="btn-g" style="padding:9px" type="button">CONNECT SPOTIFY</button>
+        <button id="btnSpDisconnect" class="btn-drop" style="padding:9px" type="button">DISCONNECT</button>
+      </div>
+      <div id="spPlSection" class="is-hidden">
+        <div class="mono" style="font-size:10.5px;color:var(--green);margin-bottom:4px">KEEP時の自動追加先プレイリスト:</div>
+        <div style="display:flex;gap:6px">
+          <select id="spTargetPlaylist"></select>
+          <button id="btnRefreshSpPl" type="button">更新</button>
+        </div>
+      </div>
+      <div id="spStatusText" class="mono" style="font-size:10.5px;color:var(--muted)">未接続</div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+"use strict";
+
+/* =========================================================================
+   1. PRECISION SUBGENRE CLASSIFIER & INDIE QUALITY ENGINE
+   ========================================================================= */
+
+const SUBGENRE_PROFILES = {
+  "MATH ROCK / POST-ROCK": {
+    vec: [0.68, 0.56, 0.42, 0.94, 0.62],
+    adj: ["SHOEGAZE / DREAM POP", "J-INDIE / ALT-ROCK", "INDIE ROCK / POST-PUNK", "JAZZ / NEO-SOUL", "ELECTRONICA / IDM"],
+    artists: ["toe","lite","tricot","mouse on the keys","jizue","fox capture plan","toconoma","nabowa","te'","mono","envy","world's end girlfriend","宇宙コンビニ","jyocho","elephant gym","大象體操","american football","covet","ttng","chon","polyphia","don caballero","battles","explosions in the sky","mogwai","sigur ros","godspeed you","tortoise","the album leaf","toe.","regina","sokoninaru","そこに鳴る","mudy on the 昨晩","cinema staff","people in the box","the cabs","österreich","osterreich"],
+    kw: ["math rock","post-rock","post rock","instrumental rock","マスロック","ポストロック","変拍子"]
+  },
+  "SHOEGAZE / DREAM POP": {
+    vec: [0.52, 0.44, 0.34, 0.66, 0.42],
+    adj: ["MATH ROCK / POST-ROCK", "J-INDIE / ALT-ROCK", "INDIE ROCK / POST-PUNK", "ART POP / CHAMBER", "ELECTRONICA / IDM"],
+    artists: ["羊文学","きのこ帝国","for tracy hide","for tracy hyde","kurayamisaka","downt","my dead girlfriend","死んだ僕の彼女","スーパーカー","supercar","揺らぎ","yuragi","pasteboard","tokyo shoegazer","hartfield","cattle","luminous orange","clams","my bloody valentine","slowdive","ride","lush","cocteau twins","beach house","alvvays","diiv","nothing","whirr","parannoul","asian glow","julie","sweet trip","candy claws","men i trust","cigarettes after sex","mazzy star"],
+    kw: ["shoegaze","dream pop","dreampop","シューゲイザー","ドリームポップ","ノイズポップ"]
+  },
+  "J-INDIE / ALT-ROCK": {
+    vec: [0.66, 0.60, 0.38, 0.64, 0.64],
+    adj: ["SHOEGAZE / DREAM POP", "MATH ROCK / POST-ROCK", "CITY POP / SHIBUYA-KEI", "ART POP / CHAMBER", "INDIE ROCK / POST-PUNK"],
+    artists: ["サカナクション","sakanaction","ナンバーガール","number girl","zazen boys","くるり","quruli","踊ってばかりの国","betcover","カネコアヤノ","折坂悠太","青葉市子","君島大空","never young beach","yogee new waves","ミツメ","mitsume","シャムキャッツ","homecomings","DYGL","tempalay","aaamyyy","chilli beans","リーガルリリー","hump back","チャットモンチー","andymori","小山田壮平","銀杏boyz","峯田和伸","スピッツ","spitz","フジファブリック","相対性理論","やくしまるえつこ","ゲスの極み乙女","indigo la end","礼賛","yonawo","tendre","breimen","vaundy","藤井風","king gnu","millennium parade","kururi","the pillows","bloodthirsty butchers","eastern youth","魚喃キリコ","group_inou","ogre you asshole","坂本慎太郎","ゆらゆら帝国","フィッシュマンズ","fishmans","ハナレグミ","クラムボン","clammbon","サニーデイ・サービス","曽我部恵一","スカート","澤部渡","柴田聡子","中村佳穂","崎山蒼志","長谷川白紙","諭吉佳作/men","haru nemuri","春ねむり","gezan","マヒトゥ・ザ・ピーポー","おとぼけビ～バ～","chai","toddle","bloodthirsty"],
+    kw: ["j-indie","indie rock","オルタナ","インディー","下北沢","邦ロック","alternative"]
+  },
+  "INDIE ROCK / POST-PUNK": {
+    vec: [0.72, 0.52, 0.34, 0.62, 0.60],
+    adj: ["J-INDIE / ALT-ROCK", "SHOEGAZE / DREAM POP", "MATH ROCK / POST-ROCK", "ART POP / CHAMBER", "GARAGE / PUNK"],
+    artists: ["arctic monkeys","the strokes","radiohead","the smile","vampire weekend","tame impala","pond","phoenix","two door cinema club","bloc party","interpol","fontaines d.c.","idles","squid","black midi","black country, new road","wet leg","geese","parquet courts","mac demarco","king krule","mitski","phoebe bridgers","japanese breakfast","soccer mommy","snail mail","big thief","adrianne lenker","faye webster","clairo","beabadoobee","steve lacy","khruangbin","unknown mortal orchestra","crumble","crumb","mild high club","homeshake","tv girl","mgmt","gorillaz","blur","pulp","oasis","the smiths","joy division","new order","talking heads","television","pavement","pixies","sonic youth","dinosaur jr","yo la tengo","wilco","modest mouse","arcade fire","the national","car seat headrest"],
+    kw: ["post-punk","indie","britpop","shoegaze","slacker","lo-fi rock","garage"]
+  },
+  "VOCALOID / NET-POP": {
+    vec: [0.78, 0.78, 0.14, 0.72, 0.70],
+    adj: ["ART POP / CHAMBER", "ELECTRONICA / IDM", "SYNTH-POP / NEW WAVE", "J-INDIE / ALT-ROCK", "ANIME / GAME"],
+    artists: ["初音ミク","hatsune miku","deco*27","ピノキオピー","pinocchiop","稲葉曇","inabakumori","いよわ","iyowa","きくお","kikuo","wowaka","ハチ","米津玄師","じん","ryo","supercell","doriko","40mp","neru","n-buna","ヨルシカ","バルーン","須田景凪","kanaria","syudou","煮ル果実","ツミキ","nomelon nolemon","原口沙輔","sasuke haraguchi","r-906","ぬゆり","lanndo","ずっと真夜中でいいのに","zutomayo","yoasobi","ayase","eve","まふまふ","そらる","ado","tuki.","なとり","imase","sasakure.uk","有形ランペッジ","みきとp","ゆよゆっぺ","ゆうゆ","黒うさ","samfree","mitchie m","giga","teddyloid","重音テト","鏡音リン","鏡音レン","巡音ルカ","flower","可不","星界","ずんだもん","v flower","プロジェクトセカイ","tamon"],
+    kw: ["vocaloid","ボカロ","初音ミク","hatsune miku","鏡音","可不","重音テト","synthesizer v","歌い手","utau"]
+  },
+  "CITY POP / SHIBUYA-KEI": {
+    vec: [0.54, 0.74, 0.44, 0.64, 0.80],
+    adj: ["JAZZ / NEO-SOUL", "J-INDIE / ALT-ROCK", "R&B / GROOVE", "SYNTH-POP / NEW WAVE", "ART POP / CHAMBER"],
+    artists: ["山下達郎","竹内まりや","大貫妙子","大瀧詠一","細野晴臣","高橋幸宏","松原みき","杏里","角松敏生","菊池桃子","中原めいこ","間宮貴子","吉田美奈子","佐藤博","今井美樹","杉山清貴","オメガトライブ","lamp","kirinji","キリンジ","堀込泰行","堀込高樹","cero","cornelius","小山田圭吾","flipper's guitar","フリッパーズ・ギター","pizzicato five","ピチカート・ファイヴ","小沢健二","original love","田島貴男","カヒミ・カリィ","cymbals","土岐麻子","paris match","流線形","クニモンド瀧口","一十Qg","一十三十一","ナツ・サマー","lucy van pelt","ginger root","mei ehara","カクバリズム","思い出野郎aチーム","your song is good","スカート"],
+    kw: ["city pop","シティポップ","shibuya-kei","渋谷系","aor","boogie","light mellow"]
+  },
+  "JAZZ / NEO-SOUL": {
+    vec: [0.48, 0.56, 0.62, 0.86, 0.84],
+    adj: ["CITY POP / SHIBUYA-KEI", "ALT-HIPHOP / BEATS", "R&B / GROOVE", "MATH ROCK / POST-ROCK", "ELECTRONICA / IDM"],
+    artists: ["tom misch","yussef dayes","oscar jerome","alfa mist","mansur brown","kamaal williams","ezra collective","nubya garcia","shabaka","sons of kemet","robert glasper","kamasi washington","thundercat","flying lotus","hiatus kaiyote","moonchild","jordan rakei","anderson .paak","knxwledge","d'angelo","erykah badu","frank ocean","solange","blood orange","badbadnotgood","vulfpeck","cory wong","snarky puppy","domi & jd beck","louis cole","knower","wonk","millennium parade","soil&\"pimp\"sessions","上原ひろみ","hiromi","黒田卓也","馬場智章","石若駿","answer to remember","ermhoi","melraw","kan sano","michael kaneko","mabanua","shingo suzuki","ovall","origami","nujabes","uyamahiroto","bill evans","miles davis","john coltrane","herbie hancock","chet baker","ahmad jamal","grant green","wes montgomery","ryo fukui","福居良","casio","casiopea","t-square","高中正義","菊地成孔","デートコースペンタゴンロイヤルガーデン"],
+    kw: ["jazz","neo-soul","neo soul","fusion","bossa","acid jazz","nu jazz","ジャズ","フュージョン","ソウル"]
+  },
+  "ALT-HIPHOP / BEATS": {
+    vec: [0.62, 0.46, 0.24, 0.62, 0.88],
+    adj: ["JAZZ / NEO-SOUL", "ELECTRONICA / IDM", "R&B / GROOVE", "INDIE ROCK / POST-PUNK", "CITY POP / SHIBUYA-KEI"],
+    artists: ["nujabes","j dilla","madlib","mf doom","madvillain","kendrick lamar","tyler, the creator","earl sweatshirt","mac miller","little simz","loyle carner","noname","saba","smino","jpegmafia","danny brown","run the jewels","a tribe called quest","de la soul","outkast","wu-tang","nas","mos def","common","the roots","kanye west","kid cudi","travis scott","punpee","bim","summit","vaVa","in-d","creativedrugstore","stuts","kid fresino","jjj","feb","5lack","issugi","仙人掌","kzm","tohji","daichi yamamoto","km","sweet william","唾奇","olive oil","evisebeats","shing02","tha blue herb","zorn","creepy nuts","dos monos","荘子it","chelmico","水曜日のカンパネラ"],
+    kw: ["hip-hop","hip hop","rap","lo-fi","lofi","boom bap","beat tape","beats","ヒップホップ","ラップ"]
+  },
+  "ELECTRONICA / IDM": {
+    vec: [0.50, 0.48, 0.14, 0.84, 0.64],
+    adj: ["ART POP / CHAMBER", "AMBIENT / MODERN CLASSICAL", "SYNTH-POP / NEW WAVE", "SHOEGAZE / DREAM POP", "ALT-HIPHOP / BEATS"],
+    artists: ["aphex twin","boards of canada","autechre","squarepusher","four tet","floating points","caribou","jamie xx","fred again","bicep","overmono","burial","bonobo","tycho","jon hopkins","rival consoles","max cooper","moderat","apparat","daft punk","justice","chemical brothers","underworld","massive attack","portishead","tricky","bjork","arca","sophie","oneohtrix point never","tim hecker","fennesz","alva noto","ryoji ikeda","池田亮司","rei harakami","レイ・ハラカミ","aoki takamasa","ametsub","aus","world's end girlfriend","serph","tofubeats","pasocom music club","パソコン音楽クラブ","in show-hajime","yakushimaru","ken ishii","石野卓球","電気グルーヴ","ymo","yellow magic orchestra","テストパターン","susumu yokota","横田進","hiroshi yoshimura","吉村弘","midori takada","高田みどり","環境音楽"],
+    kw: ["electronic","electronica","idm","techno","house","breakbeat","drum and bass","uk garage","dubstep","trip-hop","エレクトロニカ","テクノ","ハウス"]
+  },
+  "AMBIENT / MODERN CLASSICAL": {
+    vec: [0.22, 0.42, 0.78, 0.76, 0.24],
+    adj: ["ELECTRONICA / IDM", "SOUNDTRACK / SCORE", "FOLK / SINGER-SONGWRITER", "SHOEGAZE / DREAM POP", "JAZZ / NEO-SOUL"],
+    artists: ["brian eno","harold budd","stars of the lid","william basinski","gavin bryars","max richter","nils frahm","olafur arnalds","johann johannsson","ryuichi sakamoto","坂本龍一","久石譲","joe hisaishi","haruka nakamura","nujabes","chihei hatakeyama","meitei","冥丁","hakobune","midori takada","hiroshi yoshimura","satoshi ashikawa","芦川聡","yutaka hirose","erik satie","claude debussy","maurice ravel","philip glass","steve reich","terry riley","arvo part","chilly gonzales","yann tiersen","ludovico einaudi"],
+    kw: ["ambient","minimal","modern classical","neoclassical","contemporary classical","drone","アンビエント","現代音楽","ピアノソロ","環境音楽"]
+  },
+  "ART POP / CHAMBER": {
+    vec: [0.58, 0.62, 0.48, 0.82, 0.56],
+    adj: ["J-INDIE / ALT-ROCK", "ELECTRONICA / IDM", "SHOEGAZE / DREAM POP", "VOCALOID / NET-POP", "SYNTH-POP / NEW WAVE"],
+    artists: ["椎名林檎","東京事変","tokyo jihen","水曜日のカンパネラ","wednesday campanella","宇多田ヒカル","utada hikaru","平沢進","p-model","戸川純","ヤプーズ","björk","bjork","kate bush","fiona apple","st. vincent","caroline polachek","fka twigs","weyes blood","julia holter","perfume genius","sufjan stevens","owen pallett","dirty projectors","grizzly bear","animal collective","mitski","ichiko aoba","君島大空","長谷川白紙","daoko","iri","reol","ちゃんみな","ずっと真夜中でいいのに"],
+    kw: ["art pop","chamber pop","baroque pop","avant-pop","experimental pop","アートポップ","プログレ"]
+  },
+  "FOLK / SINGER-SONGWRITER": {
+    vec: [0.34, 0.54, 0.86, 0.52, 0.42],
+    adj: ["AMBIENT / MODERN CLASSICAL", "J-INDIE / ALT-ROCK", "SHOEGAZE / DREAM POP", "CITY POP / SHIBUYA-KEI", "ART POP / CHAMBER"],
+    artists: ["青葉市子","カネコアヤノ","折坂悠太","ハンバートハンバート","七尾旅人","ハナレグミ","アン・サリー","中島みゆき","荒井由実","松任谷由実","井上陽水","はっぴいえんど","高田渡","遠藤賢司","友部正人","柴田聡子","優河","羊文学","nick drake","elliott smith","sufjan stevens","bon iver","fleet foxes","iron & wine","phoebe bridgers","adrianne lenker","big thief","jesse welles","laura marling","vashti bunyan","joni mitchell","bob dylan","leonard cohen","simon & garfunkel","cat stevens","jose gonzalez","kings of convenience"],
+    kw: ["folk","singer-songwriter","singer/songwriter","acoustic","フォーク","弾き語り","アコースティック","ssw"]
+  },
+  "SOUNDTRACK / SCORE": {
+    vec: [0.46, 0.48, 0.64, 0.78, 0.38],
+    adj: ["AMBIENT / MODERN CLASSICAL", "ELECTRONICA / IDM", "ART POP / CHAMBER", "ANIME / GAME", "JAZZ / NEO-SOUL"],
+    artists: ["鷺巣詩郎","shiro sagisu","菅野よう子","yoko kanno","久石譲","澤野弘之","hiroyuki sawano","牛尾憲輔","kensuke ushio","agraph","川井憲次","梶浦由記","光田康典","植松伸夫","下村陽子","岡部啓一","近藤浩治","目黒将司","増田順一","神前暁","林ゆうき","横山克","Evan Call","hans zimmer","ennio morricone","john williams","jonny greenwood","trent reznor","atticus ross","mica levi","daniel lopatin","ludwig goransson","alexandre desplat","thomas newman","ryuichi sakamoto"],
+    kw: ["soundtrack","original score","ost","劇伴","サウンドトラック","サントラ","film score","motion picture","game music"]
+  },
+  "SYNTH-POP / NEW WAVE": {
+    vec: [0.68, 0.72, 0.16, 0.56, 0.76],
+    adj: ["CITY POP / SHIBUYA-KEI", "ELECTRONICA / IDM", "INDIE ROCK / POST-PUNK", "VOCALOID / NET-POP", "ART POP / CHAMBER"],
+    artists: ["perfume","中田ヤスタカ","capsule","きゃりーぱみゅぱみゅ","サカナクション","yellow magic orchestra","ymo","new order","depeche mode","pet shop boys","tears for fears","the human league","kraftwerk","chvrches","magdalena bay","m83","the 1975","metronomy","parcel","parcels","l'impératrice","robyn","charli xcx","carly rae jepsen","grimes","porter robinson","madeon"],
+    kw: ["synth-pop","synthpop","new wave","electropop","disco","nu-disco","シンセポップ","ニューウェーブ"]
+  },
+  "R&B / GROOVE": {
+    vec: [0.54, 0.62, 0.42, 0.60, 0.88],
+    adj: ["JAZZ / NEO-SOUL", "CITY POP / SHIBUYA-KEI", "ALT-HIPHOP / BEATS", "SYNTH-POP / NEW WAVE", "J-INDIE / ALT-ROCK"],
+    artists: ["sza","frank ocean","daniel caesar","h.e.r.","steve lacy","kali uchis","jorja smith","cleo sol","sault","sampha","james blake","kelela","sir","brent faiyaz","kehlani","the weeknd","kaytranada","sade","marvin gaye","stevie wonder","prince","iri","sirup","lucky tapes","nulle","nulbarich","suchmos","vaundy","向井太一","kroi","藤井風","宇多田ヒカル","m-flo","eill","chilli beans"],
+    kw: ["r&b","soul","funk","groove","disco","motown","アールアンドビー","ファンク"]
+  },
+  "GARAGE / PUNK / HEAVY": {
+    vec: [0.90, 0.44, 0.22, 0.54, 0.64],
+    adj: ["INDIE ROCK / POST-PUNK", "J-INDIE / ALT-ROCK", "MATH ROCK / POST-ROCK", "SHOEGAZE / DREAM POP"],
+    artists: ["hi-standard","brahman","ellegarden","10-feet","thee michelle gun elephant","blankey jet city","the blue hearts","the high-lows","クロマニヨンズ","マキシマム ザ ホルモン","sim","coldrain","crossfaith","one ok rock","man with a mission","king gizzard","thee oh sees","ty segall","turnstile","knocked loose","deftones","tool","system of a down","rage against the machine","nirvana","foo fighters","queens of the stone age","green day","blink-182","ramones","the clash","fugazi"],
+    kw: ["punk","hardcore","metal","garage","grunge","emo","screamo","パンク","ハードコア","メタル","グランジ"]
+  },
+  "ANIME / GAME": {
+    vec: [0.76, 0.78, 0.24, 0.60, 0.68],
+    adj: ["VOCALOID / NET-POP", "SOUNDTRACK / SCORE", "J-INDIE / ALT-ROCK", "SYNTH-POP / NEW WAVE", "J-POP"],
+    artists: ["lisa","aimer","reona","claris","kalafina","egoist","supercell","myth & roid","fhana","unison square garden","bump of chicken","asian kung-fu generation","kana-boon","man with a mission","creepy nuts","キタニタツヤ","tatsuya kitani","緑黄色社会","official髭男dism","mrs. green apple","ano","結束バンド","kessoku band","トゲナシトゲアリ","ave mujica","mygo"],
+    kw: ["anime","アニメ","opening","ending","theme song","tv size","character song","キャラソン"]
+  },
+  "J-POP": {
+    vec: [0.64, 0.74, 0.34, 0.50, 0.68],
+    adj: ["J-INDIE / ALT-ROCK", "CITY POP / SHIBUYA-KEI", "ANIME / GAME", "VOCALOID / NET-POP", "R&B / GROOVE"],
+    artists: ["星野源","米津玄師","あいみょん","優里","back number","radwimps","mr.children","サザンオールスターズ","東京事変","藤井風","vaundy","official髭男dism","king gnu","imase","jo1","niziU"],
+    kw: ["j-pop","kayokyoku","歌謡曲","jpop"]
+  }
+};
+
+// Curated high-quality indie seeds for CHAOS / INDIE DIG (JP + Global)
+const QUALITY_INDIE_SEEDS = [
+  "toe", "羊文学", "きのこ帝国", "踊ってばかりの国", "Betcover!!", "カネコアヤノ",
+  "青葉市子", "君島大空", "折坂悠太", "坂本慎太郎", "フィッシュマンズ", "Lamp",
+  "cero", "ミツメ", "Yogee New Waves", "Tempalay", "For Tracy Hyde", "kurayamisaka",
+  "mouse on the keys", "LITE", "tricot", "大象體操 Elephant Gym", "Parannoul",
+  "Tom Misch", "Yussef Dayes", "Alfa Mist", "Hiatus Kaiyote", "Khruangbin", "Crumb",
+  "Men I Trust", "Alvvays", "Beach House", "Slowdive", "DIIV", "Fontaines D.C.",
+  "Black Country, New Road", "Big Thief", "Faye Webster", "Japanese Breakfast",
+  "Four Tet", "Floating Points", "Bonobo", "Nils Frahm", "haruka nakamura",
+  "Rei Harakami", "パソコン音楽クラブ", "STUTS", "KID FRESINO", "WONK",
+  "Sweet William", "Nujabes", "長谷川白紙", "中村佳穂", "柴田聡子", "Cornelius",
+  "Blood Orange", "BADBADNOTGOOD", "Sault", "Cleo Sol", "Sampha", "Nubya Garcia",
+  "Tame Impala", "Unknown Mortal Orchestra", "King Krule", "Radiohead", "The Smile"
+];
+
+// Low-quality / spam / karaoke / cover-mill detector
+const LOW_QUALITY_RE = /(\bkaraoke\b|\boff[\s\-]?vocal\b|カラオケ|ｵﾌﾎﾞｰｶﾙ|伴奏|ガイドメロディ|music\s*box|オルゴール|lullaby|睡眠用|作業用bgm|自律神経|α波|alpha\s*wave|relaxing\s*piano|piano\s*cover|guitar\s*cover|8[\-\s]?bit\s*cover|chiptune\s*cover|tribute\s*to\b|in\s*the\s*style\s*of\b|originally\s*performed\s*by|歌ってみた|弾いてみた|叩いてみた|吹奏楽アレンジ|ringtone|着メロ|baby\s*sleep|meditation\s*music|spa\s*music|white\s*noise|sound\s*effect|効果音)/i;
+const SPAM_ALBUM_RE = /(100\s*greatest|50\s*best|ultimate\s*hits\s*collection|workout\s*mega\s*mix|karaoke\s*hits|tribute\s*band|music\s*box\s*collection|オルゴールコレクション|ベスト・ヒッツ\d{2})/i;
+const QUALITY_LABEL_RE = /(warp|4ad|sub pop|ninja tune|stones throw|domino|brainfeeder|matador|rough trade|sacred bones|topshelf|kscope|jagjaguwar|secretly canadian|captured tracks|kakubarhythm|カクバリズム|残響|p-vine|felicity|awdr|origami|summit|jazzy sport|hyderabad|brainfeeder|hyperdub|planet mu|kranky|erased tapes|gondwana|brownswood|international anthem)/i;
+
+function normStr(s) {
+  return String(s || "").toLowerCase().normalize("NFKC").trim();
+}
+
+function isLowQualityTrack(t) {
+  if (!t || !t.title || !t.artist) return true;
+  const hay = `${t.title} ${t.artist} ${t.album || ""}`;
+  if (LOW_QUALITY_RE.test(hay)) return true;
+  if (SPAM_ALBUM_RE.test(t.album || "")) return true;
+  // Filter super short skits (< 25s) if duration is known
+  if (t.durationSec && t.durationSec > 0 && t.durationSec < 25) return true;
+  // Generic cover mills like "Piano Tribute Players", "Vitamin String Quartet" etc.
+  if (/(tribute players|karaoke|music box|lullaby babies|relaxing piano crew|study music|sleep music)/i.test(t.artist)) return true;
+  return false;
+}
+
+function classifyTrack(t) {
+  const artistL = normStr(t.artist);
+  const titleL = normStr(t.title);
+  const albumL = normStr(t.album);
+  const rawGenreL = normStr(t.rawGenre || t.genre || "");
+  const routeL = normStr(t.route || "");
+  const tagsL = (t.tags || []).map(normStr).join(" ");
+  const full = `${artistL} ${titleL} ${albumL} ${rawGenreL} ${routeL} ${tagsL}`;
+
+  const scores = {};
+  for (const [sub, cfg] of Object.entries(SUBGENRE_PROFILES)) {
+    let sc = 0;
+    // Exact / strong artist dictionary match
+    for (const a of cfg.artists) {
+      if (artistL === a || artistL.includes(a)) {
+        sc += (artistL === a) ? 14 : 9;
+        break;
+      }
+    }
+    // Keyword match across tags / route / title / album / rawGenre
+    for (const kw of cfg.kw) {
+      if (tagsL.includes(kw)) sc += 5;
+      if (rawGenreL.includes(kw)) sc += 3.5;
+      if (routeL.includes(kw)) sc += 3;
+      if (titleL.includes(kw) || albumL.includes(kw)) sc += 2.5;
+    }
+    if (sc > 0) scores[sub] = sc;
+  }
+
+  // Fallback mapping from iTunes primaryGenreName when no strong dictionary match
+  if (Object.keys(scores).length === 0 || Math.max(...Object.values(scores)) < 4) {
+    if (/hip[\-\s]?hop|rap|ヒップホップ|ラップ/.test(rawGenreL)) scores["ALT-HIPHOP / BEATS"] = (scores["ALT-HIPHOP / BEATS"] || 0) + 5;
+    else if (/jazz|ジャズ|soul|ソウル/.test(rawGenreL)) scores["JAZZ / NEO-SOUL"] = (scores["JAZZ / NEO-SOUL"] || 0) + 5;
+    else if (/r&b|funk|ファンク/.test(rawGenreL)) scores["R&B / GROOVE"] = (scores["R&B / GROOVE"] || 0) + 5;
+    else if (/electronic|エレクトロニック|dance|ダンス|techno|house/.test(rawGenreL)) scores["ELECTRONICA / IDM"] = (scores["ELECTRONICA / IDM"] || 0) + 5;
+    else if (/classical|クラシック|ambient|new age/.test(rawGenreL)) scores["AMBIENT / MODERN CLASSICAL"] = (scores["AMBIENT / MODERN CLASSICAL"] || 0) + 5;
+    else if (/soundtrack|サウンドトラック/.test(rawGenreL)) scores["SOUNDTRACK / SCORE"] = (scores["SOUNDTRACK / SCORE"] || 0) + 5;
+    else if (/singer|folk|フォーク|acoustic/.test(rawGenreL)) scores["FOLK / SINGER-SONGWRITER"] = (scores["FOLK / SINGER-SONGWRITER"] || 0) + 5;
+    else if (/metal|punk|hard rock|パンク|メタル/.test(rawGenreL)) scores["GARAGE / PUNK / HEAVY"] = (scores["GARAGE / PUNK / HEAVY"] || 0) + 5;
+    else if (/anime|アニメ/.test(rawGenreL)) {
+      if (/(feat\.\s*初音ミク|hatsune miku|vocaloid|deco\*27|ピノキオ|ボカロ)/i.test(full)) {
+        scores["VOCALOID / NET-POP"] = (scores["VOCALOID / NET-POP"] || 0) + 7;
+      } else {
+        scores["ANIME / GAME"] = (scores["ANIME / GAME"] || 0) + 5;
+      }
+    }
+    else if (/alternative|オルタナティブ|indie/.test(rawGenreL)) {
+      // Distinguish JP vs Global indie
+      const isJP = /[\u3040-\u30ff\u4e00-\u9faf]/.test(t.artist + t.title);
+      const k = isJP ? "J-INDIE / ALT-ROCK" : "INDIE ROCK / POST-PUNK";
+      scores[k] = (scores[k] || 0) + 5;
+    }
+    else if (/rock|ロック/.test(rawGenreL)) {
+      const isJP = /[\u3040-\u30ff\u4e00-\u9faf]/.test(t.artist + t.title);
+      const k = isJP ? "J-INDIE / ALT-ROCK" : "INDIE ROCK / POST-PUNK";
+      scores[k] = (scores[k] || 0) + 4.5;
+    }
+    else if (/j-pop|歌謡曲/.test(rawGenreL)) {
+      if (t.year && Number(t.year) >= 1975 && Number(t.year) <= 1989) {
+        scores["CITY POP / SHIBUYA-KEI"] = (scores["CITY POP / SHIBUYA-KEI"] || 0) + 5;
+      } else {
+        scores["J-POP"] = (scores["J-POP"] || 0) + 4.5;
+      }
+    }
+    else {
+      scores["INDIE ROCK / POST-PUNK"] = (scores["INDIE ROCK / POST-PUNK"] || 0) + 2;
+    }
+  }
+
+  const ranked = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+  const primary = ranked[0][0];
+  const secondary = ranked[1] && ranked[1][1] >= ranked[0][1] * 0.55 ? ranked[1][0] : null;
+
+  // Build 5D sonic profile [energy, brightness, acousticness, complexity, groove]
+  const baseVec = [...SUBGENRE_PROFILES[primary].vec];
+  if (secondary && SUBGENRE_PROFILES[secondary]) {
+    const sv = SUBGENRE_PROFILES[secondary].vec;
+    for (let i = 0; i < 5; i++) baseVec[i] = Number((baseVec[i] * 0.72 + sv[i] * 0.28).toFixed(2));
+  }
+  // Fine adjustments from title/album/duration/year cues
+  if (/(acoustic|unplugged|piano|solo|弾き語り|静か|lull|night|夜|眠)/i.test(titleL)) {
+    baseVec[0] = Math.max(0.12, baseVec[0] - 0.22);
+    baseVec[2] = Math.min(0.95, baseVec[2] + 0.22);
+  }
+  if (/(remix|club|dance|dub|edit|mix)/i.test(titleL)) {
+    baseVec[0] = Math.min(0.95, baseVec[0] + 0.12);
+    baseVec[4] = Math.min(0.96, baseVec[4] + 0.16);
+    baseVec[2] = Math.max(0.08, baseVec[2] - 0.15);
+  }
+  if (/(live|session|at\s|スタジオライブ)/i.test(titleL + " " + albumL)) {
+    baseVec[2] = Math.min(0.95, baseVec[2] + 0.14);
+    baseVec[3] = Math.min(0.96, baseVec[3] + 0.08);
+  }
+  if (t.durationSec && t.durationSec > 360) {
+    baseVec[3] = Math.min(0.98, baseVec[3] + 0.12);
+  }
+
+  // Quality score (0..100) for high-quality indie bias in Chaos mode
+  let quality = 52;
+  if (isLowQualityTrack(t)) quality = 10;
+  else {
+    // Recognised artist/scene in curated dictionary
+    if (ranked[0][1] >= 9) quality += 22;
+    else if (ranked[0][1] >= 5) quality += 10;
+    // Proper album / EP rather than generic compilation
+    if (albumL && !/(compilation|various|hits|best of)/i.test(albumL)) quality += 8;
+    if (/\bep\b|\blp\b|single/i.test(albumL)) quality += 4;
+    if (QUALITY_LABEL_RE.test(full)) quality += 14;
+    if (t.tags && t.tags.length >= 2) quality += 6;
+    if (t.previewUrl) quality += 5;
+    if (t.durationSec && t.durationSec >= 120 && t.durationSec <= 480) quality += 4;
+    if (t.route && /(芋づる|文脈|関連|インディー|bandcamp|wiki)/i.test(t.route)) quality += 6;
+  }
+  quality = Math.max(5, Math.min(99, Math.round(quality)));
+
+  // Derived concise tags
+  const tagSet = new Set(t.tags || []);
+  tagSet.add(primary.split(" / ")[0]);
+  if (secondary) tagSet.add(secondary.split(" / ")[0]);
+  if (t.year && /^\d{4}$/.test(String(t.year))) tagSet.add(`${Math.floor(Number(t.year)/10)*10}s`);
+  if (baseVec[0] >= 0.72) tagSet.add("HIGH-ENERGY");
+  else if (baseVec[0] <= 0.38) tagSet.add("MELLOW");
+  if (baseVec[2] >= 0.65) tagSet.add("ORGANIC");
+  if (baseVec[3] >= 0.78) tagSet.add("INTRICATE");
+  if (baseVec[4] >= 0.76) tagSet.add("GROOVY");
+
+  return {
+    subgenre: primary,
+    subgenre2: secondary,
+    sonicVec: baseVec.map(v => Number(Math.max(0.05, Math.min(0.98, v)).toFixed(2))),
+    qualityScore: quality,
+    tags: Array.from(tagSet).slice(0, 8)
+  };
+}
+
+function enrichTrack(t) {
+  const c = classifyTrack(t);
+  return {
+    ...t,
+    rawGenre: t.rawGenre || t.genre || "Unknown",
+    genre: c.subgenre,
+    subgenre: c.subgenre,
+    subgenre2: c.subgenre2,
+    sonicVec: t.measuredSonicVec || c.sonicVec,
+    qualityScore: c.qualityScore,
+    tags: c.tags
+  };
+}
+
+/* =========================================================================
+   2. SAFE AUDIO ENGINE (LOUDNESS NORMALIZER + CORS FALLBACK + PEAK HOOK)
+   ========================================================================= */
+
+class SmartAudioEngine {
+  constructor() {
+    this.audio = new Audio();
+    this.audio.preload = "auto";
+    this.ctx = null;
+    this.source = null;
+    this.hpf = null;
+    this.agcGain = null;
+    this.comp = null;
+    this.masterGain = null;
+    this.analyser = null;
+    this.dspReady = false;
+    this.corsMode = "unknown"; // unknown | ok | fallback
+    this.normEnabled = true;
+    this.currentTrack = null;
+    this.currentGainTarget = 1.0;
+    this.rmsTimer = null;
+    this.peakCache = new Map(); // url -> { peakSec, rms }
+    this.fadeAnim = null;
+    this.onModeChange = null;
+  }
+
+  initDspIfPossible() {
+    if (this.dspReady || this.corsMode === "fallback") return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) { this.corsMode = "fallback"; return; }
+      this.ctx = new AC();
+      this.audio.crossOrigin = "anonymous";
+      this.source = this.ctx.createMediaElementSource(this.audio);
+
+      // Gentle 30Hz high-pass to reduce low-end rumble fatigue
+      this.hpf = this.ctx.createBiquadFilter();
+      this.hpf.type = "highpass";
+      this.hpf.frequency.value = 32;
+
+      // Dynamic loudness normalizer gain
+      this.agcGain = this.ctx.createGain();
+      this.agcGain.gain.value = 1.0;
+
+      // Smooth mastering-style compressor to tame loud peaks
+      this.comp = this.ctx.createDynamicsCompressor();
+      this.comp.threshold.value = -18;
+      this.comp.knee.value = 18;
+      this.comp.ratio.value = 4;
+      this.comp.attack.value = 0.005;
+      this.comp.release.value = 0.16;
+
+      // Master fade gain
+      this.masterGain = this.ctx.createGain();
+      this.masterGain.gain.value = 1.0;
+
+      this.analyser = this.ctx.createAnalyser();
+      this.analyser.fftSize = 1024;
+
+      this.source.connect(this.hpf);
+      this.hpf.connect(this.agcGain);
+      this.agcGain.connect(this.comp);
+      this.comp.connect(this.analyser);
+      this.analyser.connect(this.masterGain);
+      this.masterGain.connect(this.ctx.destination);
+
+      this.dspReady = true;
+      this.startRmsLoop();
+    } catch (e) {
+      this.switchToFallback();
+    }
+  }
+
+  switchToFallback() {
+    if (this.corsMode === "fallback") return;
+    this.corsMode = "fallback";
+    this.dspReady = false;
+    if (this.rmsTimer) { clearInterval(this.rmsTimer); this.rmsTimer = null; }
+    // Recreate clean audio element without crossOrigin so playback never fails
+    const wasLoop = this.audio.loop;
+    const oldEl = this.audio;
+    try { oldEl.pause(); } catch (_) {}
+    const fresh = new Audio();
+    fresh.preload = "auto";
+    fresh.loop = wasLoop;
+    this.audio = fresh;
+    if (this.onModeChange) this.onModeChange("SOFT");
+  }
+
+  startRmsLoop() {
+    if (this.rmsTimer) clearInterval(this.rmsTimer);
+    const buf = new Float32Array(this.analyser.fftSize);
+    let silentTicks = 0;
+    this.rmsTimer = setInterval(() => {
+      if (!this.dspReady || this.audio.paused || this.audio.ended) return;
+      this.analyser.getFloatTimeDomainData(buf);
+      let sum = 0;
+      for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+      const rms = Math.sqrt(sum / buf.length);
+
+      // Detect CORS-zeroed silent buffer (browser blocks audio data when CORS missing)
+      if (this.corsMode === "unknown") {
+        if (rms < 0.00001 && this.audio.currentTime > 0.35) {
+          silentTicks++;
+          if (silentTicks >= 6) {
+            const curSrc = this.audio.src;
+            const curT = this.audio.currentTime;
+            this.switchToFallback();
+            if (curSrc) {
+              this.audio.src = curSrc;
+              this.audio.currentTime = curT;
+              this.applySoftGain(this.currentTrack);
+              this.audio.play().catch(() => {});
+            }
+            return;
+          }
+        } else if (rms > 0.001) {
+          this.corsMode = "ok";
+          if (this.onModeChange) this.onModeChange("DSP");
+        }
+      }
+
+      if (!this.normEnabled) {
+        this.agcGain.gain.setTargetAtTime(1.0, this.ctx.currentTime, 0.15);
+        return;
+      }
+      if (rms > 0.003) {
+        // Target comfortable listening RMS ~ 0.155 (-16 dBFS)
+        const targetRms = 0.155;
+        const rawRatio = targetRms / rms;
+        const clamped = Math.max(0.38, Math.min(2.2, rawRatio));
+        // Slow smoothing to prevent audible pumping
+        this.currentGainTarget = this.currentGainTarget * 0.85 + clamped * 0.15;
+        this.agcGain.gain.setTargetAtTime(this.currentGainTarget, this.ctx.currentTime, 0.25);
+      }
+    }, 80);
+  }
+
+  getSoftTargetVolume(track) {
+    if (!this.normEnabled || !track) return 0.92;
+    const energy = (track.sonicVec && track.sonicVec[0]) || 0.55;
+    // High-energy compressed genres (Vocaloid, Punk, EDM) -> lower slightly; mellow Acoustic/Ambient/Jazz -> higher
+    // Maps energy 0.2 -> 0.98, energy 0.55 -> 0.80, energy 0.9 -> 0.62
+    return Math.max(0.56, Math.min(1.0, 1.08 - energy * 0.50));
+  }
+
+  applySoftGain(track, fadeIn = false) {
+    const target = this.getSoftTargetVolume(track);
+    if (this.fadeAnim) { cancelAnimationFrame(this.fadeAnim); this.fadeAnim = null; }
+
+    if (this.dspReady && this.masterGain && this.ctx) {
+      const now = this.ctx.currentTime;
+      if (fadeIn) {
+        this.masterGain.gain.cancelScheduledValues(now);
+        this.masterGain.gain.setValueAtTime(0.02, now);
+        this.masterGain.gain.linearRampToValueAtTime(1.0, now + 0.35);
+      } else {
+        this.masterGain.gain.setTargetAtTime(1.0, now, 0.08);
+      }
+      this.audio.volume = 1.0;
+    } else {
+      if (!fadeIn) {
+        this.audio.volume = target;
+        return;
+      }
+      this.audio.volume = 0.04;
+      const start = performance.now();
+      const dur = 360;
+      const step = (ts) => {
+        const p = Math.min(1, (ts - start) / dur);
+        this.audio.volume = Math.min(1, 0.04 + (target - 0.04) * p);
+        if (p < 1) this.fadeAnim = requestAnimationFrame(step);
+      };
+      this.fadeAnim = requestAnimationFrame(step);
+    }
+  }
+
+  fadeOutQuick() {
+    if (this.dspReady && this.masterGain && this.ctx) {
+      const now = this.ctx.currentTime;
+      this.masterGain.gain.cancelScheduledValues(now);
+      this.masterGain.gain.setTargetAtTime(0.01, now, 0.05);
+    } else {
+      this.audio.volume = Math.max(0.05, this.audio.volume * 0.3);
+    }
+  }
+
+  // Analyze peak (chorus/hook) timestamp if CORS allows; otherwise smart heuristic (~44% of preview)
+  async detectPeakSeconds(url, duration = 30) {
+    if (!url) return Math.min(14, duration * 0.45);
+    if (this.peakCache.has(url)) return this.peakCache.get(url).peakSec;
+
+    // Heuristic default: iTunes 30s previews typically build into chorus around 11-15s
+    let peakSec = Math.round(Math.min(15, Math.max(8, duration * 0.45)) * 10) / 10;
+
+    if (this.corsMode !== "fallback") {
+      try {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), 3500);
+        const res = await fetch(url, { mode: "cors", signal: ctrl.signal });
+        clearTimeout(tid);
+        if (res.ok) {
+          const arr = await res.arrayBuffer();
+          const AC = window.AudioContext || window.webkitAudioContext;
+          const tmpCtx = this.ctx || new AC();
+          const decoded = await tmpCtx.decodeAudioData(arr.slice(0));
+          const ch = decoded.getChannelData(0);
+          const sr = decoded.sampleRate;
+          const win = Math.floor(sr * 0.5); // 0.5s windows
+          const energies = [];
+          for (let off = 0; off + win < ch.length; off += win) {
+            let s = 0;
+            for (let i = 0; i < win; i += 4) { const v = ch[off + i]; s += v * v; }
+            energies.push(Math.sqrt(s / (win / 4)));
+          }
+          // Find 3-second sustained peak window (excluding last 3s fadeout)
+          let bestIdx = Math.floor(energies.length * 0.35);
+          let bestVal = -1;
+          const span = 6; // 3 seconds
+          for (let i = 2; i < energies.length - span - 2; i++) {
+            let avg = 0;
+            for (let j = 0; j < span; j++) avg += energies[i + j];
+            avg /= span;
+            if (avg > bestVal) { bestVal = avg; bestIdx = i; }
+          }
+          // Step back 0.8s so the hook drops in cleanly
+          peakSec = Math.max(0, Math.round((bestIdx * 0.5 - 0.8) * 10) / 10);
+          this.peakCache.set(url, { peakSec, real: true });
+          return peakSec;
+        }
+      } catch (_) {
+        // CORS not available for direct fetch -> heuristic is used cleanly
+      }
+    }
+    this.peakCache.set(url, { peakSec, real: false });
+    return peakSec;
+  }
+
+  setNormalizer(on) {
+    this.normEnabled = !!on;
+    this.applySoftGain(this.currentTrack, false);
+  }
+}
+
+/* =========================================================================
+   3. PERSISTENT STORAGE + AUTO-MIGRATION FROM EXISTING DIGSTATION DB
+   ========================================================================= */
+
+const DB_NAME = "digstation_v2_db";
+const DB_VER = 1;
+
+function openMainDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VER);
+    req.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains("tracks")) db.createObjectStore("tracks", { keyPath: "id" });
+      if (!db.objectStoreNames.contains("meta")) db.createObjectStore("meta", { keyPath: "k" });
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function dbGetAll(db, store) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(store, "readonly");
+    const req = tx.objectStore(store).getAll();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function dbPut(db, store, val) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(store, "readwrite");
+    tx.objectStore(store).put(val);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+async function dbPutMany(db, store, arr) {
+  if (!arr.length) return;
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(store, "readwrite");
+    const st = tx.objectStore(store);
+    for (const item of arr) st.put(item);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+async function dbGetMeta(db, key, fallback = null) {
+  return new Promise((resolve) => {
+    const tx = db.transaction("meta", "readonly");
+    const req = tx.objectStore("meta").get(key);
+    req.onsuccess = () => resolve(req.result ? req.result.v : fallback);
+    req.onerror = () => resolve(fallback);
+  });
+}
+
+async function dbSetMeta(db, key, val) {
+  return dbPut(db, "meta", { k: key, v: val });
+}
+
+// Safely scan legacy Digstation IndexedDBs on the same origin and migrate tracks/kept/dropped without deleting originals
+async function migrateLegacyDBIfNeeded(mainDb) {
+  const already = await dbGetMeta(mainDb, "migrated_v2", false);
+  const currentTracks = await dbGetAll(mainDb, "tracks");
+  if (already && currentTracks.length > 0) return 0;
+
+  let imported = [];
+  if (indexedDB.databases) {
+    try {
+      const dbs = await indexedDB.databases();
+      for (const info of dbs) {
+        if (!info.name || info.name === DB_NAME) continue;
+        if (!/dig|station|music|shelf|track/i.test(info.name)) continue;
+        const legacyTracks = await new Promise((resolve) => {
+          const req = indexedDB.open(info.name);
+          req.onsuccess = () => {
+            const ldb = req.result;
+            const out = [];
+            const storeNames = Array.from(ldb.objectStoreNames);
+            if (!storeNames.length) { ldb.close(); resolve([]); return; }
+            let pending = storeNames.length;
+            for (const sname of storeNames) {
+              try {
+                const tx = ldb.transaction(sname, "readonly");
+                const gr = tx.objectStore(sname).getAll();
+                gr.onsuccess = () => {
+                  const rows = gr.result || [];
+                  for (const r of rows) {
+                    if (r && (r.title || r.trackName) && (r.artist || r.artistName)) {
+                      out.push(r);
+                    } else if (r && Array.isArray(r.tracks)) {
+                      out.push(...r.tracks);
+                    }
+                  }
+                  if (--pending === 0) { ldb.close(); resolve(out); }
+                };
+                gr.onerror = () => { if (--pending === 0) { ldb.close(); resolve(out); } };
+              } catch (_) {
+                if (--pending === 0) { ldb.close(); resolve(out); }
+              }
+            }
+          };
+          req.onerror = () => resolve([]);
+        });
+        if (legacyTracks.length) imported.push(...legacyTracks);
+      }
+    } catch (_) {}
+  }
+
+  // Also check localStorage for legacy JSON arrays
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (!k) continue;
+    if (/dig|shelf|tracks|basket/i.test(k)) {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(k));
+        if (Array.isArray(parsed) && parsed.length && parsed[0] && (parsed[0].title || parsed[0].trackName)) {
+          imported.push(...parsed);
+        }
+      } catch (_) {}
+    }
+  }
+
+  if (imported.length > 0) {
+    const seen = new Set(currentTracks.map(t => t.id));
+    const normalized = [];
+    for (const raw of imported) {
+      const t = normalizeIncomingTrack(raw);
+      if (!t || seen.has(t.id)) continue;
+      seen.add(t.id);
+      normalized.push(t);
+    }
+    if (normalized.length) {
+      await dbPutMany(mainDb, "tracks", normalized);
+    }
+    await dbSetMeta(mainDb, "migrated_v2", true);
+    return normalized.length;
+  }
+  await dbSetMeta(mainDb, "migrated_v2", true);
+  return 0;
+}
+
+function makeTrackId(artist, title) {
+  return `${normStr(artist)}::${normStr(title)}`.replace(/\s+/g, " ");
+}
+
+function normalizeIncomingTrack(raw, defaultRoute = "") {
+  const title = raw.title || raw.trackName || raw.name || "";
+  const artist = raw.artist || raw.artistName || "";
+  if (!title || !artist) return null;
+  const id = raw.id || makeTrackId(artist, title);
+  const cover = (raw.cover || raw.artworkUrl100 || raw.artwork || raw.image || "")
+    .replace("100x100bb", "600x600bb")
+    .replace("100x100", "600x600");
+  const year = raw.year || (raw.releaseDate ? String(raw.releaseDate).slice(0, 4) : "");
+  const durationSec = raw.durationSec || (raw.trackTimeMillis ? Math.round(raw.trackTimeMillis / 1000) : 0);
+
+  return enrichTrack({
+    id,
+    title: String(title).trim(),
+    artist: String(artist).trim(),
+    album: String(raw.album || raw.collectionName || "").trim(),
+    cover,
+    previewUrl: raw.previewUrl || raw.preview || raw.audioUrl || "",
+    rawGenre: raw.rawGenre || raw.primaryGenreName || raw.genre || "",
+    year: String(year || ""),
+    durationSec,
+    route: raw.route || raw.discovery || defaultRoute || "ストック",
+    tags: Array.isArray(raw.tags) ? raw.tags : [],
+    spotifyUri: raw.spotifyUri || raw.uri || "",
+    kept: !!(raw.kept || raw.isKept || raw.favorite || raw.inBasket),
+    keptAt: raw.keptAt || (raw.kept ? Date.now() : 0),
+    dropped: !!(raw.dropped || raw.isDropped),
+    playedCount: Number(raw.playedCount || 0),
+    lastPlayedAt: Number(raw.lastPlayedAt || 0),
+    addedAt: Number(raw.addedAt || Date.now()),
+    source: raw.source || "itunes"
+  });
+}
+
+/* =========================================================================
+   4. APPLICATION STATE & TASTE + FLOW SEQUENCER
+   ========================================================================= */
+
+const STATE = {
+  db: null,
+  tracks: [], // all tracks in DB
+  current: null,
+  history: [], // recently played tracks (most recent last)
+  recentArtists: [],
+  recentEnergies: [],
+  chaos: 45,
+  flowMode: true,
+  excludeKept: true,
+  autoHook: false,
+  normEnabled: true,
+  filterGenre: "",
+  filterMinQuality: 45,
+  taste: {
+    genres: {},      // subgenre -> weight
+    artists: {},     // normArtist -> weight
+    decades: {},     // "2010s" -> weight
+    sonicSum: [0, 0, 0, 0, 0],
+    sonicWeight: 0
+  },
+  sp: {
+    clientId: "",
+    accessToken: "",
+    refreshToken: "",
+    expiresAt: 0,
+    targetPlaylistId: "",
+    playlists: []
+  },
+  wikiCache: new Map(),
+  mbCache: new Map(),
+  albumCache: new Map(),
+  digMode: "chain",
+  isDigging: false,
+  playStartedAt: 0,
+  trackListenedSec: 0,
+  currentPeakSec: 13
+};
+
+const engine = new SmartAudioEngine();
+
+const $ = (id) => document.getElementById(id);
+
+function showToast(msg, ms = 2400) {
+  const el = $("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => { el.style.display = "none"; }, ms);
+}
+
+// Rebuild taste model cleanly from kept/dropped tracks + live micro-signals
+function rebuildTasteFromTracks() {
+  const t = { genres: {}, artists: {}, decades: {}, sonicSum: [0,0,0,0,0], sonicWeight: 0 };
+  for (const tr of STATE.tracks) {
+    if (tr.kept) applyTasteDelta(t, tr, +1.0);
+    else if (tr.dropped) applyTasteDelta(t, tr, -1.1);
+  }
+  STATE.taste = t;
+}
+
+function applyTasteDelta(tasteObj, track, delta) {
+  if (!track) return;
+  const g = track.subgenre || track.genre;
+  if (g) tasteObj.genres[g] = Number(((tasteObj.genres[g] || 0) + delta).toFixed(2));
+  if (track.subgenre2) {
+    tasteObj.genres[track.subgenre2] = Number(((tasteObj.genres[track.subgenre2] || 0) + delta * 0.45).toFixed(2));
+  }
+  const a = normStr(track.artist);
+  if (a) tasteObj.artists[a] = Number(((tasteObj.artists[a] || 0) + delta * 1.2).toFixed(2));
+  if (track.year && /^\d{4}$/.test(track.year)) {
+    const dec = `${Math.floor(Number(track.year)/10)*10}s`;
+    tasteObj.decades[dec] = Number(((tasteObj.decades[dec] || 0) + delta * 0.5).toFixed(2));
+  }
+  if (delta > 0 && Array.isArray(track.sonicVec)) {
+    for (let i = 0; i < 5; i++) tasteObj.sonicSum[i] += track.sonicVec[i] * delta;
+    tasteObj.sonicWeight += delta;
+  } else if (delta < 0 && Array.isArray(track.sonicVec) && tasteObj.sonicWeight > 0) {
+    // Only remove positive contribution when un-keeping; clamp >= 0
+    for (let i = 0; i < 5; i++) {
+      tasteObj.sonicSum[i] = Math.max(0, tasteObj.sonicSum[i] + track.sonicVec[i] * delta);
+    }
+    tasteObj.sonicWeight = Math.max(0, tasteObj.sonicWeight + delta);
+  }
+}
+
+function getTasteCentroid() {
+  if (STATE.taste.sonicWeight <= 0.1) return [0.55, 0.55, 0.45, 0.65, 0.60];
+  return STATE.taste.sonicSum.map(v => Math.max(0.05, Math.min(0.95, v / STATE.taste.sonicWeight)));
+}
+
+function sonicSimilarity(v1, v2) {
+  if (!v1 || !v2) return 0.5;
+  let distSq = 0;
+  for (let i = 0; i < 5; i++) {
+    const d = (v1[i] || 0.5) - (v2[i] || 0.5);
+    distSq += d * d;
+  }
+  // Max Euclidean dist in [0,1]^5 is sqrt(5) ~ 2.236
+  return Math.max(0, 1 - Math.sqrt(distSq) / 1.65);
+}
+
+// Compute detailed Taste Match Score (0..99) + explanation
+function calcTasteScore(track) {
+  const g = track.subgenre || track.genre;
+  const gW = STATE.taste.genres[g] || 0;
+  const g2W = track.subgenre2 ? (STATE.taste.genres[track.subgenre2] || 0) : 0;
+  const aW = STATE.taste.artists[normStr(track.artist)] || 0;
+  const dec = (track.year && /^\d{4}$/.test(track.year)) ? `${Math.floor(Number(track.year)/10)*10}s` : "";
+  const dW = dec ? (STATE.taste.decades[dec] || 0) : 0;
+
+  // Adjacent genre affinity bonus
+  let adjBonus = 0;
+  const prof = SUBGENRE_PROFILES[g];
+  if (prof && prof.adj) {
+    for (const ag of prof.adj) {
+      if ((STATE.taste.genres[ag] || 0) > 0) adjBonus += Math.min(2.5, STATE.taste.genres[ag]) * 0.18;
+    }
+  }
+
+  // Normalize genre/artist affinities using smooth tanh
+  const gNorm = Math.tanh((gW + g2W * 0.4 + adjBonus) / 5.5); // -1..+1
+  const aNorm = Math.tanh(aW / 3.0);                           // -1..+1
+  const dNorm = Math.tanh(dW / 4.0);                           // -1..+1
+  const sSim = STATE.taste.sonicWeight > 0 ? sonicSimilarity(track.sonicVec, getTasteCentroid()) : 0.55;
+
+  // Weighted raw score
+  let score = 50
+    + gNorm * 26
+    + aNorm * 18
+    + (sSim - 0.5) * 28
+    + dNorm * 6
+    + ((track.qualityScore || 55) - 55) * 0.16;
+
+  score = Math.max(5, Math.min(99, Math.round(score)));
+
+  const reasons = [];
+  if (aW >= 1.2) reasons.push("好みアーティスト");
+  if (gW >= 1.5) reasons.push(`好み:${g.split(" / ")[0]}`);
+  else if (adjBonus >= 0.4) reasons.push(`隣接:${g.split(" / ")[0]}`);
+  if (STATE.taste.sonicWeight > 0 && sSim >= 0.78) reasons.push(`音響近似${Math.round(sSim*100)}%`);
+  if (!reasons.length) reasons.push(track.route || g.split(" / ")[0]);
+
+  return { score, reasons, sSim };
+}
+
+// Compute Sonic & Contextual Flow Continuity with previous track (0..100)
+function calcFlowScore(prev, cand) {
+  if (!prev || !cand) return { flow: 50, label: "" };
+
+  const sSim = sonicSimilarity(prev.sonicVec, cand.sonicVec);
+  const eDiff = Math.abs((prev.sonicVec?.[0] ?? 0.5) - (cand.sonicVec?.[0] ?? 0.5));
+  const sameSub = prev.subgenre === cand.subgenre;
+  const isAdj = SUBGENRE_PROFILES[prev.subgenre]?.adj?.includes(cand.subgenre) ||
+                SUBGENRE_PROFILES[cand.subgenre]?.adj?.includes(prev.subgenre);
+
+  let flow = sSim * 62;
+  if (sameSub) flow += 22;
+  else if (isAdj) flow += 16;
+
+  // Penalize jarring energy cliffs (fatigue prevention)
+  if (eDiff > 0.36) flow -= (eDiff - 0.36) * 65;
+
+  // Automatic breathing curve: if last 3 tracks were intense (energy > 0.72), reward gentle cooldown
+  if (STATE.recentEnergies.length >= 3) {
+    const avgE = STATE.recentEnergies.slice(-3).reduce((a,b)=>a+b, 0) / 3;
+    const candE = cand.sonicVec?.[0] ?? 0.5;
+    if (avgE > 0.72 && candE >= 0.42 && candE <= 0.65) {
+      flow += 14; // smooth breath
+    } else if (avgE < 0.35 && candE >= 0.45 && candE <= 0.65) {
+      flow += 10; // gentle lift
+    }
+  }
+
+  // Avoid same artist back-to-back
+  if (normStr(prev.artist) === normStr(cand.artist)) flow -= 40;
+  else if (STATE.recentArtists.slice(-4).includes(normStr(cand.artist))) flow -= 18;
+
+  // Decade / scene continuity
+  if (prev.year && cand.year && Math.abs(Number(prev.year) - Number(cand.year)) <= 6) flow += 5;
+
+  flow = Math.max(0, Math.min(100, Math.round(flow)));
+  let label = "";
+  if (sameSub && sSim >= 0.78) label = `FLOW: 同系統接続 (${Math.round(sSim*100)}%)`;
+  else if (isAdj) label = `FLOW: ${prev.subgenre.split(" / ")[0]}→${cand.subgenre.split(" / ")[0]}`;
+  else if (sSim >= 0.80) label = `FLOW: 音響トーン接続 (${Math.round(sSim*100)}%)`;
+  else if (flow >= 60) label = `FLOW: 滑らか遷移`;
+  return { flow, label };
+}
+
+function getEligiblePool() {
+  const now = Date.now();
+  const minQ = STATE.filterMinQuality || 0;
+  let pool = STATE.tracks.filter(t => {
+    if (t.dropped) return false;
+    if (STATE.current && t.id === STATE.current.id) return false;
+    if (STATE.excludeKept && t.kept) return false;
+    if (STATE.filterGenre && t.subgenre !== STATE.filterGenre && t.subgenre2 !== STATE.filterGenre) return false;
+    if ((t.qualityScore || 50) < minQ) return false;
+    return true;
+  });
+  // Fallback if filter too strict
+  if (pool.length === 0) {
+    pool = STATE.tracks.filter(t => !t.dropped && (!STATE.current || t.id !== STATE.current.id) && (!STATE.excludeKept || !t.kept));
+  }
+  if (pool.length === 0) {
+    pool = STATE.tracks.filter(t => !t.dropped && (!STATE.current || t.id !== STATE.current.id));
+  }
+  return pool;
+}
+
+function pickNextTrack() {
+  const pool = getEligiblePool();
+  if (!pool.length) return null;
+
+  const chaos = STATE.chaos / 100; // 0..1
+  const prev = STATE.current;
+  const now = Date.now();
+
+  const scored = pool.map(tr => {
+    const tasteInfo = calcTasteScore(tr);
+    const flowInfo = STATE.flowMode ? calcFlowScore(prev, tr) : { flow: 50, label: "" };
+
+    // Novelty / freshness score (unplayed & unknown artists score high in Chaos mode)
+    const isUnplayed = (tr.playedCount || 0) === 0;
+    const hoursSincePlayed = tr.lastPlayedAt ? (now - tr.lastPlayedAt) / 3600000 : 999;
+    const recencyPenalty = hoursSincePlayed < 2 ? 42 : (hoursSincePlayed < 24 ? 18 : 0);
+    const artistKnown = (STATE.taste.artists[normStr(tr.artist)] || 0) > 0;
+    const novelty = (isUnplayed ? 35 : 5) + (artistKnown ? 0 : 30) + ((tr.qualityScore || 50) * 0.45);
+
+    // Quality indie bias: even at 100% chaos, prioritize high-quality indie over random filler
+    const qualityBoost = ((tr.qualityScore || 50) - 45) * (0.35 + chaos * 0.45);
+
+    // Blend Taste vs Novelty according to Chaos slider
+    const core = tasteInfo.score * (1 - chaos) + novelty * chaos;
+
+    // Flow continuity weight: stronger when Flow ON, gently relaxes at extreme chaos but still avoids jarring cliffs
+    const flowWeight = STATE.flowMode ? (0.42 - chaos * 0.16) : 0;
+    const flowPart = flowInfo.flow * flowWeight;
+
+    // Controlled randomness so it doesn't feel mechanical
+    const jitter = (Math.random() - 0.5) * (8 + chaos * 24);
+
+    // Anti-repeat artist guard
+    const sameArtPen = prev && normStr(prev.artist) === normStr(tr.artist) ? 35 :
+      (STATE.recentArtists.slice(-3).includes(normStr(tr.artist)) ? 16 : 0);
+
+    const finalScore = core + flowPart + qualityBoost + jitter - recencyPenalty - sameArtPen;
+    return { tr, finalScore, tasteInfo, flowInfo };
+  });
+
+  scored.sort((a, b) => b.finalScore - a.finalScore);
+  // Pick probabilistically from top 3 candidates for organic discovery
+  const topK = scored.slice(0, Math.min(3, scored.length));
+  const pick = topK[Math.floor(Math.random() * topK.length)];
+  return pick;
+}
+
+/* =========================================================================
+   5. PLAYBACK, UI RENDERING & KEPT TOGGLE
+   ========================================================================= */
+
+function formatTime(sec) {
+  if (!isFinite(sec) || sec < 0) return "00:00";
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+function updateHeaderStats() {
+  const active = STATE.tracks.filter(t => !t.dropped);
+  const kept = active.filter(t => t.kept);
+  const unplayed = active.filter(t => (t.playedCount || 0) === 0 && (!STATE.excludeKept || !t.kept));
+
+  $("stockPill").innerHTML = `STOCK: <b>${active.length}</b>`;
+  $("bCount").textContent = kept.length;
+  $("unplayedCnt").textContent = `未聴: ${unplayed.length}/${active.length}`;
+
+  const c = STATE.chaos;
+  $("chaosValLabel").textContent = `CHAOS: ${c}%`;
+  let modeTxt = "BALANCED DIG";
+  if (c <= 20) modeTxt = `PURE SYNC (好み優先)`;
+  else if (c <= 55) modeTxt = `MIX (${100-c}%好み / ${c}%未知)`;
+  else if (c <= 80) modeTxt = `INDIE EXPLORE (良質未知)`;
+  else modeTxt = `QUALITY CHAOS (良質インディー未知)`;
+  if (STATE.filterGenre) modeTxt = `[${STATE.filterGenre.split(" / ")[0]}] ${modeTxt}`;
+  $("nextModeLabel").textContent = `NEXT: ${modeTxt}`;
+
+  $("btnFilter").classList.toggle("active", !!(STATE.filterGenre || STATE.filterMinQuality >= 65));
+  $("btnFlowToggle").textContent = STATE.flowMode ? "FLOW: ON" : "FLOW: OFF";
+  $("btnFlowToggle").className = `sub-btn ${STATE.flowMode ? "flow-on" : "btn-dim"}`;
+  $("btnAutoHook").textContent = STATE.autoHook ? "HOOK: ON" : "HOOK: OFF";
+  $("btnAutoHook").className = `j-btn ${STATE.autoHook ? "hook-on" : ""}`;
+
+  const normLbl = !STATE.normEnabled ? "NORM: OFF" : (engine.corsMode === "ok" ? "NORM: DSP" : "NORM: SOFT");
+  $("btnNorm").textContent = normLbl;
+  $("btnNorm").className = `j-btn ${!STATE.normEnabled ? "" : (engine.corsMode === "ok" ? "norm-on" : "norm-soft")}`;
+}
+
+function updateKeepButtonUI() {
+  const tr = STATE.current;
+  const btn = $("btnKeep");
+  const br = $("badgeBR");
+  if (!tr) {
+    btn.textContent = "↑ KEEP";
+    btn.className = "btn-y";
+    br.innerHTML = "";
+    return;
+  }
+  if (tr.kept) {
+    btn.textContent = "★ KEPT (解除)";
+    btn.className = "btn-kept-on";
+    br.innerHTML = `<span class="pill-tag pill-kept">★ KEPT</span>`;
+  } else {
+    btn.textContent = "↑ KEEP";
+    btn.className = "btn-y";
+    br.innerHTML = "";
+  }
+}
+
+function showCoverCleanly(url) {
+  const img = $("coverImg");
+  const bg = $("coverBg");
+  const skel = $("coverSkeleton");
+
+  // Immediately clear previous artwork to prevent ghosting/afterimage
+  img.classList.remove("ready");
+  bg.classList.remove("ready");
+  img.removeAttribute("src");
+  bg.style.backgroundImage = "";
+  skel.textContent = url ? "LOADING SLEEVE..." : "NO ARTWORK";
+  skel.style.display = "block";
+
+  if (!url) return;
+  const token = Date.now() + Math.random();
+  img._loadToken = token;
+
+  const loader = new Image();
+  loader.onload = () => {
+    if (img._loadToken !== token) return;
+    img.src = url;
+    bg.style.backgroundImage = `url("${url}")`;
+    skel.style.display = "none";
+    requestAnimationFrame(() => {
+      img.classList.add("ready");
+      bg.classList.add("ready");
+    });
+  };
+  loader.onerror = () => {
+    if (img._loadToken !== token) return;
+    skel.textContent = "ARTWORK UNAVAILABLE";
+  };
+  loader.src = url;
+}
+
+async function loadTrack(pickObj, autoPlay = true) {
+  // Record passive listening signal for previous track before switching
+  if (STATE.current && STATE.playStartedAt > 0) {
+    const listened = (Date.now() - STATE.playStartedAt) / 1000;
+    if (listened >= 14 && !STATE.current.kept && !STATE.current.dropped) {
+      applyTasteDelta(STATE.taste, STATE.current, +0.35);
+    }
+  }
+
+  // Smooth fade-out of previous audio to prevent clicks/fatigue
+  engine.fadeOutQuick();
+
+  const tr = pickObj.tr || pickObj;
+  const tasteInfo = pickObj.tasteInfo || calcTasteScore(tr);
+  const flowInfo = pickObj.flowInfo || { flow: 50, label: "" };
+
+  STATE.current = tr;
+  STATE.playStartedAt = Date.now();
+  STATE.currentPeakSec = 13;
+
+  // Update play history & persistent stats
+  tr.playedCount = (tr.playedCount || 0) + 1;
+  tr.lastPlayedAt = Date.now();
+  dbPut(STATE.db, "tracks", tr).catch(() => {});
+
+  STATE.recentArtists.push(normStr(tr.artist));
+  if (STATE.recentArtists.length > 10) STATE.recentArtists.shift();
+  STATE.recentEnergies.push(tr.sonicVec?.[0] ?? 0.5);
+  if (STATE.recentEnergies.length > 6) STATE.recentEnergies.shift();
+
+  // Always show front face on track change
+  $("frontFace").classList.remove("is-hidden");
+  $("backFace").classList.add("is-hidden");
+
+  // Render clean artwork without ghosting
+  showCoverCleanly(tr.cover);
+
+  // Badges
+  const c = STATE.chaos;
+  let tlHtml = "";
+  if (c >= 80) {
+    tlHtml = `<span class="pill-tag pill-chaos">CHAOS ${c}%</span>`;
+  } else if (c >= 56) {
+    tlHtml = `<span class="pill-tag pill-explore">MATCH ${tasteInfo.score}%</span>`;
+  } else {
+    tlHtml = `<span class="pill-tag pill-match">MATCH ${tasteInfo.score}%</span>`;
+  }
+  if ((tr.qualityScore || 0) >= 75) {
+    tlHtml += `<span class="pill-tag pill-sub">INDIE Q:${tr.qualityScore}</span>`;
+  }
+  $("badgeTL").innerHTML = tlHtml;
+
+  let trHtml = `<span class="pill-tag pill-genre">${escHtml(tr.subgenre.split(" / ")[0])}</span>`;
+  if (tr.subgenre2) {
+    trHtml += `<span class="pill-tag pill-sub">${escHtml(tr.subgenre2.split(" / ")[0])}</span>`;
+  }
+  $("badgeTR").innerHTML = trHtml;
+
+  updateKeepButtonUI();
+
+  $("reasonText").textContent = `${tasteInfo.reasons.join(" / ")} // タップでライナーノーツ`;
+  $("flowText").textContent = flowInfo.label || "";
+
+  $("trackTitle").textContent = tr.title;
+  $("trackArtist").textContent = tr.artist;
+  $("trackSub").textContent = `${tr.subgenre} // ${tr.year || "----"} // ${tr.album || "Single"}`;
+
+  // External links
+  const qEnc = encodeURIComponent(`${tr.artist} ${tr.title}`);
+  const spUrl = `https://open.spotify.com/search/${qEnc}`;
+  $("openSpQuick").href = spUrl;
+  $("linkSp").href = spUrl;
+  $("linkYt").href = `https://www.youtube.com/results?search_query=${qEnc}`;
+  $("linkBc").href = `https://bandcamp.com/search?q=${encodeURIComponent(tr.artist)}`;
+
+  // Pass artist context to BOOTH link
+  $("boothLink").href = `./booth.html?q=${encodeURIComponent(tr.artist)}`;
+
+  updateHeaderStats();
+
+  // Setup audio playback
+  await startTrackAudio(tr, autoPlay);
+}
+
+async function resolvePreviewUrlIfMissing(tr) {
+  if (tr.previewUrl) return tr.previewUrl;
+  try {
+    const q = encodeURIComponent(`${tr.artist} ${tr.title}`);
+    const res = await fetch(`https://itunes.apple.com/search?term=${q}&media=music&entity=song&country=JP&limit=5`);
+    const data = await res.json();
+    const hit = (data.results || []).find(r => r.previewUrl);
+    if (hit && hit.previewUrl) {
+      tr.previewUrl = hit.previewUrl;
+      if (!tr.cover && hit.artworkUrl100) tr.cover = hit.artworkUrl100.replace("100x100bb", "600x600bb");
+      dbPut(STATE.db, "tracks", tr).catch(() => {});
+      return tr.previewUrl;
+    }
+  } catch (_) {}
+  return "";
+}
+
+function bindAudioEvents() {
+  const a = engine.audio;
+  if (a._bound) return;
+  a._bound = true;
+
+  a.addEventListener("timeupdate", () => {
+    const dur = a.duration || 30;
+    const cur = a.currentTime || 0;
+    $("seekFill").style.width = `${Math.min(100, (cur / dur) * 100)}%`;
+    $("timeTxt").textContent = `${formatTime(cur)}/${formatTime(dur)}`;
+  });
+
+  a.addEventListener("play", () => {
+    $("btnPlay").textContent = "❚❚ PAUSE";
+    $("btnPlay").className = "btn-g btn-play";
+  });
+
+  a.addEventListener("pause", () => {
+    $("btnPlay").textContent = "▶ PLAY";
+    $("btnPlay").className = "btn-y btn-play";
+  });
+
+  a.addEventListener("ended", () => {
+    if (!a.loop) goNext(true);
+  });
+
+  a.addEventListener("error", () => {
+    // If CORS mode triggered an error, instantly fall back to standard audio and retry once
+    if (engine.corsMode !== "fallback" && STATE.current && STATE.current.previewUrl) {
+      engine.switchToFallback();
+      bindAudioEvents();
+      engine.audio.src = STATE.current.previewUrl;
+      engine.applySoftGain(STATE.current, true);
+      engine.audio.play().catch(() => {});
+      updateHeaderStats();
+    }
+  });
+}
+
+async function startTrackAudio(tr, autoPlay) {
+  engine.currentTrack = tr;
+  $("seekFill").style.width = "0%";
+  $("seekPeakMark").style.display = "none";
+  $("timeTxt").textContent = "00:00/00:30";
+
+  const url = await resolvePreviewUrlIfMissing(tr);
+  if (!url) {
+    $("btnPlay").textContent = "NO PREVIEW";
+    $("btnPlay").className = "btn-dim btn-play";
+    return;
+  }
+
+  if (autoPlay && !engine.dspReady && engine.corsMode !== "fallback") {
+    engine.initDspIfPossible();
+  }
+  bindAudioEvents();
+
+  if (engine.ctx && engine.ctx.state === "suspended") {
+    engine.ctx.resume().catch(() => {});
+  }
+
+  const a = engine.audio;
+  a.pause();
+  a.src = url;
+  a.load();
+
+  // Compute/estimate chorus peak position asynchronously
+  const peakPromise = engine.detectPeakSeconds(url, 30);
+  peakPromise.then((pSec) => {
+    if (STATE.current?.id !== tr.id) return;
+    STATE.currentPeakSec = pSec;
+    const dur = a.duration || 30;
+    const mark = $("seekPeakMark");
+    mark.style.left = `${Math.min(95, (pSec / dur) * 100)}%`;
+    mark.style.display = "block";
+    if (STATE.autoHook && !a.paused && a.currentTime < 2.2) {
+      try { a.currentTime = Math.min(pSec, Math.max(0, dur - 3)); } catch (_) {}
+    }
+  });
+
+  if (autoPlay) {
+    const startSec = STATE.autoHook ? STATE.currentPeakSec : 0;
+    const onMeta = () => {
+      a.removeEventListener("loadedmetadata", onMeta);
+      if (startSec > 0 && a.duration > startSec + 2) {
+        try { a.currentTime = startSec; } catch (_) {}
+      }
+      engine.applySoftGain(tr, true);
+      a.play().catch(() => {
+        $("btnPlay").textContent = "▶ PLAY";
+        $("btnPlay").className = "btn-y btn-play";
+      });
+    };
+    a.addEventListener("loadedmetadata", onMeta);
+    engine.applySoftGain(tr, true);
+    a.play().catch(() => {});
+  }
+}
+
+function jumpAudioTo(sec) {
+  const a = engine.audio;
+  if (!a || !a.src) return;
+  const dur = isFinite(a.duration) && a.duration > 0 ? a.duration : 30;
+  const target = Math.max(0, Math.min(dur - 0.5, sec));
+  try { a.currentTime = target; } catch (_) {}
+  if (a.paused) {
+    if (engine.ctx && engine.ctx.state === "suspended") engine.ctx.resume().catch(() => {});
+    engine.applySoftGain(STATE.current, true);
+    a.play().catch(() => {});
+  }
+}
+
+async function goNext(autoPlay = true) {
+  const pick = pickNextTrack();
+  if (!pick) {
+    showToast("棚に次の曲がありません。AUTO DIGで追加してください");
+    return;
+  }
+  await loadTrack(pick, autoPlay);
+}
+
+/* =========================================================================
+   6. KEEP TOGGLE (SAVE / UN-KEEP) & DROP & SKIP
+   ========================================================================= */
+
+async function toggleKeepCurrent() {
+  const tr = STATE.current;
+  if (!tr) return;
+
+  if (tr.kept) {
+    // UN-KEEP (toggle off)
+    tr.kept = false;
+    tr.keptAt = 0;
+    applyTasteDelta(STATE.taste, tr, -1.0);
+    await dbPut(STATE.db, "tracks", tr);
+    updateKeepButtonUI();
+    updateHeaderStats();
+    showToast(`★ KEPT を解除しました: ${tr.title}`);
+    if (STATE.sp.accessToken && STATE.sp.targetPlaylistId && tr.spotifyUri) {
+      removeTrackFromSpotifyPlaylist(tr.spotifyUri).catch(() => {});
+    }
+  } else {
+    // KEEP (save without interrupting playback!)
+    tr.kept = true;
+    tr.dropped = false;
+    tr.keptAt = Date.now();
+    applyTasteDelta(STATE.taste, tr, +1.0);
+    await dbPut(STATE.db, "tracks", tr);
+    updateKeepButtonUI();
+    updateHeaderStats();
+    showToast(`★ KEPT に保存: ${tr.title}`);
+    if (STATE.sp.accessToken && STATE.sp.targetPlaylistId) {
+      addTrackToSpotifyPlaylist(tr).catch(() => {});
+    }
+  }
+}
+
+async function dropCurrent() {
+  const tr = STATE.current;
+  if (!tr) return;
+  if (tr.kept) applyTasteDelta(STATE.taste, tr, -1.0);
+  tr.kept = false;
+  tr.dropped = true;
+  applyTasteDelta(STATE.taste, tr, -1.1);
+  await dbPut(STATE.db, "tracks", tr);
+  updateHeaderStats();
+  showToast(`↓ DROP: 除外＆マイナス学習しました`);
+  await goNext(true);
+}
+
+async function skipCurrent() {
+  const tr = STATE.current;
+  if (tr && STATE.playStartedAt > 0) {
+    const elapsed = (Date.now() - STATE.playStartedAt) / 1000;
+    // Fast skip (< 4s) applies gentle negative signal
+    if (elapsed < 4.5 && !tr.kept) {
+      applyTasteDelta(STATE.taste, tr, -0.25);
+    }
+  }
+  await goNext(true);
+}
+
+/* =========================================================================
+   7. LINER NOTES (WIKIPEDIA + MUSICBRAINZ + SONIC PROFILE + ALBUMS)
+   ========================================================================= */
+
+function renderSonicBars(containerEl, vec) {
+  const labels = ["ENR", "BRT", "ACO", "CMP", "GRV"];
+  const names = ["エネルギー", "明るさ", "生音感", "複雑度", "グルーヴ"];
+  containerEl.innerHTML = labels.map((l, i) => {
+    const pct = Math.round((vec[i] || 0.5) * 100);
+    return `<div class="s-bar-col" title="${names[i]} ${pct}%">
+      <div class="s-bar-track"><div class="s-bar-fill" style="height:${pct}%"></div></div>
+      <div class="s-bar-lbl">${l} ${pct}</div>
+    </div>`;
+  }).join("");
+}
+
+async function openLinerNotes() {
+  const tr = STATE.current;
+  if (!tr) return;
+  $("frontFace").classList.add("is-hidden");
+  $("backFace").classList.remove("is-hidden");
+  $("linerTitle").textContent = `LINER NOTES // ${tr.artist}`;
+
+  // Sonic profile & tags
+  $("qualBadge").textContent = `INDIE Q: ${tr.qualityScore || 55}/99`;
+  $("sonicSummary").textContent = `精密ジャンル: ${tr.subgenre}${tr.subgenre2 ? ` + ${tr.subgenre2}` : ""} (原分類: ${tr.rawGenre || "-"})`;
+  renderSonicBars($("sonicBars"), tr.sonicVec || [0.5,0.5,0.5,0.5,0.5]);
+  $("trackTags").innerHTML = (tr.tags || []).map(tag =>
+    `<span class="l-tag" data-digtag="${escHtml(tag)}">#${escHtml(tag)}</span>`
+  ).join("");
+  $("trackTags").querySelectorAll(".l-tag").forEach(el => {
+    el.onclick = () => {
+      $("digKeyword").value = el.dataset.digtag;
+      openModal("autoDigModal");
+    };
+  });
+
+  $("trackSpec").textContent =
+    `GENRE: ${tr.subgenre} // YEAR: ${tr.year || "-"} // LEN: ${tr.durationSec ? formatTime(tr.durationSec) : "-"}\n` +
+    `ALBUM: ${tr.album || "-"}\nROUTE: ${tr.route || "-"}`;
+
+  // Fetch Wikipedia
+  $("wikiStatus").textContent = "LOADING...";
+  $("wikiText").textContent = "Wikipediaから背景情報を取得中...";
+  fetchWikiSummary(tr.artist).then(res => {
+    if (STATE.current?.id !== tr.id) return;
+    $("wikiStatus").textContent = res ? res.lang.toUpperCase() : "NOT FOUND";
+    $("wikiText").textContent = res ? res.extract : `${tr.artist} のWikipedia記事が見つかりませんでした。`;
+  });
+
+  // Fetch MusicBrainz credits
+  $("mbStatus").textContent = "LOADING...";
+  $("mbText").textContent = "メンバー・制作クレジットを取得中...";
+  fetchMusicBrainzInfo(tr.artist).then(info => {
+    if (STATE.current?.id !== tr.id) return;
+    $("mbStatus").textContent = info ? "LOADED" : "NONE";
+    $("mbText").textContent = info || "MusicBrainzに詳細なメンバー・制作陣の登録がありませんでした。";
+  });
+
+  // Fetch Recommended Albums
+  $("recAlbums").innerHTML = `<div class="mono" style="font-size:10px;color:var(--muted)">検索中...</div>`;
+  fetchArtistAlbums(tr.artist).then(albs => {
+    if (STATE.current?.id !== tr.id) return;
+    if (!albs.length) {
+      $("recAlbums").innerHTML = `<div class="mono" style="font-size:10px;color:var(--muted)">関連アルバムが見つかりませんでした</div>`;
+      return;
+    }
+    $("recAlbums").innerHTML = albs.map(a => `
+      <div class="alb-card" data-q="${escHtml(`${a.artistName} ${a.collectionName}`)}">
+        <img src="${escHtml(a.artworkUrl100 || "")}" alt="">
+        <div class="alb-name">${escHtml(a.collectionName)}</div>
+        <div class="alb-yr">${escHtml((a.releaseDate || "").slice(0, 4))}</div>
+      </div>
+    `).join("");
+    $("recAlbums").querySelectorAll(".alb-card").forEach(card => {
+      card.onclick = () => {
+        $("digKeyword").value = card.dataset.q;
+        selectDigMode("artist");
+        openModal("autoDigModal");
+      };
+    });
+  });
+}
+
+async function fetchWikiSummary(artist) {
+  const key = normStr(artist);
+  if (STATE.wikiCache.has(key)) return STATE.wikiCache.get(key);
+  for (const lang of ["ja", "en"]) {
+    try {
+      const sRes = await fetch(`https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(artist + (lang==="ja" ? " 音楽 OR バンド OR 歌手" : " band OR musician"))}&srlimit=1&format=json&origin=*`);
+      const sData = await sRes.json();
+      const title = sData?.query?.search?.[0]?.title;
+      if (!title) continue;
+      const sumRes = await fetch(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`);
+      if (!sumRes.ok) continue;
+      const sum = await sumRes.json();
+      if (sum.extract && sum.extract.length > 35) {
+        const out = { lang, title: sum.title, extract: sum.extract };
+        STATE.wikiCache.set(key, out);
+        return out;
+      }
+    } catch (_) {}
+  }
+  STATE.wikiCache.set(key, null);
+  return null;
+}
+
+async function fetchMusicBrainzInfo(artist) {
+  const key = normStr(artist);
+  if (STATE.mbCache.has(key)) return STATE.mbCache.get(key);
+  try {
+    const res = await fetch(`https://musicbrainz.org/ws/2/artist/?query=artist:${encodeURIComponent(artist)}&limit=1&fmt=json`);
+    if (!res.ok) return null;
+    const data = await res.json();
+    const hit = data.artists?.[0];
+    if (!hit) { STATE.mbCache.set(key, null); return null; }
+    const detRes = await fetch(`https://musicbrainz.org/ws/2/artist/${hit.id}?inc=artist-rels+tags&fmt=json`);
+    if (!detRes.ok) return null;
+    const det = await detRes.json();
+    const parts = [];
+    if (det.area?.name || det["life-span"]?.begin) {
+      parts.push(`拠点/活動: ${det.area?.name || "-"} / ${det["life-span"]?.begin || "?"}〜`);
+    }
+    const members = (det.relations || [])
+      .filter(r => r.type === "member of band" && r.artist?.name)
+      .slice(0, 8)
+      .map(r => r.attributes?.length ? `${r.artist.name}(${r.attributes.join("/")})` : r.artist.name);
+    if (members.length) parts.push(`メンバー: ${members.join(", ")}`);
+    const tags = (det.tags || []).sort((a,b) => b.count - a.count).slice(0, 6).map(t => `#${t.name}`);
+    if (tags.length) parts.push(`タグ: ${tags.join(" ")}`);
+    const out = parts.length ? parts.join("\n") : null;
+    STATE.mbCache.set(key, out);
+    return out;
+  } catch (_) {
+    return null;
+  }
+}
+
+async function fetchArtistAlbums(artist) {
+  const key = normStr(artist);
+  if (STATE.albumCache.has(key)) return STATE.albumCache.get(key);
+  try {
+    const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(artist)}&media=music&entity=album&country=JP&limit=10`);
+    const data = await res.json();
+    const albs = (data.results || []).filter(a => !SPAM_ALBUM_RE.test(a.collectionName || "")).slice(0, 8);
+    STATE.albumCache.set(key, albs);
+    return albs;
+  } catch (_) { return []; }
+}
+
+/* =========================================================================
+   8. AUTO DIG ENGINE (CONTEXT CHAIN + QUALITY INDIE FILTER)
+   ========================================================================= */
+
+function digLog(line) {
+  const box = $("digLog");
+  const div = document.createElement("div");
+  div.textContent = `> ${line}`;
+  box.appendChild(div);
+  box.parentElement.scrollTop = box.parentElement.scrollHeight;
+}
+
+function setDigProgress(head, pct) {
+  $("digProgHead").textContent = head;
+  $("digProgPct").textContent = `${Math.round(pct)}%`;
+  $("digProgFill").style.width = `${Math.min(100, Math.round(pct))}%`;
+}
+
+async function fetchItunesSongs(term, country = "JP", limit = 25) {
+  try {
+    const url = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=music&entity=song&country=${country}&limit=${limit}`;
+    const res = await fetch(url);
+    if (!res.ok) return [];
+    const data = await res.json();
+    return data.results || [];
+  } catch (_) { return []; }
+}
+
+async function extractWikiRelatedArtists(keyword) {
+  const related = [];
+  for (const lang of ["ja", "en"]) {
+    try {
+      const sRes = await fetch(`https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(keyword)}&srlimit=2&format=json&origin=*`);
+      const sData = await sRes.json();
+      const page = sData?.query?.search?.[0];
+      if (!page) continue;
+      const lRes = await fetch(`https://${lang}.wikipedia.org/w/api.php?action=query&prop=links&titles=${encodeURIComponent(page.title)}&pllimit=50&format=json&origin=*`);
+      const lData = await lRes.json();
+      const pages = Object.values(lData?.query?.pages || {});
+      const links = (pages[0]?.links || []).map(l => l.title).filter(t =>
+        t.length >= 2 && t.length <= 30 &&
+        !/(一覧|Category|Template|Wikipedia|日本|東京|アメリカ|アルバム|シングル|レコード|年|月|日|音楽|バンド|ロック|ポップ)/.test(t)
+      );
+      related.push(...links.slice(0, 12));
+      if (related.length >= 8) break;
+    } catch (_) {}
+  }
+  return Array.from(new Set(related));
+}
+
+function getSeedsForIndieMode(keyword) {
+  const kwL = normStr(keyword);
+  if (!kwL) {
+    // Pick 8 random high-quality indie artists across diverse scenes
+    const shuffled = [...QUALITY_INDIE_SEEDS].sort(() => Math.random() - 0.5);
+    return shuffled.slice(0, 8);
+  }
+  // If user typed a genre keyword, map to high-quality curated artists in that genre!
+  for (const [sub, cfg] of Object.entries(SUBGENRE_PROFILES)) {
+    if (normStr(sub).includes(kwL) || cfg.kw.some(k => kwL.includes(k) || k.includes(kwL))) {
+      const picks = [...cfg.artists].sort(() => Math.random() - 0.5).slice(0, 8);
+      return [keyword, ...picks];
+    }
+  }
+  return [keyword];
+}
+
+async function runAutoDig(overrideIndieRandom = false) {
+  if (STATE.isDigging) return;
+  const mode = overrideIndieRandom ? "indie" : STATE.digMode;
+  const kw = overrideIndieRandom ? "" : $("digKeyword").value.trim();
+  const target = Number($("digCount").value) || 60;
+  const region = $("digRegion").value || "JP";
+  const qualityOn = $("chkQualityFilter").checked;
+
+  if (!kw && mode !== "indie") {
+    showToast("キーワードを入力するか「良質インディーおまかせ」を押してください");
+    return;
+  }
+
+  STATE.isDigging = true;
+  $("btnStartDig").disabled = true;
+  $("btnChaosIndieDig").disabled = true;
+  $("digProgBox").classList.remove("is-hidden");
+  $("digLog").innerHTML = "";
+  setDigProgress("探索開始...", 4);
+
+  const existingIds = new Set(STATE.tracks.map(t => t.id));
+  const added = [];
+  const countries = region === "MIX" ? ["JP", "US"] : [region];
+
+  try {
+    let queries = [];
+    if (mode === "indie") {
+      const seeds = getSeedsForIndieMode(kw);
+      digLog(`良質インディーシード選定: ${seeds.slice(0, 5).join(" / ")}...`);
+      queries = seeds.map(s => ({ q: s, route: kw ? `良質探索(${kw}) → ${s}` : `良質インディー厳選: ${s}` }));
+    } else if (mode === "artist") {
+      queries.push({ q: kw, route: `アーティスト深掘り: ${kw}` });
+      const rel = await extractWikiRelatedArtists(kw);
+      digLog(`Wiki周辺キーワード ${rel.length}件抽出`);
+      for (const r of rel.slice(0, 6)) queries.push({ q: r, route: `深掘り周辺(${kw}) → ${r}` });
+    } else if (mode === "ost") {
+      queries.push({ q: `${kw} soundtrack`, route: `劇伴・作品掘り: ${kw}` });
+      queries.push({ q: kw, route: `作品周辺: ${kw}` });
+      const rel = await extractWikiRelatedArtists(kw);
+      digLog(`作品Wikiから作曲家/周辺 ${rel.length}件抽出`);
+      for (const r of rel.slice(0, 8)) queries.push({ q: r, route: `作品文脈(${kw}) → ${r}` });
+    } else {
+      // chain mode
+      queries.push({ q: kw, route: `文脈起点: ${kw}` });
+      // Check curated genre neighbours too
+      const kwL = normStr(kw);
+      for (const [sub, cfg] of Object.entries(SUBGENRE_PROFILES)) {
+        if (cfg.artists.some(a => a === kwL || kwL.includes(a)) || cfg.kw.some(k => kwL.includes(k))) {
+          const samePeers = cfg.artists.filter(a => a !== kwL).sort(() => Math.random() - 0.5).slice(0, 4);
+          for (const p of samePeers) queries.push({ q: p, route: `シーン連鎖(${sub.split(" / ")[0]}) → ${p}` });
+          // Plus adjacent subgenre bridge!
+          for (const adj of (cfg.adj || []).slice(0, 2)) {
+            const adjA = SUBGENRE_PROFILES[adj]?.artists || [];
+            if (adjA.length) {
+              const pick = adjA[Math.floor(Math.random() * adjA.length)];
+              queries.push({ q: pick, route: `隣接文脈(${adj.split(" / ")[0]}) → ${pick}` });
+            }
+          }
+          break;
+        }
+      }
+      const wikiRel = await extractWikiRelatedArtists(kw);
+      digLog(`Wikipedia文脈リンク ${wikiRel.length}件取得`);
+      for (const r of wikiRel.slice(0, 8)) queries.push({ q: r, route: `芋づる(${kw}) → ${r}` });
+    }
+
+    let skippedLowQ = 0;
+    const perQueryCap = Math.max(6, Math.ceil(target / Math.max(3, queries.length)) + 3);
+
+    for (let qi = 0; qi < queries.length && added.length < target; qi++) {
+      const item = queries[qi];
+      const country = countries[qi % countries.length];
+      setDigProgress(`新規発掘中 (${added.length}/${target}曲): ${item.q}`, 10 + (added.length / target) * 85);
+
+      const rawSongs = await fetchItunesSongs(item.q, country, 25);
+      let gotHere = 0;
+      for (const rs of rawSongs) {
+        if (added.length >= target || gotHere >= perQueryCap) break;
+        if (!rs.previewUrl) continue;
+        const t = normalizeIncomingTrack(rs, item.route);
+        if (!t || existingIds.has(t.id)) continue;
+        if (qualityOn && isLowQualityTrack(t)) { skippedLowQ++; continue; }
+        if (mode === "indie" && qualityOn && (t.qualityScore || 0) < 48) { skippedLowQ++; continue; }
+        existingIds.add(t.id);
+        added.push(t);
+        gotHere++;
+      }
+      if (gotHere > 0) digLog(`${item.q}: +${gotHere}曲`);
+      await new Promise(r => setTimeout(r, 140));
+    }
+
+    if (added.length > 0) {
+      await dbPutMany(STATE.db, "tracks", added);
+      STATE.tracks.push(...added);
+      updateHeaderStats();
+    }
+    setDigProgress(`完了! +${added.length}曲追加 (品質フィルタ除外: ${skippedLowQ}件)`, 100);
+    showToast(`+${added.length}曲を追加しました（合計 ${STATE.tracks.filter(t=>!t.dropped).length}曲）`);
+    if (!STATE.current && STATE.tracks.length > 0) {
+      await goNext(false);
+    }
+  } finally {
+    STATE.isDigging = false;
+    $("btnStartDig").disabled = false;
+    $("btnChaosIndieDig").disabled = false;
+  }
+}
+
+/* =========================================================================
+   9. SPOTIFY PKCE CONNECTION & PLAYLIST SYNC
+   ========================================================================= */
+
+const SP_SCOPES = "playlist-read-private playlist-read-collaborative playlist-modify-public playlist-modify-private";
+
+function getRedirectUri() {
+  return window.location.origin + window.location.pathname;
+}
+
+function loadSpotifyStorage() {
+  // Auto-detect legacy keys too
+  STATE.sp.clientId = localStorage.getItem("dig_sp_client_id") || localStorage.getItem("sp_client_id") || "";
+  STATE.sp.accessToken = localStorage.getItem("dig_sp_token") || localStorage.getItem("sp_access_token") || "";
+  STATE.sp.refreshToken = localStorage.getItem("dig_sp_refresh") || localStorage.getItem("sp_refresh_token") || "";
+  STATE.sp.expiresAt = Number(localStorage.getItem("dig_sp_expires") || localStorage.getItem("sp_expires_at") || 0);
+  STATE.sp.targetPlaylistId = localStorage.getItem("dig_sp_target_pl") || "";
+  updateSpotifyUI();
+}
+
+function saveSpotifyStorage() {
+  localStorage.setItem("dig_sp_client_id", STATE.sp.clientId);
+  localStorage.setItem("dig_sp_token", STATE.sp.accessToken);
+  localStorage.setItem("dig_sp_refresh", STATE.sp.refreshToken);
+  localStorage.setItem("dig_sp_expires", String(STATE.sp.expiresAt));
+  localStorage.setItem("dig_sp_target_pl", STATE.sp.targetPlaylistId);
+  updateSpotifyUI();
+}
+
+function updateSpotifyUI() {
+  const on = !!(STATE.sp.accessToken && Date.now() < STATE.sp.expiresAt);
+  const btn = $("spBtn");
+  btn.textContent = on ? "SP: ON" : "SP: OFF";
+  btn.className = `sp-mini ${on ? "btn-g" : "btn-r"}`;
+  $("spStatusText").textContent = on ? "接続済み（プレイリスト同期可能）" : "未接続";
+  $("spPlSection").classList.toggle("is-hidden", !on);
+}
+
+async function sha256Base64Url(str) {
+  const data = new TextEncoder().encode(str);
+  const digest = await crypto.subtle.digest("SHA-256", data);
+  return btoa(String.fromCharCode(...new Uint8Array(digest)))
+    .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function randomVerifier(len = 64) {
+  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~";
+  const arr = crypto.getRandomValues(new Uint8Array(len));
+  return Array.from(arr, x => chars[x % chars.length]).join("");
+}
+
+async function connectSpotify() {
+  const cid = $("spClientId").value.trim();
+  if (!cid) { showToast("Client ID を入力してください"); return; }
+  STATE.sp.clientId = cid;
+  saveSpotifyStorage();
+
+  const verifier = randomVerifier(64);
+  localStorage.setItem("dig_sp_verifier", verifier);
+  const challenge = await sha256Base64Url(verifier);
+  const params = new URLSearchParams({
+    client_id: cid,
+    response_type: "code",
+    redirect_uri: getRedirectUri(),
+    code_challenge_method: "S256",
+    code_challenge: challenge,
+    scope: SP_SCOPES
+  });
+  window.location.href = `https://accounts.spotify.com/authorize?${params.toString()}`;
+}
+
+async function handleSpotifyCallback() {
+  const params = new URLSearchParams(window.location.search);
+  const code = params.get("code");
+  if (!code) return;
+  const verifier = localStorage.getItem("dig_sp_verifier");
+  const cid = STATE.sp.clientId || localStorage.getItem("dig_sp_client_id");
+  if (!verifier || !cid) return;
+
+  try {
+    const res = await fetch("https://accounts.spotify.com/api/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        client_id: cid,
+        grant_type: "authorization_code",
+        code,
+        redirect_uri: getRedirectUri(),
+        code_verifier: verifier
+      })
+    });
+    const data = await res.json();
+    if (data.access_token) {
+      STATE.sp.accessToken = data.access_token;
+      STATE.sp.refreshToken = data.refresh_token || STATE.sp.refreshToken;
+      STATE.sp.expiresAt = Date.now() + (data.expires_in || 3600) * 1000 - 30000;
+      saveSpotifyStorage();
+      window.history.replaceState({}, document.title, window.location.pathname);
+      showToast("Spotifyと接続しました！");
+      await fetchSpotifyPlaylists();
+    }
+  } catch (e) {
+    showToast("Spotify認証に失敗しました");
+  }
+}
+
+async function ensureSpToken() {
+  if (!STATE.sp.accessToken) return null;
+  if (Date.now() < STATE.sp.expiresAt) return STATE.sp.accessToken;
+  if (!STATE.sp.refreshToken || !STATE.sp.clientId) return null;
+  try {
+    const res = await fetch("https://accounts.spotify.com/api/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        client_id: STATE.sp.clientId,
+        grant_type: "refresh_token",
+        refresh_token: STATE.sp.refreshToken
+      })
+    });
+    const data = await res.json();
+    if (data.access_token) {
+      STATE.sp.accessToken = data.access_token;
+      if (data.refresh_token) STATE.sp.refreshToken = data.refresh_token;
+      STATE.sp.expiresAt = Date.now() + (data.expires_in || 3600) * 1000 - 30000;
+      saveSpotifyStorage();
+      return STATE.sp.accessToken;
+    }
+  } catch (_) {}
+  return null;
+}
+
+async function fetchSpotifyPlaylists() {
+  const token = await ensureSpToken();
+  if (!token) return;
+  try {
+    const res = await fetch("https://api.spotify.com/v1/me/playlists?limit=50", {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    if (!res.ok) return;
+    const data = await res.json();
+    STATE.sp.playlists = data.items || [];
+    const sel = $("spTargetPlaylist");
+    sel.innerHTML = `<option value="">-- 自動追加しない --</option>` +
+      STATE.sp.playlists.map(p => `<option value="${escHtml(p.id)}">${escHtml(p.name)} (${p.tracks?.total || 0})</option>`).join("");
+    if (STATE.sp.targetPlaylistId) sel.value = STATE.sp.targetPlaylistId;
+  } catch (_) {}
+}
+
+async function searchSpotifyTrackUri(tr) {
+  if (tr.spotifyUri) return tr.spotifyUri;
+  const token = await ensureSpToken();
+  if (!token) return "";
+  const q = encodeURIComponent(`track:${tr.title} artist:${tr.artist}`);
+  let res = await fetch(`https://api.spotify.com/v1/search?q=${q}&type=track&limit=1`, {
+    headers: { Authorization: `Bearer ${token}` }
+  });
+  let data = await res.json();
+  let uri = data?.tracks?.items?.[0]?.uri || "";
+  if (!uri) {
+    const q2 = encodeURIComponent(`${tr.artist} ${tr.title}`);
+    res = await fetch(`https://api.spotify.com/v1/search?q=${q2}&type=track&limit=1`, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    data = await res.json();
+    uri = data?.tracks?.items?.[0]?.uri || "";
+  }
+  if (uri) {
+    tr.spotifyUri = uri;
+    dbPut(STATE.db, "tracks", tr).catch(() => {});
+  }
+  return uri;
+}
+
+async function addTrackToSpotifyPlaylist(tr) {
+  const token = await ensureSpToken();
+  if (!token || !STATE.sp.targetPlaylistId) return;
+  const uri = await searchSpotifyTrackUri(tr);
+  if (!uri) return;
+  const res = await fetch(`https://api.spotify.com/v1/playlists/${STATE.sp.targetPlaylistId}/tracks`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ uris: [uri] })
+  });
+  if (res.ok) showToast("★ Spotifyプレイリストに追加しました");
+}
+
+async function removeTrackFromSpotifyPlaylist(uri) {
+  const token = await ensureSpToken();
+  if (!token || !STATE.sp.targetPlaylistId || !uri) return;
+  await fetch(`https://api.spotify.com/v1/playlists/${STATE.sp.targetPlaylistId}/tracks`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ tracks: [{ uri }] })
+  });
+}
+
+async function createSpotifyPlaylistFromBasket() {
+  const token = await ensureSpToken();
+  if (!token) { showToast("先に右上のSPボタンからSpotify接続してください"); return; }
+  const kept = STATE.tracks.filter(t => t.kept && !t.dropped);
+  if (!kept.length) { showToast("BASKETに曲がありません"); return; }
+  showToast(`Spotifyで${kept.length}曲を検索・作成中...`, 4000);
+  try {
+    const meRes = await fetch("https://api.spotify.com/v1/me", { headers: { Authorization: `Bearer ${token}` } });
+    const me = await meRes.json();
+    const plRes = await fetch(`https://api.spotify.com/v1/users/${me.id}/playlists`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: `DIGSTATION BASKET (${new Date().toISOString().slice(0,10)})`,
+        description: "Created with DIGSTATION Precision Digger",
+        public: false
+      })
+    });
+    const pl = await plRes.json();
+    const uris = [];
+    for (const tr of kept.slice(0, 60)) {
+      const u = await searchSpotifyTrackUri(tr);
+      if (u) uris.push(u);
+    }
+    if (uris.length) {
+      await fetch(`https://api.spotify.com/v1/playlists/${pl.id}/tracks`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ uris })
+      });
+    }
+    showToast(`Spotifyに「${pl.name}」(${uris.length}曲)を作成しました！`, 3500);
+  } catch (e) {
+    showToast("プレイリスト作成に失敗しました");
+  }
+}
+
+/* =========================================================================
+   10. MODALS, JSON I/O, SWIPE & EVENT WIRING
+   ========================================================================= */
+
+function escHtml(s) {
+  return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[m]));
+}
+
+function openModal(id) {
+  $(id).classList.add("open");
+  if (id === "tasteModal") renderTasteModal();
+  if (id === "basketModal") renderBasketModal();
+  if (id === "filterModal") renderFilterModal();
+  if (id === "spModal") {
+    $("spRedirectUri").value = getRedirectUri();
+    $("spClientId").value = STATE.sp.clientId;
+    if (STATE.sp.accessToken) fetchSpotifyPlaylists();
+  }
+}
+
+function closeModal(id) { $(id).classList.remove("open"); }
+
+function renderTasteModal() {
+  $("chkExcludeKept").checked = STATE.excludeKept;
+  $("chkFlowMode").checked = STATE.flowMode;
+  $("chkNormMode").checked = STATE.normEnabled;
+  $("chkAutoHook").checked = STATE.autoHook;
+
+  const topG = Object.entries(STATE.taste.genres).filter(x => x[1] > 0).sort((a,b) => b[1]-a[1]).slice(0, 10);
+  $("tasteGenres").innerHTML = topG.length
+    ? topG.map(([g, w]) => `<span class="f-chip active">${escHtml(g.split(" / ")[0])} (+${w.toFixed(1)})</span>`).join("")
+    : `<span class="mono" style="font-size:10px;color:var(--muted)">まだ学習データがありません（KEEPで学習）</span>`;
+
+  const topA = Object.entries(STATE.taste.artists).filter(x => x[1] > 0).sort((a,b) => b[1]-a[1]).slice(0, 12);
+  $("tasteArtists").innerHTML = topA.length
+    ? topA.map(([a, w]) => `<span class="f-chip">${escHtml(a)} (+${w.toFixed(1)})</span>`).join("")
+    : `<span class="mono" style="font-size:10px;color:var(--muted)">---</span>`;
+
+  renderSonicBars($("tasteSonicBars"), getTasteCentroid());
+}
+
+function renderBasketModal() {
+  const q = normStr($("basketSearch").value);
+  const kept = STATE.tracks
+    .filter(t => t.kept && !t.dropped)
+    .sort((a, b) => (b.keptAt || 0) - (a.keptAt || 0))
+    .filter(t => !q || normStr(`${t.title} ${t.artist} ${t.subgenre}`).includes(q));
+  $("basketModalCnt").textContent = kept.length;
+  $("basketList").innerHTML = kept.length ? kept.map(t => `
+    <div class="list-item">
+      <img class="list-thumb" src="${escHtml(t.cover || "")}" alt="">
+      <div class="list-meta" data-playid="${escHtml(t.id)}" style="cursor:pointer">
+        <div class="list-t">${escHtml(t.title)}</div>
+        <div class="list-a">${escHtml(t.artist)}</div>
+        <div class="list-g">${escHtml(t.subgenre.split(" / ")[0])} // ${escHtml(t.year || "-")}</div>
+      </div>
+      <button class="btn-drop" data-unkeep="${escHtml(t.id)}" style="padding:5px 7px;font-size:10px" type="button">解除</button>
+    </div>
+  `).join("") : `<div class="mono" style="font-size:11px;color:var(--muted);padding:12px;text-align:center">KEPT済みの曲はありません</div>`;
+
+  $("basketList").querySelectorAll("[data-playid]").forEach(el => {
+    el.onclick = () => {
+      const tr = STATE.tracks.find(x => x.id === el.dataset.playid);
+      if (tr) { closeModal("basketModal"); loadTrack(tr, true); }
+    };
+  });
+  $("basketList").querySelectorAll("[data-unkeep]").forEach(btn => {
+    btn.onclick = async () => {
+      const tr = STATE.tracks.find(x => x.id === btn.dataset.unkeep);
+      if (!tr) return;
+      tr.kept = false; tr.keptAt = 0;
+      applyTasteDelta(STATE.taste, tr, -1.0);
+      await dbPut(STATE.db, "tracks", tr);
+      if (STATE.current?.id === tr.id) updateKeepButtonUI();
+      updateHeaderStats();
+      renderBasketModal();
+      showToast(`KEPT解除: ${tr.title}`);
+    };
+  });
+}
+
+function renderFilterModal() {
+  const counts = {};
+  for (const t of STATE.tracks) {
+    if (t.dropped || (STATE.excludeKept && t.kept)) continue;
+    counts[t.subgenre] = (counts[t.subgenre] || 0) + 1;
+  }
+  const list = Object.entries(counts).sort((a,b) => b[1]-a[1]);
+  $("filterGenreChips").innerHTML =
+    `<button type="button" class="f-chip ${!STATE.filterGenre ? "active" : ""}" data-fg="">ALL (${list.reduce((s,x)=>s+x[1],0)})</button>` +
+    list.map(([g, c]) => `<button type="button" class="f-chip ${STATE.filterGenre === g ? "active" : ""}" data-fg="${escHtml(g)}">${escHtml(g.split(" / ")[0])} (${c})</button>`).join("");
+  $("filterGenreChips").querySelectorAll(".f-chip").forEach(btn => {
+    btn.onclick = () => {
+      STATE.filterGenre = btn.dataset.fg;
+      renderFilterModal();
+    };
+  });
+  $("filterMinQuality").value = String(STATE.filterMinQuality);
+}
+
+async function importJsonText(text) {
+  try {
+    const parsed = JSON.parse(text);
+    const arr = Array.isArray(parsed) ? parsed : (parsed.tracks || parsed.shelf || parsed.items || []);
+    if (!Array.isArray(arr) || !arr.length) { showToast("有効な曲データが見つかりません"); return; }
+    const existing = new Set(STATE.tracks.map(t => t.id));
+    const added = [];
+    for (const r of arr) {
+      const t = normalizeIncomingTrack(r, "JSON読込");
+      if (!t || existing.has(t.id)) continue;
+      existing.add(t.id);
+      added.push(t);
+    }
+    if (added.length) {
+      await dbPutMany(STATE.db, "tracks", added);
+      STATE.tracks.push(...added);
+      rebuildTasteFromTracks();
+      updateHeaderStats();
+      showToast(`+${added.length}曲をインポートしました`);
+      closeModal("jsonModal");
+      if (!STATE.current) await goNext(false);
+    } else {
+      showToast("すべて登録済みの曲でした");
+    }
+  } catch (e) {
+    showToast("JSONの解析に失敗しました");
+  }
+}
+
+function downloadJson(filename, obj) {
+  const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+
+function selectDigMode(mode) {
+  STATE.digMode = mode;
+  $("digModeGrid").querySelectorAll(".mode-card").forEach(c => {
+    c.classList.toggle("active", c.dataset.mode === mode);
+  });
+}
+
+function savePrefs() {
+  localStorage.setItem("dig_prefs_v2", JSON.stringify({
+    chaos: STATE.chaos,
+    flowMode: STATE.flowMode,
+    excludeKept: STATE.excludeKept,
+    autoHook: STATE.autoHook,
+    normEnabled: STATE.normEnabled,
+    filterMinQuality: STATE.filterMinQuality
+  }));
+}
+
+function loadPrefs() {
+  try {
+    const p = JSON.parse(localStorage.getItem("dig_prefs_v2") || "{}");
+    if (typeof p.chaos === "number") STATE.chaos = p.chaos;
+    if (typeof p.flowMode === "boolean") STATE.flowMode = p.flowMode;
+    if (typeof p.excludeKept === "boolean") STATE.excludeKept = p.excludeKept;
+    if (typeof p.autoHook === "boolean") STATE.autoHook = p.autoHook;
+    if (typeof p.normEnabled === "boolean") STATE.normEnabled = p.normEnabled;
+    if (typeof p.filterMinQuality === "number") STATE.filterMinQuality = p.filterMinQuality;
+  } catch (_) {}
+  $("chaosSlider").value = STATE.chaos;
+  engine.setNormalizer(STATE.normEnabled);
+}
+
+function setupSwipeGestures() {
+  const shell = $("coverBox");
+  const ov = $("swipeOverlay");
+  let sx = 0, sy = 0, dx = 0, dy = 0, active = false;
+
+  shell.addEventListener("touchstart", (e) => {
+    if (e.touches.length !== 1) return;
+    sx = e.touches[0].clientX;
+    sy = e.touches[0].clientY;
+    dx = 0; dy = 0; active = true;
+  }, { passive: true });
+
+  shell.addEventListener("touchmove", (e) => {
+    if (!active) return;
+    dx = e.touches[0].clientX - sx;
+    dy = e.touches[0].clientY - sy;
+    if (Math.abs(dx) > 25 && Math.abs(dx) > Math.abs(dy)) {
+      ov.style.opacity = Math.min(0.85, Math.abs(dx) / 110);
+      if (dx < 0) {
+        ov.style.background = "rgba(239,68,68,0.45)";
+        ov.style.color = "#fff";
+        ov.textContent = "← SKIP";
+      } else {
+        ov.style.background = "rgba(56,189,248,0.45)";
+        ov.style.color = "#000";
+        ov.textContent = "NEXT →";
+      }
+    } else if (Math.abs(dy) > 30 && Math.abs(dy) > Math.abs(dx)) {
+      ov.style.opacity = Math.min(0.85, Math.abs(dy) / 110);
+      if (dy < 0) {
+        ov.style.background = "rgba(34,197,94,0.45)";
+        ov.style.color = "#000";
+        ov.textContent = STATE.current?.kept ? "★ UN-KEEP" : "↑ KEEP";
+      } else {
+        ov.style.background = "rgba(153,27,27,0.6)";
+        ov.style.color = "#fca5a5";
+        ov.textContent = "↓ DROP";
+      }
+    }
+  }, { passive: true });
+
+  shell.addEventListener("touchend", () => {
+    if (!active) return;
+    active = false;
+    ov.style.opacity = 0;
+    if (Math.abs(dx) < 15 && Math.abs(dy) < 15) return;
+    if (Math.abs(dx) > 75 && Math.abs(dx) > Math.abs(dy)) {
+      if (dx < 0) skipCurrent();
+      else goNext(true);
+    } else if (Math.abs(dy) > 75 && Math.abs(dy) > Math.abs(dx)) {
+      if (dy < 0) toggleKeepCurrent();
+      else dropCurrent();
+    }
+  }, { passive: true });
+}
+
+function setupSeekBarDrag() {
+  const wrap = $("seekWrap");
+  let dragging = false;
+  const seekAt = (clientX) => {
+    const rect = wrap.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    const dur = isFinite(engine.audio.duration) && engine.audio.duration > 0 ? engine.audio.duration : 30;
+    jumpAudioTo(ratio * dur);
+  };
+  wrap.addEventListener("pointerdown", (e) => {
+    dragging = true;
+    wrap.setPointerCapture(e.pointerId);
+    seekAt(e.clientX);
+  });
+  wrap.addEventListener("pointermove", (e) => {
+    if (dragging) seekAt(e.clientX);
+  });
+  wrap.addEventListener("pointerup", () => { dragging = false; });
+}
+
+function wireEvents() {
+  // Modals close
+  document.querySelectorAll("[data-close]").forEach(b => {
+    b.onclick = () => closeModal(b.dataset.close);
+  });
+  document.querySelectorAll(".modal").forEach(m => {
+    m.addEventListener("click", (e) => { if (e.target === m) m.classList.remove("open"); });
+  });
+
+  // Header & Nav
+  $("navAutoDig").onclick = () => openModal("autoDigModal");
+  $("navJson").onclick = () => openModal("jsonModal");
+  $("navTaste").onclick = () => openModal("tasteModal");
+  $("navBasket").onclick = () => openModal("basketModal");
+  $("spBtn").onclick = () => openModal("spModal");
+  $("btnFilter").onclick = () => openModal("filterModal");
+
+  $("btnFlowToggle").onclick = () => {
+    STATE.flowMode = !STATE.flowMode;
+    savePrefs();
+    updateHeaderStats();
+    showToast(STATE.flowMode ? "FLOW: ON（音響・文脈の滑らか接続）" : "FLOW: OFF（独立選曲）");
+  };
+
+  // Flip
+  $("coverBox").onclick = () => { if (STATE.current) openLinerNotes(); };
+  $("btnFlipToBack").onclick = () => openLinerNotes();
+  $("btnFlipToFront").onclick = () => {
+    $("backFace").classList.add("is-hidden");
+    $("frontFace").classList.remove("is-hidden");
+  };
+  $("btnBackToCoverBottom").onclick = $("btnFlipToFront").onclick;
+  $("btnChainDigCurrent").onclick = () => {
+    if (!STATE.current) return;
+    $("digKeyword").value = STATE.current.artist;
+    selectDigMode("chain");
+    openModal("autoDigModal");
+  };
+
+  // Playback controls
+  $("btnPlay").onclick = () => {
+    if (!STATE.current) { goNext(true); return; }
+    const a = engine.audio;
+    if (!a.src) { startTrackAudio(STATE.current, true); return; }
+    if (a.paused) {
+      if (!engine.dspReady && engine.corsMode !== "fallback") engine.initDspIfPossible();
+      bindAudioEvents();
+      if (engine.ctx && engine.ctx.state === "suspended") engine.ctx.resume().catch(() => {});
+      engine.applySoftGain(STATE.current, true);
+      a.play().catch(() => {});
+    } else {
+      a.pause();
+    }
+  };
+
+  $("btnLoop").onclick = () => {
+    engine.audio.loop = !engine.audio.loop;
+    $("btnLoop").classList.toggle("on", engine.audio.loop);
+  };
+
+  // Jump buttons (0s / 8s / サビ)
+  document.querySelectorAll("[data-jump]").forEach(btn => {
+    btn.onclick = () => {
+      const v = Number(btn.dataset.jump);
+      if (v === 15) {
+        jumpAudioTo(STATE.currentPeakSec || 13);
+        showToast(`サビ/ピーク位置 (${formatTime(STATE.currentPeakSec || 13)}) へジャンプ`, 1400);
+      } else {
+        jumpAudioTo(v);
+      }
+    };
+  });
+
+  $("btnAutoHook").onclick = () => {
+    STATE.autoHook = !STATE.autoHook;
+    savePrefs();
+    updateHeaderStats();
+    showToast(STATE.autoHook ? "HOOK: ON（曲切替時に自動でサビ付近から再生）" : "HOOK: OFF（0秒から再生）");
+  };
+
+  $("btnNorm").onclick = () => {
+    STATE.normEnabled = !STATE.normEnabled;
+    engine.setNormalizer(STATE.normEnabled);
+    savePrefs();
+    updateHeaderStats();
+    showToast(STATE.normEnabled ? "音圧均一化 ON" : "音圧均一化 OFF");
+  };
+
+  engine.onModeChange = () => updateHeaderStats();
+
+  // Actions
+  $("btnSkip").onclick = () => skipCurrent();
+  $("btnDrop").onclick = () => dropCurrent();
+  $("btnKeep").onclick = () => toggleKeepCurrent();
+  $("btnNext").onclick = () => goNext(true);
+
+  // Chaos slider
+  $("chaosSlider").addEventListener("input", (e) => {
+    STATE.chaos = Number(e.target.value);
+    updateHeaderStats();
+    savePrefs();
+  });
+
+  // Auto Dig
+  $("digModeGrid").querySelectorAll(".mode-card").forEach(c => {
+    c.onclick = () => selectDigMode(c.dataset.mode);
+  });
+  $("btnStartDig").onclick = () => runAutoDig(false);
+  $("btnChaosIndieDig").onclick = () => runAutoDig(true);
+
+  // JSON
+  $("btnPickJsonFile").onclick = () => $("jsonFileInput").click();
+  $("jsonFileInput").onchange = (e) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => importJsonText(String(reader.result || ""));
+    reader.readAsText(f);
+    e.target.value = "";
+  };
+  $("btnLoadJsonPaste").onclick = () => importJsonText($("jsonPaste").value);
+  $("btnExportBackup").onclick = () => {
+    downloadJson(`digstation_backup_${new Date().toISOString().slice(0,10)}.json`, {
+      exportedAt: new Date().toISOString(),
+      tracks: STATE.tracks
+    });
+    showToast("全データをJSON出力しました");
+  };
+
+  // Taste modal toggles
+  $("chkExcludeKept").onchange = (e) => { STATE.excludeKept = e.target.checked; savePrefs(); updateHeaderStats(); };
+  $("chkFlowMode").onchange = (e) => { STATE.flowMode = e.target.checked; savePrefs(); updateHeaderStats(); };
+  $("chkNormMode").onchange = (e) => { STATE.normEnabled = e.target.checked; engine.setNormalizer(STATE.normEnabled); savePrefs(); updateHeaderStats(); };
+  $("chkAutoHook").onchange = (e) => { STATE.autoHook = e.target.checked; savePrefs(); updateHeaderStats(); };
+
+  $("btnReclassifyAll").onclick = async () => {
+    STATE.tracks = STATE.tracks.map(t => enrichTrack(t));
+    await dbPutMany(STATE.db, "tracks", STATE.tracks);
+    rebuildTasteFromTracks();
+    updateHeaderStats();
+    renderTasteModal();
+    showToast(`全${STATE.tracks.length}曲のジャンル・音響解析を更新しました`);
+  };
+  $("btnResetTaste").onclick = () => {
+    STATE.taste = { genres: {}, artists: {}, decades: {}, sonicSum: [0,0,0,0,0], sonicWeight: 0 };
+    renderTasteModal();
+    showToast("好み学習を一時リセットしました（KEPT曲は残っています）");
+  };
+
+  // Basket
+  $("basketSearch").oninput = () => renderBasketModal();
+  $("btnExportBasket").onclick = () => {
+    const kept = STATE.tracks.filter(t => t.kept && !t.dropped);
+    downloadJson(`digstation_basket_${new Date().toISOString().slice(0,10)}.json`, { tracks: kept });
+  };
+  $("btnPushBasketSp").onclick = () => createSpotifyPlaylistFromBasket();
+
+  // Filter
+  $("btnClearFilter").onclick = () => {
+    STATE.filterGenre = "";
+    STATE.filterMinQuality = 45;
+    savePrefs();
+    updateHeaderStats();
+    closeModal("filterModal");
+    goNext(true);
+  };
+  $("btnApplyFilter").onclick = () => {
+    STATE.filterMinQuality = Number($("filterMinQuality").value) || 0;
+    savePrefs();
+    updateHeaderStats();
+    closeModal("filterModal");
+    goNext(true);
+  };
+
+  // Spotify
+  $("btnCopyRedirect").onclick = () => {
+    navigator.clipboard?.writeText($("spRedirectUri").value);
+    showToast("Redirect URI をコピーしました");
+  };
+  $("btnSpConnect").onclick = () => connectSpotify();
+  $("btnSpDisconnect").onclick = () => {
+    STATE.sp.accessToken = ""; STATE.sp.refreshToken = ""; STATE.sp.expiresAt = 0;
+    saveSpotifyStorage();
+    showToast("Spotify接続を解除しました");
+  };
+  $("btnRefreshSpPl").onclick = () => fetchSpotifyPlaylists();
+  $("spTargetPlaylist").onchange = (e) => {
+    STATE.sp.targetPlaylistId = e.target.value;
+    saveSpotifyStorage();
+  };
+
+  // Keyboard shortcuts (PC convenience)
+  window.addEventListener("keydown", (e) => {
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
+    if (e.code === "Space") { e.preventDefault(); $("btnPlay").click(); }
+    else if (e.key === "ArrowRight") goNext(true);
+    else if (e.key === "ArrowLeft") skipCurrent();
+    else if (e.key === "ArrowUp") toggleKeepCurrent();
+    else if (e.key === "ArrowDown") dropCurrent();
+  });
+
+  setupSwipeGestures();
+  setupSeekBarDrag();
+}
+
+/* =========================================================================
+   11. BOOTSTRAP
+   ========================================================================= */
+
+async function init() {
+  loadPrefs();
+  loadSpotifyStorage();
+  wireEvents();
+  bindAudioEvents();
+
+  STATE.db = await openMainDB();
+  const migratedCount = await migrateLegacyDBIfNeeded(STATE.db);
+
+  // Also check if BOOTH pushed tracks into localStorage bridge
+  const bridgeRaw = localStorage.getItem("digstation_booth_inbox");
+  if (bridgeRaw) {
+    try {
+      const bridgeArr = JSON.parse(bridgeRaw);
+      if (Array.isArray(bridgeArr) && bridgeArr.length) {
+        const cur = await dbGetAll(STATE.db, "tracks");
+        const seen = new Set(cur.map(t => t.id));
+        const toAdd = [];
+        for (const r of bridgeArr) {
+          const t = normalizeIncomingTrack(r, "LINER BOOTH経由");
+          if (t && !seen.has(t.id)) { seen.add(t.id); toAdd.push(t); }
+        }
+        if (toAdd.length) {
+          await dbPutMany(STATE.db, "tracks", toAdd);
+          showToast(`LINER BOOTHから +${toAdd.length}曲を受け取りました`);
+        }
+      }
+    } catch (_) {}
+    localStorage.removeItem("digstation_booth_inbox");
+  }
+
+  let rows = await dbGetAll(STATE.db, "tracks");
+  // Ensure every loaded track has upgraded precision subgenre & sonicVec
+  let needsSave = false;
+  rows = rows.map(r => {
+    if (!r.subgenre || !Array.isArray(r.sonicVec) || typeof r.qualityScore !== "number") {
+      needsSave = true;
+      return enrichTrack(r);
+    }
+    return r;
+  });
+  if (needsSave && rows.length) await dbPutMany(STATE.db, "tracks", rows);
+
+  STATE.tracks = rows;
+  rebuildTasteFromTracks();
+  updateHeaderStats();
+
+  await handleSpotifyCallback();
+
+  if (migratedCount > 0) {
+    showToast(`既存データ ${migratedCount}曲を引き継ぎ・高精度分類しました！`, 3500);
+  }
+
+  if (STATE.tracks.length > 0) {
+    await goNext(false);
+  }
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+}
+
+init();
+})();
+</script>
+</body>
+</html>

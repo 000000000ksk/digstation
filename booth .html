@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>LINER BOOTH // 試聴室と文脈の棚</title>
+<meta name="theme-color" content="#efebe2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Shippori+Mincho:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #efebe2;
+  --paper-card: #f8f5ee;
+  --paper-pop: #ece3d0;
+  --paper-kraft: #e4dccb;
+  --ink: #22201d;
+  --ink-soft: #59554d;
+  --ink-faint: #8f897d;
+  --rule: #cfc8b9;
+  --rule-dark: #2c2925;
+  --sage: #4a5a44;
+  --rust: #b5412a;
+  --serif: "Shippori Mincho", "Yu Mincho", "Hiragino Mincho ProN", Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0; background: var(--paper); color: var(--ink);
+  font-family: var(--sans); min-height: 100%; -webkit-font-smoothing: antialiased;
+}
+
+body::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 120; opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.mono { font-family: var(--mono); }
+.serif { font-family: var(--serif); }
+.is-hidden { display: none !important; }
+
+/* TOPBAR */
+.topbar {
+  position: sticky; top: 0; z-index: 30;
+  background: rgba(239, 235, 226, 0.96); backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--rule-dark);
+  padding-top: env(safe-area-inset-top);
+}
+.topbar-inner {
+  max-width: 1140px; margin: 0 auto; padding: 9px 12px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+}
+.brand-wrap { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.brand-title { font-family: var(--serif); font-size: 18px; font-weight: 700; letter-spacing: 0.14em; margin: 0; }
+.brand-sub { font-family: var(--mono); font-size: 9px; color: var(--ink-soft); letter-spacing: 0.06em; }
+.top-actions { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+
+button, .btn-link {
+  appearance: none; background: var(--paper-card); color: var(--ink);
+  border: 1px solid var(--rule-dark); padding: 6px 9px;
+  font-family: var(--mono); font-size: 10.5px; font-weight: 600;
+  letter-spacing: 0.02em; cursor: pointer; text-decoration: none;
+  display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;
+}
+button:hover, .btn-link:hover { background: var(--ink); color: var(--paper); }
+button:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-sage { background: var(--sage); color: #f8f5ee; border-color: var(--sage); }
+.btn-sage:hover { background: #384633; color: #fff; }
+.btn-rust { background: var(--rust); color: #f8f5ee; border-color: var(--rust); }
+.btn-rust:hover { background: #943320; color: #fff; }
+.btn-ghost { background: transparent; border-color: var(--rule); color: var(--ink-soft); }
+.btn-ghost:hover { border-color: var(--rule-dark); background: transparent; color: var(--ink); }
+
+.container { max-width: 1140px; margin: 0 auto; padding: 16px 12px 76px; }
+
+/* DESK */
+.desk {
+  background: var(--paper-card); border: 1px solid var(--rule-dark);
+  padding: 14px 14px 12px; margin-bottom: 16px; position: relative;
+}
+.desk::before {
+  content: "CATALOGUE & CONTEXT DESK"; position: absolute; top: -8px; left: 12px;
+  background: var(--paper); padding: 0 6px; font-family: var(--mono); font-size: 9px; color: var(--ink-soft);
+}
+.desk-tabs {
+  display: flex; gap: 5px; border-bottom: 1px dashed var(--rule-dark);
+  padding-bottom: 9px; margin-bottom: 11px; flex-wrap: wrap;
+}
+.desk-tab { border: 1px solid var(--rule); background: transparent; color: var(--ink-soft); padding: 5px 9px; font-size: 10.5px; }
+.desk-tab.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+.search-row { display: flex; gap: 6px; flex-wrap: wrap; }
+input[type="text"], select, textarea {
+  background: var(--paper); color: var(--ink); border: 1px solid var(--rule-dark);
+  padding: 8px 10px; font-size: 13px; font-family: var(--sans); outline: none;
+}
+input[type="text"]:focus, select:focus, textarea:focus { border-color: var(--rust); background: #fffdf9; }
+.search-row input[type="text"] { flex: 1; min-width: 190px; }
+
+.mode-pills { display: flex; gap: 5px; margin-top: 9px; flex-wrap: wrap; align-items: center; }
+.pill {
+  font-family: var(--mono); font-size: 9.5px; padding: 4px 8px;
+  border: 1px solid var(--rule); background: var(--paper); color: var(--ink-soft); cursor: pointer;
+}
+.pill.active { border-color: var(--rust); color: var(--rust); background: #fbf3f0; font-weight: 600; }
+
+.desk-status {
+  margin-top: 9px; padding-top: 7px; border-top: 1px dashed var(--rule);
+  font-family: var(--mono); font-size: 10px; color: var(--ink-soft);
+  display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+}
+
+/* GRID */
+.booth-grid { display: grid; grid-template-columns: 350px 1fr; gap: 16px; align-items: start; }
+@media (max-width: 860px) { .booth-grid { grid-template-columns: 1fr; } }
+
+.shelf-panel { border: 1px solid var(--rule-dark); background: var(--paper-card); }
+.panel-head {
+  padding: 8px 11px; border-bottom: 1px solid var(--rule-dark);
+  display: flex; justify-content: space-between; align-items: center;
+  font-family: var(--mono); font-size: 10px; background: var(--paper);
+}
+.shelf-filter-bar {
+  padding: 6px 9px; border-bottom: 1px dashed var(--rule);
+  display: flex; gap: 4px; background: var(--paper-card); flex-wrap: wrap;
+}
+.filter-chip {
+  font-family: var(--mono); font-size: 9.5px; padding: 3px 7px;
+  border: 1px solid var(--rule); background: var(--paper); color: var(--ink-soft); cursor: pointer;
+}
+.filter-chip.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+.shelf-list { max-height: 62vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.shelf-item {
+  display: flex; gap: 9px; padding: 9px 10px; border-bottom: 1px solid var(--rule);
+  cursor: pointer; align-items: center;
+}
+.shelf-item:hover { background: var(--paper); }
+.shelf-item.active { background: var(--paper-pop); border-left: 4px solid var(--rust); padding-left: 6px; }
+.shelf-thumb { width: 46px; height: 46px; object-fit: cover; border: 1px solid var(--rule-dark); background: var(--paper-kraft); flex-shrink: 0; }
+.shelf-meta { min-width: 0; flex: 1; }
+.shelf-title { font-family: var(--serif); font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shelf-artist { font-size: 11.5px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shelf-sub { font-family: var(--mono); font-size: 9px; color: var(--ink-faint); margin-top: 2px; display: flex; gap: 5px; flex-wrap: wrap; }
+.src-tag { color: var(--sage); font-weight: 600; }
+.pick-mini { padding: 4px 7px; font-size: 10px; flex-shrink: 0; }
+
+/* DETAIL PANEL */
+.detail-panel { border: 1px solid var(--rule-dark); background: var(--paper-card); padding: 18px 16px; min-height: 420px; }
+.detail-hero { display: grid; grid-template-columns: 150px 1fr; gap: 16px; padding-bottom: 14px; border-bottom: 1px dashed var(--rule-dark); }
+@media (max-width: 540px) { .detail-hero { grid-template-columns: 112px 1fr; gap: 12px; } }
+.sleeve-frame { width: 100%; max-width: 150px; padding: 4px; background: var(--paper); border: 1px solid var(--rule-dark); }
+.detail-cover { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block; background: var(--paper-kraft); opacity: 0; transition: opacity 0.18s ease; }
+.detail-cover.ready { opacity: 1; }
+.cat-no { font-family: var(--mono); font-size: 9.5px; color: var(--ink-soft); margin-bottom: 4px; }
+.detail-title { font-family: var(--serif); font-size: 20px; font-weight: 700; line-height: 1.25; margin: 0 0 4px; }
+.detail-artist { font-family: var(--serif); font-size: 14.5px; color: var(--rust); margin: 0 0 6px; }
+.detail-album { font-family: var(--mono); font-size: 10.5px; color: var(--ink-soft); margin-bottom: 10px; line-height: 1.45; }
+.hero-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* LISTEN STRIP WITH HOOK & NORM */
+.listen-strip {
+  margin-top: 12px; padding: 9px 10px; background: var(--paper); border: 1px solid var(--rule-dark);
+  display: flex; flex-direction: column; gap: 7px;
+}
+.listen-row { display: flex; align-items: center; gap: 8px; }
+.seek-wrap { flex: 1; height: 22px; display: flex; align-items: center; cursor: pointer; touch-action: none; }
+.seek-bar { width: 100%; height: 10px; background: var(--paper-kraft); border: 1px solid var(--rule-dark); position: relative; }
+.seek-fill { height: 100%; width: 0%; background: var(--ink); pointer-events: none; }
+.seek-peak { position: absolute; top: 0; bottom: 0; width: 3px; background: var(--rust); display: none; pointer-events: none; }
+.listen-sub-row { display: flex; align-items: center; justify-content: space-between; gap: 5px; flex-wrap: wrap; }
+.mini-ctrl { padding: 3px 7px; font-size: 9.5px; border-color: var(--rule); background: var(--paper-card); color: var(--ink-soft); }
+.mini-ctrl.on { border-color: var(--sage); background: var(--sage); color: #fff; }
+.mini-ctrl.rust-on { border-color: var(--rust); background: var(--rust); color: #fff; }
+
+.staff-pop {
+  margin-top: 14px; background: var(--paper-pop); border: 1px solid var(--rule-dark);
+  border-left: 5px solid var(--rust); padding: 13px 14px;
+}
+.staff-pop-head {
+  font-family: var(--mono); font-size: 9.5px; font-weight: 600; color: var(--rust);
+  margin-bottom: 7px; padding-bottom: 5px; border-bottom: 1px dashed var(--rule);
+  display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+}
+.staff-pop-body { font-family: var(--serif); font-size: 13.5px; line-height: 1.78; color: var(--ink); }
+
+.trivia-card { margin-top: 12px; background: #f4f1e8; border: 1px dashed var(--sage); padding: 12px 13px; }
+.trivia-kicker { font-family: var(--mono); font-size: 9px; font-weight: 600; color: var(--sage); margin-bottom: 3px; }
+.trivia-title { font-family: var(--serif); font-size: 14px; font-weight: 700; margin-bottom: 5px; }
+.trivia-body { font-size: 12px; line-height: 1.7; color: var(--ink-soft); }
+
+.liner-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+@media (max-width: 640px) { .liner-grid { grid-template-columns: 1fr; } }
+.liner-box { border-top: 1px solid var(--rule-dark); padding-top: 9px; }
+.liner-box h4 { margin: 0 0 6px; font-family: var(--mono); font-size: 9.5px; color: var(--ink-soft); }
+.liner-text { font-size: 12px; line-height: 1.65; color: var(--ink); white-space: pre-line; }
+
+.tag-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+.tag-chip {
+  font-family: var(--mono); font-size: 9.5px; padding: 2px 6px;
+  border: 1px solid var(--rule-dark); background: var(--paper); cursor: pointer;
+}
+.tag-chip:hover { background: var(--ink); color: var(--paper); }
+
+.album-row { display: flex; gap: 9px; overflow-x: auto; padding: 4px 0; }
+.alb-item { flex: 0 0 94px; border: 1px solid var(--rule); background: var(--paper); padding: 4px; cursor: pointer; }
+.alb-item img { width: 84px; height: 84px; object-fit: cover; display: block; border: 1px solid var(--rule); }
+.alb-title { font-family: var(--serif); font-size: 10.5px; margin-top: 3px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.alb-yr { font-family: var(--mono); font-size: 9px; color: var(--ink-faint); }
+
+.ext-row { margin-top: 14px; padding-top: 10px; border-top: 1px dashed var(--rule); display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* SLIM COLLAPSIBLE TRAY BAR (Mobile friendly!) */
+.tray-bar {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+  background: var(--ink); color: var(--paper); border-top: 2px solid var(--rust);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tray-main {
+  max-width: 1140px; margin: 0 auto; padding: 7px 12px;
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+}
+.tray-drawer {
+  max-width: 1140px; margin: 0 auto; padding: 0 12px 10px;
+  display: none; flex-wrap: wrap; gap: 6px; border-top: 1px dashed #44403a; padding-top: 8px;
+}
+.tray-bar.expanded .tray-drawer { display: flex; }
+.tray-bar button { background: var(--paper); color: var(--ink); border-color: var(--paper); padding: 5px 9px; font-size: 10.5px; }
+.tray-bar .btn-rust { background: var(--rust); color: #fff; border-color: var(--rust); }
+.tray-bar .btn-sage { background: var(--sage); color: #fff; border-color: var(--sage); }
+.tray-bar .btn-dark { background: #36322d; color: var(--paper); border-color: #5b554d; }
+
+/* MODALS */
+.modal {
+  position: fixed; inset: 0; background: rgba(25, 23, 20, 0.74);
+  display: none; align-items: center; justify-content: center; padding: 12px; z-index: 80;
+}
+.modal.open { display: flex; }
+.m-box { width: 100%; max-width: 480px; max-height: 86vh; background: var(--paper-card); border: 1px solid var(--rule-dark); display: flex; flex-direction: column; }
+.m-head {
+  padding: 10px 13px; border-bottom: 1px solid var(--rule-dark);
+  display: flex; justify-content: space-between; align-items: center;
+  font-family: var(--mono); font-size: 11px; font-weight: 600; background: var(--paper);
+}
+.m-body { padding: 13px; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; font-size: 12px; }
+
+.sp-pl-item {
+  border: 1px solid var(--rule); background: var(--paper); padding: 8px 9px;
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+}
+
+.toast {
+  position: fixed; bottom: 56px; left: 50%; transform: translateX(-50%);
+  background: var(--ink); color: var(--paper); border: 1px solid var(--rust);
+  padding: 7px 13px; font-family: var(--mono); font-size: 10.5px;
+  z-index: 95; display: none; max-width: 92vw; text-align: center;
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-wrap">
+      <h1 class="brand-title">LINER BOOTH</h1>
+      <span class="brand-sub">LISTENING ROOM &amp; STAFF POP</span>
+    </div>
+    <div class="top-actions">
+      <a href="./index.html" class="btn-link btn-ghost">← DIGSTATION</a>
+      <button id="btnOpenImport" type="button">+JSON</button>
+      <button id="btnOpenSp" class="btn-sage" type="button">SP: OFF</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="desk">
+    <div class="desk-tabs" id="deskTabs">
+      <button class="desk-tab active" data-tab="keyword" type="button">01. 文脈・キーワード掘り</button>
+      <button class="desk-tab" data-tab="spotify" type="button">02. Spotify推薦</button>
+      <button class="desk-tab" data-tab="zine" type="button">03. 楽器・録音ZINE</button>
+    </div>
+
+    <div id="tabKeyword">
+      <div class="search-row">
+        <input type="text" id="qInput" placeholder="アーティスト、作品、ジャンル、楽器（例: toe / サカナクション / シューゲイザー）">
+        <select id="qCount" style="width:88px">
+          <option value="25">25曲</option>
+          <option value="45" selected>45曲</option>
+          <option value="70">70曲</option>
+        </select>
+        <button id="btnDig" class="btn-rust" type="button">棚を掘る</button>
+      </div>
+      <div class="mode-pills" id="modePills">
+        <span class="mono" style="font-size:9.5px;color:var(--ink-faint)">MODE:</span>
+        <span class="pill active" data-mode="context">芋づる文脈（Wiki＋良質連鎖）</span>
+        <span class="pill" data-mode="artist">アーティスト深掘り</span>
+        <span class="pill" data-mode="ost">作品・劇伴・周辺</span>
+        <span class="pill" data-mode="indie">良質インディー厳選</span>
+      </div>
+    </div>
+
+    <div id="tabSpotify" class="is-hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:9px">
+        <div style="font-size:11.5px;color:var(--ink-soft)">自分のSpotifyプレイリストを解析し、未収録の「良質な次の一手」を文脈推薦します。</div>
+        <button id="btnFetchPlaylists" class="btn-sage" type="button">プレイリスト取得</button>
+      </div>
+      <div id="spPlaylistArea" style="display:flex;flex-direction:column;gap:6px;max-height:210px;overflow-y:auto">
+        <div class="mono" style="font-size:10.5px;color:var(--ink-faint)">※ 右上の「SP」から接続すると一覧を読み込めます。</div>
+      </div>
+    </div>
+
+    <div id="tabZine" class="is-hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;flex-wrap:wrap;gap:6px">
+        <div class="serif" style="font-size:12.5px;color:var(--ink-soft)">楽器構造・録音マイク・演奏の妙・音楽史の小話カード（タップで棚を掘れます）</div>
+        <button id="btnShuffleZine" class="btn-ghost" type="button">別のページ ↻</button>
+      </div>
+      <div id="zineGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:9px"></div>
+    </div>
+
+    <div class="desk-status">
+      <span id="statusTxt">READY // キーワード入力か、JSONファイルを読み込んでください。</span>
+      <span id="shelfStat">SHELF: 0</span>
+    </div>
+  </section>
+
+  <section class="booth-grid">
+    <aside class="shelf-panel">
+      <div class="panel-head">
+        <span>DISPLAY SHELF</span>
+        <span id="listCount">0 ITEMS</span>
+      </div>
+      <div class="shelf-filter-bar" id="srcFilterBar">
+        <span class="filter-chip active" data-src="all">ALL</span>
+        <span class="filter-chip" data-src="indie">厳選Q65+</span>
+        <span class="filter-chip" data-src="picked">PICK済み</span>
+      </div>
+      <div class="shelf-list" id="shelfList">
+        <div style="padding:22px 12px;font-size:12px;color:var(--ink-soft);line-height:1.75">
+          まだ棚にレコードが並んでいません。<br>
+          上の検索欄から掘るか、右上の「+JSON」から読み込んでください。
+        </div>
+      </div>
+    </aside>
+
+    <article class="detail-panel" id="detailPanel">
+      <div style="padding:32px 10px;text-align:center;color:var(--ink-soft)">
+        <div class="mono" style="font-size:9.5px;letter-spacing:0.14em;margin-bottom:8px">LINER BOOTH // CATALOGUE 000</div>
+        <div class="serif" style="font-size:19px;color:var(--ink);margin-bottom:9px">静かな試聴室と、手書きPOPの棚</div>
+        <div style="font-size:12px;line-height:1.8;max-width:440px;margin:0 auto">
+          左の棚から1枚選ぶと、音圧均一化＆サビジャンプ対応の試聴プレイヤーとともに、Wikipedia解説・MusicBrainzメンバークレジット・楽器/録音小話POP・関連アルバムが開きます。
+        </div>
+      </div>
+    </article>
+  </section>
+</main>
+
+<!-- SLIM COLLAPSIBLE TRAY BAR -->
+<div class="tray-bar" id="trayBar">
+  <div class="tray-main">
+    <div class="mono" style="font-size:11px">
+      PICK: <b id="pickCount" style="color:#f5d78e">0</b>
+      <span style="color:#a8a29e;font-size:9.5px;margin-left:6px" id="trayHint"></span>
+    </div>
+    <div style="display:flex;gap:5px;align-items:center">
+      <button id="btnPushQuick" class="btn-sage" type="button">DIGSTATIONへ送る</button>
+      <button id="btnToggleTray" class="btn-dark" type="button">メニュー ▲</button>
+    </div>
+  </div>
+  <div class="tray-drawer">
+    <button id="btnExportPicked" type="button">PICKをJSON出力</button>
+    <button id="btnExportAll" type="button">棚すべてをJSON出力</button>
+    <button id="btnCreateSpPl" class="btn-rust" type="button">Spotifyプレイリスト作成</button>
+    <button id="btnClearPicked" class="btn-dark" type="button">PICK解除</button>
+  </div>
+</div>
+
+<!-- IMPORT MODAL -->
+<div class="modal" id="importModal">
+  <div class="m-box">
+    <div class="m-head">
+      <span>IMPORT JSON</span>
+      <button data-close="importModal" type="button">✕</button>
+    </div>
+    <div class="m-body">
+      <div style="display:flex;gap:7px">
+        <button id="btnSelectFile" class="btn-sage" style="flex:1" type="button">ファイルを選択</button>
+        <button id="btnLoadRepoJson" type="button">./booth_shelf.json</button>
+      </div>
+      <input type="file" id="fileInput" accept=".json,application/json" style="display:none">
+      <textarea id="pasteJson" rows="4" class="mono" style="font-size:10.5px" placeholder="またはJSONテキストを貼り付け..."></textarea>
+      <button id="btnLoadPaste" class="btn-rust" type="button">貼り付けたJSONを展開</button>
+    </div>
+  </div>
+</div>
+
+<!-- SPOTIFY AUTH MODAL -->
+<div class="modal" id="spModal">
+  <div class="m-box">
+    <div class="m-head">
+      <span>SPOTIFY CONNECTION (PKCE)</span>
+      <button data-close="spModal" type="button">✕</button>
+    </div>
+    <div class="m-body">
+      <div class="mono" style="font-size:10px;color:var(--ink-soft)">Redirect URI (Spotify Dashboardに登録):</div>
+      <div style="display:flex;gap:5px">
+        <input type="text" id="spRedirectUri" readonly class="mono" style="flex:1;font-size:10px">
+        <button id="btnCopyRedirect" type="button">COPY</button>
+      </div>
+      <div class="mono" style="font-size:10px;color:var(--ink-soft)">Client ID (32桁):</div>
+      <input type="text" id="spClientId" class="mono" placeholder="Client ID">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        <button id="btnSpConnect" class="btn-sage" type="button">CONNECT SPOTIFY</button>
+        <button id="btnSpDisconnect" class="btn-rust" type="button">DISCONNECT</button>
+      </div>
+      <div id="spStatusTxt" class="mono" style="font-size:10px;color:var(--ink-soft)">未接続</div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+"use strict";
+
+/* =========================================================================
+   1. PRECISION SUBGENRE + QUALITY FILTER + GEAR/RECORDING ZINE
+   ========================================================================= */
+
+const SUBGENRES = {
+  "MATH ROCK / POST-ROCK": {
+    energy: 0.68,
+    artists: ["toe","lite","tricot","mouse on the keys","jizue","fox capture plan","nabowa","mono","envy","宇宙コンビニ","jyocho","elephant gym","american football","covet","ttng","chon","battles","explosions in the sky","mogwai","sigur ros","tortoise","the cabs"],
+    kw: ["math rock","post-rock","マスロック","ポストロック"]
+  },
+  "SHOEGAZE / DREAM POP": {
+    energy: 0.52,
+    artists: ["羊文学","きのこ帝国","for tracy hyde","kurayamisaka","downt","死んだ僕の彼女","supercar","スーパーカー","揺らぎ","my bloody valentine","slowdive","ride","cocteau twins","beach house","alvvays","diiv","parannoul","men i trust"],
+    kw: ["shoegaze","dream pop","シューゲイザー","ドリームポップ"]
+  },
+  "J-INDIE / ALT-ROCK": {
+    energy: 0.65,
+    artists: ["サカナクション","sakanaction","ナンバーガール","zazen boys","くるり","踊ってばかりの国","betcover","カネコアヤノ","折坂悠太","青葉市子","君島大空","never young beach","yogee new waves","ミツメ","homecomings","tempalay","chilli beans","リーガルリリー","相対性理論","坂本慎太郎","フィッシュマンズ","クラムボン","柴田聡子","中村佳穂","長谷川白紙"],
+    kw: ["j-indie","indie rock","オルタナ","インディー","邦ロック"]
+  },
+  "INDIE ROCK / POST-PUNK": {
+    energy: 0.70,
+    artists: ["arctic monkeys","the strokes","radiohead","the smile","vampire weekend","tame impala","fontaines d.c.","black midi","black country, new road","wet leg","big thief","mitski","phoebe bridgers","japanese breakfast","khruangbin","crumb","gorillaz","blur","the smiths","pavement","yo la tengo"],
+    kw: ["post-punk","indie","britpop"]
+  },
+  "JAZZ / NEO-SOUL": {
+    energy: 0.48,
+    artists: ["tom misch","yussef dayes","oscar jerome","alfa mist","kamaal williams","ezra collective","nubya garcia","robert glasper","thundercat","hiatus kaiyote","moonchild","badbadnotgood","vulfpeck","wonk","上原ひろみ","黒田卓也","石若駿","kan sano","ovall","bill evans","miles davis","福居良"],
+    kw: ["jazz","neo-soul","fusion","ジャズ","フュージョン"]
+  },
+  "CITY POP / SHIBUYA-KEI": {
+    energy: 0.54,
+    artists: ["山下達郎","竹内まりや","大貫妙子","細野晴臣","松原みき","杏里","lamp","キリンジ","kirinji","cero","cornelius","flipper's guitar","pizzicato five","小沢健二","original love","流線形","ginger root"],
+    kw: ["city pop","シティポップ","shibuya-kei","渋谷系"]
+  },
+  "ELECTRONICA / IDM": {
+    energy: 0.50,
+    artists: ["aphex twin","boards of canada","autechre","four tet","floating points","caribou","jamie xx","burial","bonobo","jon hopkins","daft punk","rei harakami","レイ・ハラカミ","aoki takamasa","パソコン音楽クラブ","tofubeats","ymo","坂本龍一","吉村弘","高田みどり"],
+    kw: ["electronic","electronica","idm","techno","house","エレクトロニカ","アンビエント"]
+  },
+  "ALT-HIPHOP / BEATS": {
+    energy: 0.62,
+    artists: ["nujabes","j dilla","madlib","mf doom","kendrick lamar","tyler, the creator","little simz","loyle carner","punpee","bim","stuts","kid fresino","jjj","5lack","sweet william","dos monos","水曜日のカンパネラ"],
+    kw: ["hip-hop","rap","lo-fi","beats","ヒップホップ"]
+  },
+  "VOCALOID / NET-POP": {
+    energy: 0.78,
+    artists: ["初音ミク","hatsune miku","deco*27","ピノキオピー","稲葉曇","いよわ","きくお","wowaka","じん","ヨルシカ","ずっと真夜中でいいのに","原口沙輔"],
+    kw: ["vocaloid","ボカロ","初音ミク"]
+  },
+  "SOUNDTRACK / SCORE": {
+    energy: 0.45,
+    artists: ["鷺巣詩郎","菅野よう子","久石譲","澤野弘之","牛尾憲輔","川井憲次","梶浦由記","光田康典","植松伸夫","hans zimmer","ennio morricone","jonny greenwood"],
+    kw: ["soundtrack","ost","劇伴","サントラ"]
+  }
+};
+
+const QUALITY_INDIE_SEEDS = [
+  "toe", "羊文学", "きのこ帝国", "Lamp", "cero", "サカナクション", "カネコアヤノ",
+  "青葉市子", "君島大空", "坂本慎太郎", "フィッシュマンズ", "Yussef Dayes",
+  "Tom Misch", "Hiatus Kaiyote", "Khruangbin", "Crumb", "Men I Trust", "Slowdive",
+  "Beach House", "Four Tet", "Floating Points", "Rei Harakami", "STUTS", "WONK",
+  "Nils Frahm", "haruka nakamura", "Parannoul", "Elephant Gym", "BadBadNotGood"
+];
+
+const LOW_Q_RE = /(\bkaraoke\b|\boff[\s\-]?vocal\b|カラオケ|伴奏|music\s*box|オルゴール|lullaby|睡眠用|作業用bgm|自律神経|piano\s*cover|tribute\s*to\b|in\s*the\s*style\s*of\b|歌ってみた|弾いてみた|ringtone|white\s*noise)/i;
+
+const ZINE_CARDS = [
+  {
+    kicker: "GEAR & RECORDING // 01",
+    title: "Fender Rhodes の『鐘のような倍音』はどう生まれる？",
+    body: "鍵盤を押すと内部の金属棒（タイン）をハンマーが叩き、その振動をエレキギターと同じ磁気ピックアップで拾います。弱く弾けば温かく丸い音、強く叩くと歪み混じりの鈴のような倍音が立ち、ネオソウルやシティポップの夜気を作ります。",
+    query: "Tom Misch"
+  },
+  {
+    kicker: "DRUM & RHYTHM // 02",
+    title: "キックとベースが『語り合う』4つ打ちの秘密",
+    body: "踊れるのに聴き疲れしないトラックは、バスドラム（低い芯）とベースラインが同じ瞬間にぶつからず、16分音符単位で隙間を譲り合っています。サカナクションやUKジャズの気持ちよさは、この『鳴っていない隙間』の設計にあります。",
+    query: "サカナクション"
+  },
+  {
+    kicker: "STUDIO TECHNIQUE // 03",
+    title: "部屋の鳴りを録る『ルームマイク』と生音インディー",
+    body: "toeや羊文学のようなバンドサウンドが立体的に聴こえるのは、楽器の目の前に立てるマイクだけでなく、数メートル離れた位置に『部屋の反響音』を拾うルームマイクを混ぜているから。スピーカーの奥に実際の部屋の奥行きが現れます。",
+    query: "toe"
+  },
+  {
+    kicker: "GUITAR TEXTURE // 04",
+    title: "シューゲイザーの『音の壁』はリバーブの順番が逆",
+    body: "通常のギターは『歪み→残響（リバーブ）』の順で繋ぎますが、My Bloody Valentine以降は『残響→歪み』の逆順が多用されます。残響そのものを歪ませることで、輪郭が溶けた雲のような独特の轟音が生まれます。",
+    query: "Slowdive"
+  },
+  {
+    kicker: "BEATMAKING // 05",
+    title: "J Dilla が壊した『クオンタイズ（機械の格子）』",
+    body: "ドラムマシンの拍を正確無比なグリッドに揃えず、スネアを数ミリ秒だけ遅らせたりハイハットをわずかにヨレさせることで、人間が呼吸しているような『酔っ払ったグルーヴ』が生まれ、現代のローファイやネオソウルの基礎になりました。",
+    query: "J Dilla"
+  },
+  {
+    kicker: "ARRANGEMENT // 06",
+    title: "オープンチューニングが変えるギターの和声",
+    body: "アメリカン・フットボールやマスロックでは、標準のチューニングを崩して開放弦だけで美しいコードが鳴るように調律します。これにより普通の押さえ方では届かない透明な響きと、アルペジオの複雑な絡み合いが可能になります。",
+    query: "American Football"
+  },
+  {
+    kicker: "ANALOG WARMTH // 07",
+    title: "テープサチュレーションが『聴き疲れ』を防ぐ理由",
+    body: "デジタル録音は耳に刺さる高域までそのまま記録しますが、磁気テープを通すと微細な倍音が付加されつつ鋭いピークが自然に丸まります。古いシティポップや現代の宅録インディーが長時間聴いても心地よい秘密です。",
+    query: "Lamp"
+  },
+  {
+    kicker: "ORCHESTRATION // 08",
+    title: "劇伴音楽における『ライトモティーフ』の仕掛け",
+    body: "映画やアニメの劇伴では、特定の人物や感情に短い旋律（モティーフ）を割り当て、場面によって楽器編成や調性を変えて再登場させます。同じメロディがピアノ独奏から重厚な弦楽へ変わることで、言葉以上の物語が立ち上がります。",
+    query: "鷺巣詩郎"
+  }
+];
+
+function normStr(s) { return String(s || "").toLowerCase().normalize("NFKC").trim(); }
+function escHtml(s) { return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[m])); }
+
+function classifyBoothTrack(t) {
+  const hay = normStr(`${t.artist} ${t.title} ${t.album || ""} ${t.rawGenre || t.genre || ""} ${(t.tags||[]).join(" ")}`);
+  const artL = normStr(t.artist);
+  let best = "J-INDIE / ALT-ROCK";
+  let bestSc = 0;
+  let energy = 0.56;
+  for (const [sub, cfg] of Object.entries(SUBGENRES)) {
+    let sc = 0;
+    if (cfg.artists.some(a => artL === a || artL.includes(a))) sc += 10;
+    for (const kw of cfg.kw) if (hay.includes(kw)) sc += 3;
+    if (sc > bestSc) { bestSc = sc; best = sub; energy = cfg.energy; }
+  }
+  if (bestSc === 0) {
+    const rg = normStr(t.rawGenre || t.genre || "");
+    if (/jazz|soul|ジャズ/.test(rg)) { best = "JAZZ / NEO-SOUL"; energy = 0.48; }
+    else if (/hip|rap|ヒップホップ/.test(rg)) { best = "ALT-HIPHOP / BEATS"; energy = 0.62; }
+    else if (/electronic|dance|エレクトロ/.test(rg)) { best = "ELECTRONICA / IDM"; energy = 0.52; }
+    else if (/soundtrack|サントラ/.test(rg)) { best = "SOUNDTRACK / SCORE"; energy = 0.45; }
+    else if (/anime|アニメ/.test(rg)) { best = "VOCALOID / NET-POP"; energy = 0.76; }
+    else if (!/[\u3040-\u30ff\u4e00-\u9faf]/.test(t.artist + t.title)) { best = "INDIE ROCK / POST-PUNK"; energy = 0.66; }
+  }
+  let q = LOW_Q_RE.test(hay) ? 12 : (55 + (bestSc >= 10 ? 25 : bestSc * 2) + (t.previewUrl ? 6 : 0));
+  q = Math.max(10, Math.min(98, q));
+  return { subgenre: best, energy, qualityScore: q };
+}
+
+function pickTriviaForTrack(tr) {
+  const g = tr.subgenre || "";
+  if (g.includes("MATH") || g.includes("POST-ROCK")) return ZINE_CARDS[2];
+  if (g.includes("SHOEGAZE")) return ZINE_CARDS[3];
+  if (g.includes("JAZZ") || g.includes("NEO-SOUL")) return ZINE_CARDS[0];
+  if (g.includes("CITY POP")) return ZINE_CARDS[6];
+  if (g.includes("HIPHOP")) return ZINE_CARDS[4];
+  if (g.includes("SOUNDTRACK")) return ZINE_CARDS[7];
+  if (g.includes("J-INDIE")) return ZINE_CARDS[1];
+  return ZINE_CARDS[Math.abs(tr.title.length + tr.artist.length) % ZINE_CARDS.length];
+}
+
+/* =========================================================================
+   2. SAFE AUDIO PLAYER (LOUDNESS NORM + HOOK JUMP + DRAG SEEK)
+   ========================================================================= */
+
+const AUDIO = {
+  el: new Audio(),
+  normOn: true,
+  autoHook: false,
+  current: null,
+  peakSec: 13
+};
+
+function applyBoothVolume(tr, fade = false) {
+  const energy = tr?.energy ?? 0.58;
+  const target = AUDIO.normOn ? Math.max(0.56, Math.min(1.0, 1.06 - energy * 0.48)) : 0.92;
+  if (!fade) { AUDIO.el.volume = target; return; }
+  AUDIO.el.volume = 0.05;
+  const st = performance.now();
+  const step = (ts) => {
+    const p = Math.min(1, (ts - st) / 340);
+    AUDIO.el.volume = Math.min(1, 0.05 + (target - 0.05) * p);
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+/* =========================================================================
+   3. STATE & STORAGE
+   ========================================================================= */
+
+const STATE = {
+  shelf: [],
+  pickedIds: new Set(),
+  selectedId: null,
+  mode: "context",
+  srcFilter: "all",
+  sp: { clientId: "", accessToken: "", refreshToken: "", expiresAt: 0 }
+};
+
+const $ = (id) => document.getElementById(id);
+
+function showToast(msg, ms = 2400) {
+  const el = $("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => { el.style.display = "none"; }, ms);
+}
+
+function saveBoothState() {
+  try {
+    localStorage.setItem("liner_booth_shelf_v2", JSON.stringify(STATE.shelf.slice(0, 180)));
+    localStorage.setItem("liner_booth_picks_v2", JSON.stringify(Array.from(STATE.pickedIds)));
+  } catch (_) {}
+}
+
+function loadBoothState() {
+  try {
+    const s = JSON.parse(localStorage.getItem("liner_booth_shelf_v2") || "[]");
+    if (Array.isArray(s) && s.length) STATE.shelf = s;
+    const p = JSON.parse(localStorage.getItem("liner_booth_picks_v2") || "[]");
+    if (Array.isArray(p)) STATE.pickedIds = new Set(p);
+  } catch (_) {}
+}
+
+function formatTime(sec) {
+  if (!isFinite(sec) || sec < 0) return "00:00";
+  return `${String(Math.floor(sec/60)).padStart(2,"0")}:${String(Math.floor(sec%60)).padStart(2,"0")}`;
+}
+
+/* =========================================================================
+   4. RENDERING SHELF & DETAIL
+   ========================================================================= */
+
+function updateTrayUI() {
+  $("pickCount").textContent = STATE.pickedIds.size;
+  $("shelfStat").textContent = `SHELF: ${STATE.shelf.length}`;
+  $("trayHint").textContent = STATE.pickedIds.size > 0 ? "（DIGSTATIONへ即送出可）" : "";
+}
+
+function renderShelf() {
+  let items = STATE.shelf;
+  if (STATE.srcFilter === "indie") items = items.filter(t => (t.qualityScore || 50) >= 65);
+  else if (STATE.srcFilter === "picked") items = items.filter(t => STATE.pickedIds.has(t.id));
+
+  $("listCount").textContent = `${items.length} ITEMS`;
+  updateTrayUI();
+
+  if (!items.length) {
+    $("shelfList").innerHTML = `<div style="padding:20px 12px;font-size:11.5px;color:var(--ink-soft)">該当するレコードがありません。上の検索欄から棚を掘ってください。</div>`;
+    return;
+  }
+
+  $("shelfList").innerHTML = items.map(t => {
+    const picked = STATE.pickedIds.has(t.id);
+    return `
+      <div class="shelf-item ${STATE.selectedId === t.id ? "active" : ""}" data-id="${escHtml(t.id)}">
+        <img class="shelf-thumb" src="${escHtml(t.cover || "")}" alt="" loading="lazy">
+        <div class="shelf-meta">
+          <div class="shelf-title">${escHtml(t.title)}</div>
+          <div class="shelf-artist">${escHtml(t.artist)}</div>
+          <div class="shelf-sub">
+            <span class="src-tag">${escHtml((t.subgenre || "").split(" / ")[0])}</span>
+            <span>${escHtml(t.year || "----")}</span>
+            <span>Q:${t.qualityScore || 55}</span>
+          </div>
+        </div>
+        <button class="pick-mini ${picked ? "btn-rust" : ""}" data-pick="${escHtml(t.id)}" type="button">${picked ? "★" : "+"}</button>
+      </div>
+    `;
+  }).join("");
+
+  $("shelfList").querySelectorAll(".shelf-item").forEach(row => {
+    row.onclick = (e) => {
+      if (e.target.closest("[data-pick]")) return;
+      selectTrack(row.dataset.id);
+    };
+  });
+  $("shelfList").querySelectorAll("[data-pick]").forEach(btn => {
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      togglePick(btn.dataset.pick);
+    };
+  });
+}
+
+function togglePick(id) {
+  if (STATE.pickedIds.has(id)) {
+    STATE.pickedIds.delete(id);
+    showToast("トレイのPICKを解除しました", 1500);
+  } else {
+    STATE.pickedIds.add(id);
+    showToast("トレイにPICKしました", 1500);
+  }
+  saveBoothState();
+  renderShelf();
+  if (STATE.selectedId === id) {
+    const b = $("btnDetailPick");
+    if (b) {
+      const p = STATE.pickedIds.has(id);
+      b.textContent = p ? "★ PICK済み（解除）" : "+ トレイにピック";
+      b.className = p ? "btn-sage" : "btn-rust";
+    }
+  }
+}
+
+async function selectTrack(id) {
+  const tr = STATE.shelf.find(t => t.id === id);
+  if (!tr) return;
+  STATE.selectedId = id;
+  AUDIO.current = tr;
+  AUDIO.el.pause();
+  renderShelf();
+
+  const idx = STATE.shelf.findIndex(t => t.id === id) + 1;
+  const picked = STATE.pickedIds.has(id);
+  const trivia = pickTriviaForTrack(tr);
+  const qEnc = encodeURIComponent(`${tr.artist} ${tr.title}`);
+
+  $("detailPanel").innerHTML = `
+    <div class="detail-hero">
+      <div class="sleeve-frame">
+        <img class="detail-cover" id="dCover" alt="">
+      </div>
+      <div>
+        <div class="cat-no">BOOTH NO. ${String(idx).padStart(3,"0")} // ${escHtml(tr.subgenre)} // Q:${tr.qualityScore || 55}</div>
+        <h2 class="detail-title">${escHtml(tr.title)}</h2>
+        <div class="detail-artist">${escHtml(tr.artist)}</div>
+        <div class="detail-album">${escHtml(tr.album || "Single")} (${escHtml(tr.year || "----")})<br>ROUTE: ${escHtml(tr.route || "-")}</div>
+        <div class="hero-btns">
+          <button id="btnDetailPick" class="${picked ? "btn-sage" : "btn-rust"}" type="button">${picked ? "★ PICK済み（解除）" : "+ トレイにピック"}</button>
+          <button id="btnDigThis" type="button">この文脈を芋づる掘り</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="listen-strip">
+      <div class="listen-row">
+        <button id="bPlayBtn" class="btn-sage" style="min-width:74px" type="button">▶ 試聴</button>
+        <div class="seek-wrap" id="bSeekWrap">
+          <div class="seek-bar">
+            <div class="seek-fill" id="bSeekFill"></div>
+            <div class="seek-peak" id="bSeekPeak"></div>
+          </div>
+        </div>
+        <span class="mono" style="font-size:10px;color:var(--ink-soft);min-width:64px;text-align:right" id="bTimeTxt">00:00/00:30</span>
+      </div>
+      <div class="listen-sub-row">
+        <div style="display:flex;gap:4px;flex-wrap:wrap">
+          <button class="mini-ctrl" data-bjump="0" type="button">0s</button>
+          <button class="mini-ctrl" data-bjump="8" type="button">8s</button>
+          <button class="mini-ctrl" data-bjump="13" type="button">サビ</button>
+          <button class="mini-ctrl ${AUDIO.autoHook ? "rust-on" : ""}" id="bAutoHook" type="button">自動サビ: ${AUDIO.autoHook ? "ON" : "OFF"}</button>
+          <button class="mini-ctrl ${AUDIO.normOn ? "on" : ""}" id="bNormBtn" type="button">音圧整え: ${AUDIO.normOn ? "ON" : "OFF"}</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="staff-pop">
+      <div class="staff-pop-head">
+        <span>STAFF POP // 試聴ブース案内</span>
+        <span>${escHtml(tr.subgenre)}</span>
+      </div>
+      <div class="staff-pop-body" id="dWikiBody">Wikipediaから音楽性・背景を読み込み中...</div>
+    </div>
+
+    <div class="trivia-card">
+      <div class="trivia-kicker">${escHtml(trivia.kicker)}</div>
+      <div class="trivia-title">${escHtml(trivia.title)}</div>
+      <div class="trivia-body">${escHtml(trivia.body)}</div>
+    </div>
+
+    <div class="liner-grid">
+      <div class="liner-box">
+        <h4>MEMBERS &amp; RECORDING CREDITS</h4>
+        <div class="liner-text" id="dMbBody">MusicBrainzから取得中...</div>
+        <div class="tag-row" id="dTags"></div>
+      </div>
+      <div class="liner-box">
+        <h4>RECOMMENDED ALBUMS</h4>
+        <div class="album-row" id="dAlbums"><span class="mono" style="font-size:10px;color:var(--ink-faint)">読込中...</span></div>
+      </div>
+    </div>
+
+    <div class="ext-row">
+      <a class="btn-link" href="https://open.spotify.com/search/${qEnc}" target="_blank" rel="noopener">SPOTIFY ↗</a>
+      <a class="btn-link" href="https://www.youtube.com/results?search_query=${qEnc}" target="_blank" rel="noopener">YOUTUBE ↗</a>
+      <a class="btn-link" href="https://bandcamp.com/search?q=${encodeURIComponent(tr.artist)}" target="_blank" rel="noopener">BANDCAMP ↗</a>
+    </div>
+  `;
+
+  // Clean artwork load without afterimage
+  const img = $("dCover");
+  if (tr.cover) {
+    img.onload = () => img.classList.add("ready");
+    img.src = tr.cover;
+  }
+
+  $("btnDetailPick").onclick = () => togglePick(tr.id);
+  $("btnDigThis").onclick = () => {
+    $("qInput").value = tr.artist;
+    STATE.mode = "context";
+    syncModePills();
+    digFromDesk();
+  };
+
+  // Wire booth audio player
+  AUDIO.el.src = tr.previewUrl || "";
+  AUDIO.peakSec = 13;
+  $("bSeekPeak").style.left = "43%";
+  $("bSeekPeak").style.display = "block";
+
+  const playFrom = (sec) => {
+    if (!tr.previewUrl) { showToast("この曲は試聴音源がありません"); return; }
+    const dur = isFinite(AUDIO.el.duration) && AUDIO.el.duration > 0 ? AUDIO.el.duration : 30;
+    try { AUDIO.el.currentTime = Math.max(0, Math.min(dur - 0.5, sec)); } catch (_) {}
+    applyBoothVolume(tr, true);
+    AUDIO.el.play().catch(() => {});
+  };
+
+  $("bPlayBtn").onclick = () => {
+    if (!tr.previewUrl) { showToast("試聴音源がありません"); return; }
+    if (AUDIO.el.paused) {
+      if (AUDIO.autoHook && AUDIO.el.currentTime < 1) playFrom(AUDIO.peakSec);
+      else { applyBoothVolume(tr, true); AUDIO.el.play().catch(() => {}); }
+    } else {
+      AUDIO.el.pause();
+    }
+  };
+
+  $("detailPanel").querySelectorAll("[data-bjump]").forEach(btn => {
+    btn.onclick = () => playFrom(Number(btn.dataset.bjump));
+  });
+
+  $("bAutoHook").onclick = () => {
+    AUDIO.autoHook = !AUDIO.autoHook;
+    $("bAutoHook").textContent = `自動サビ: ${AUDIO.autoHook ? "ON" : "OFF"}`;
+    $("bAutoHook").classList.toggle("rust-on", AUDIO.autoHook);
+  };
+
+  $("bNormBtn").onclick = () => {
+    AUDIO.normOn = !AUDIO.normOn;
+    applyBoothVolume(tr, false);
+    $("bNormBtn").textContent = `音圧整え: ${AUDIO.normOn ? "ON" : "OFF"}`;
+    $("bNormBtn").classList.toggle("on", AUDIO.normOn);
+  };
+
+  // Drag seek
+  const sw = $("bSeekWrap");
+  let dragging = false;
+  const doSeek = (cx) => {
+    const r = sw.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (cx - r.left) / r.width));
+    const dur = isFinite(AUDIO.el.duration) && AUDIO.el.duration > 0 ? AUDIO.el.duration : 30;
+    try { AUDIO.el.currentTime = ratio * dur; } catch (_) {}
+  };
+  sw.addEventListener("pointerdown", (e) => { dragging = true; sw.setPointerCapture(e.pointerId); doSeek(e.clientX); });
+  sw.addEventListener("pointermove", (e) => { if (dragging) doSeek(e.clientX); });
+  sw.addEventListener("pointerup", () => { dragging = false; });
+
+  // Fetch Wikipedia, MusicBrainz, Albums
+  fetchWiki(tr.artist).then(w => {
+    if (STATE.selectedId !== id) return;
+    $("dWikiBody").textContent = w || `「${tr.route || tr.artist}」の文脈から棚に並べられた1枚。${tr.subgenre} の質感に注目して試聴してみてください。`;
+  });
+
+  fetchMB(tr.artist).then(mb => {
+    if (STATE.selectedId !== id) return;
+    $("dMbBody").textContent = mb.text || "MusicBrainzに詳細クレジットの登録はありませんでした。";
+    const tags = Array.from(new Set([...(mb.tags || []), ...(tr.tags || [])])).slice(0, 8);
+    $("dTags").innerHTML = tags.map(t => `<span class="tag-chip" data-tq="${escHtml(t)}">#${escHtml(t)}</span>`).join("");
+    $("dTags").querySelectorAll("[data-tq]").forEach(c => {
+      c.onclick = () => { $("qInput").value = c.dataset.tq; digFromDesk(); };
+    });
+  });
+
+  fetchAlbums(tr.artist).then(albs => {
+    if (STATE.selectedId !== id) return;
+    $("dAlbums").innerHTML = albs.length ? albs.map(a => `
+      <div class="alb-item" data-aq="${escHtml(`${a.artistName} ${a.collectionName}`)}">
+        <img src="${escHtml(a.artworkUrl100 || "")}" alt="">
+        <div class="alb-title">${escHtml(a.collectionName)}</div>
+        <div class="alb-yr">${escHtml((a.releaseDate || "").slice(0, 4))}</div>
+      </div>
+    `).join("") : `<span class="mono" style="font-size:10px;color:var(--ink-faint)">関連盤なし</span>`;
+    $("dAlbums").querySelectorAll("[data-aq]").forEach(el => {
+      el.onclick = () => { $("qInput").value = el.dataset.aq; STATE.mode = "artist"; syncModePills(); digFromDesk(); };
+    });
+  });
+}
+
+AUDIO.el.addEventListener("timeupdate", () => {
+  const f = $("bSeekFill"), tt = $("bTimeTxt");
+  if (!f || !tt) return;
+  const dur = AUDIO.el.duration || 30;
+  f.style.width = `${Math.min(100, (AUDIO.el.currentTime / dur) * 100)}%`;
+  tt.textContent = `${formatTime(AUDIO.el.currentTime)}/${formatTime(dur)}`;
+});
+AUDIO.el.addEventListener("play", () => { const b = $("bPlayBtn"); if (b) b.textContent = "❚❚ 停止"; });
+AUDIO.el.addEventListener("pause", () => { const b = $("bPlayBtn"); if (b) b.textContent = "▶ 試聴"; });
+
+/* =========================================================================
+   5. EXTERNAL DATA & CONTEXT DIGGING
+   ========================================================================= */
+
+async function fetchWiki(artist) {
+  for (const lang of ["ja", "en"]) {
+    try {
+      const r = await fetch(`https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(artist + (lang==="ja"?" 音楽":" musician"))}&srlimit=1&format=json&origin=*`);
+      const d = await r.json();
+      const t = d?.query?.search?.[0]?.title;
+      if (!t) continue;
+      const sr = await fetch(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(t)}`);
+      if (!sr.ok) continue;
+      const s = await sr.json();
+      if (s.extract && s.extract.length > 35) return s.extract;
+    } catch (_) {}
+  }
+  return null;
+}
+
+async function fetchMB(artist) {
+  try {
+    const r = await fetch(`https://musicbrainz.org/ws/2/artist/?query=artist:${encodeURIComponent(artist)}&limit=1&fmt=json`);
+    const d = await r.json();
+    const hit = d.artists?.[0];
+    if (!hit) return { text: "", tags: [] };
+    const dr = await fetch(`https://musicbrainz.org/ws/2/artist/${hit.id}?inc=artist-rels+tags&fmt=json`);
+    const det = await dr.json();
+    const lines = [];
+    if (det.area?.name) lines.push(`拠点: ${det.area.name} / ${det["life-span"]?.begin || "?"}〜`);
+    const mems = (det.relations || []).filter(x => x.type === "member of band" && x.artist?.name).slice(0, 7)
+      .map(x => x.attributes?.length ? `${x.artist.name} (${x.attributes.join("/")})` : x.artist.name);
+    if (mems.length) lines.push(`メンバー: ${mems.join(", ")}`);
+    const tags = (det.tags || []).sort((a,b)=>b.count-a.count).slice(0, 6).map(x => x.name);
+    return { text: lines.join("\n"), tags };
+  } catch (_) { return { text: "", tags: [] }; }
+}
+
+async function fetchAlbums(artist) {
+  try {
+    const r = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(artist)}&media=music&entity=album&country=JP&limit=8`);
+    const d = await r.json();
+    return d.results || [];
+  } catch (_) { return []; }
+}
+
+async function fetchWikiLinks(keyword) {
+  const out = [];
+  for (const lang of ["ja", "en"]) {
+    try {
+      const r = await fetch(`https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(keyword)}&srlimit=1&format=json&origin=*`);
+      const d = await r.json();
+      const title = d?.query?.search?.[0]?.title;
+      if (!title) continue;
+      const lr = await fetch(`https://${lang}.wikipedia.org/w/api.php?action=query&prop=links&titles=${encodeURIComponent(title)}&pllimit=45&format=json&origin=*`);
+      const ld = await lr.json();
+      const page = Object.values(ld?.query?.pages || {})[0];
+      const links = (page?.links || []).map(x => x.title).filter(t => t.length >= 2 && t.length <= 26 && !/(一覧|Category|Wikipedia|日本|東京|アルバム|シングル|年|月|日)/.test(t));
+      out.push(...links.slice(0, 10));
+      if (out.length >= 6) break;
+    } catch (_) {}
+  }
+  return Array.from(new Set(out));
+}
+
+async function searchItunes(term, limit = 20) {
+  try {
+    const r = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=music&entity=song&country=JP&limit=${limit}`);
+    const d = await r.json();
+    return d.results || [];
+  } catch (_) { return []; }
+}
+
+function makeBoothTrack(raw, route) {
+  const title = raw.title || raw.trackName || "";
+  const artist = raw.artist || raw.artistName || "";
+  if (!title || !artist) return null;
+  const base = {
+    id: raw.id || `${normStr(artist)}::${normStr(title)}`,
+    title,
+    artist,
+    album: raw.album || raw.collectionName || "",
+    cover: (raw.cover || raw.artworkUrl100 || "").replace("100x100bb", "600x600bb"),
+    previewUrl: raw.previewUrl || raw.preview || "",
+    rawGenre: raw.rawGenre || raw.primaryGenreName || raw.genre || "",
+    year: raw.year || (raw.releaseDate ? String(raw.releaseDate).slice(0, 4) : ""),
+    durationSec: raw.durationSec || (raw.trackTimeMillis ? Math.round(raw.trackTimeMillis / 1000) : 0),
+    route: raw.route || route || "LINER BOOTH",
+    tags: Array.isArray(raw.tags) ? raw.tags : []
+  };
+  const cls = classifyBoothTrack(base);
+  return { ...base, ...cls, genre: cls.subgenre };
+}
+
+async function digFromDesk() {
+  const kw = $("qInput").value.trim();
+  const limit = Number($("qCount").value) || 45;
+  if (!kw && STATE.mode !== "indie") {
+    showToast("キーワードを入力してください");
+    return;
+  }
+
+  $("btnDig").disabled = true;
+  $("statusTxt").textContent = `DIGGING // 「${kw || "良質インディー厳選"}」の文脈を探索中...`;
+
+  try {
+    let queries = [];
+    if (STATE.mode === "indie") {
+      const seeds = kw ? [kw] : [...QUALITY_INDIE_SEEDS].sort(() => Math.random() - 0.5).slice(0, 7);
+      queries = seeds.map(s => ({ q: s, r: `良質インディー厳選: ${s}` }));
+    } else if (STATE.mode === "artist") {
+      queries.push({ q: kw, r: `アーティスト深掘り: ${kw}` });
+    } else if (STATE.mode === "ost") {
+      queries.push({ q: `${kw} soundtrack`, r: `劇伴掘り: ${kw}` });
+      queries.push({ q: kw, r: `作品文脈: ${kw}` });
+      const links = await fetchWikiLinks(kw);
+      for (const l of links.slice(0, 6)) queries.push({ q: l, r: `作品周辺(${kw}) → ${l}` });
+    } else {
+      queries.push({ q: kw, r: `検索起点: ${kw}` });
+      const kwL = normStr(kw);
+      for (const [sub, cfg] of Object.entries(SUBGENRES)) {
+        if (cfg.artists.some(a => kwL.includes(a) || a === kwL) || cfg.kw.some(k => kwL.includes(k))) {
+          const peers = cfg.artists.filter(a => a !== kwL).sort(() => Math.random() - 0.5).slice(0, 4);
+          for (const p of peers) queries.push({ q: p, r: `文脈連鎖(${sub.split(" / ")[0]}) → ${p}` });
+          break;
+        }
+      }
+      const links = await fetchWikiLinks(kw);
+      for (const l of links.slice(0, 6)) queries.push({ q: l, r: `芋づる(${kw}) → ${l}` });
+    }
+
+    const seen = new Set();
+    const out = [];
+    const perCap = Math.max(6, Math.ceil(limit / Math.max(2, queries.length)) + 2);
+
+    for (const item of queries) {
+      if (out.length >= limit) break;
+      const rows = await searchItunes(item.q, 20);
+      let cnt = 0;
+      for (const rs of rows) {
+        if (out.length >= limit || cnt >= perCap) break;
+        const tr = makeBoothTrack(rs, item.r);
+        if (!tr || !tr.previewUrl || seen.has(tr.id)) continue;
+        if (LOW_Q_RE.test(`${tr.title} ${tr.artist} ${tr.album}`)) continue;
+        seen.add(tr.id);
+        out.push(tr);
+        cnt++;
+      }
+    }
+
+    if (out.length) {
+      STATE.shelf = out;
+      saveBoothState();
+      renderShelf();
+      selectTrack(out[0].id);
+      $("statusTxt").textContent = `DONE // 「${kw || "良質インディー"}」から ${out.length}枚を棚に並べました。`;
+    } else {
+      $("statusTxt").textContent = `NOT FOUND // 該当曲が見つかりませんでした。別のワードをお試しください。`;
+    }
+  } finally {
+    $("btnDig").disabled = false;
+  }
+}
+
+/* =========================================================================
+   6. SPOTIFY PKCE (CLEAN AUTH + RECOMMEND + PLAYLIST CREATE)
+   ========================================================================= */
+
+const SP_SCOPES = "playlist-read-private playlist-read-collaborative playlist-modify-public playlist-modify-private";
+
+function getRedirectUri() { return window.location.origin + window.location.pathname; }
+
+function loadSp() {
+  STATE.sp.clientId = localStorage.getItem("booth_sp_cid") || localStorage.getItem("dig_sp_client_id") || "";
+  STATE.sp.accessToken = localStorage.getItem("booth_sp_tok") || "";
+  STATE.sp.refreshToken = localStorage.getItem("booth_sp_ref") || "";
+  STATE.sp.expiresAt = Number(localStorage.getItem("booth_sp_exp") || 0);
+  updateSpUI();
+}
+function saveSp() {
+  localStorage.setItem("booth_sp_cid", STATE.sp.clientId);
+  localStorage.setItem("booth_sp_tok", STATE.sp.accessToken);
+  localStorage.setItem("booth_sp_ref", STATE.sp.refreshToken);
+  localStorage.setItem("booth_sp_exp", String(STATE.sp.expiresAt));
+  updateSpUI();
+}
+function updateSpUI() {
+  const on = !!(STATE.sp.accessToken && Date.now() < STATE.sp.expiresAt);
+  $("btnOpenSp").textContent = on ? "SP: ON" : "SP: OFF";
+  $("btnOpenSp").className = on ? "btn-sage" : "btn-rust";
+  $("spStatusTxt").textContent = on ? "接続済み（プレイリスト読込・作成が可能）" : "未接続";
+}
+
+async function sha256B64(s) {
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return btoa(String.fromCharCode(...new Uint8Array(d))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function randStr(n = 64) {
+  const c = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~";
+  return Array.from(crypto.getRandomValues(new Uint8Array(n)), x => c[x % c.length]).join("");
+}
+
+async function startSpAuth() {
+  const cid = $("spClientId").value.trim();
+  if (!cid) { showToast("Client ID を入力してください"); return; }
+  STATE.sp.clientId = cid; saveSp();
+  const ver = randStr(64);
+  localStorage.setItem("booth_sp_ver", ver);
+  const ch = await sha256B64(ver);
+  const p = new URLSearchParams({
+    client_id: cid, response_type: "code", redirect_uri: getRedirectUri(),
+    code_challenge_method: "S256", code_challenge: ch, scope: SP_SCOPES
+  });
+  window.location.href = `https://accounts.spotify.com/authorize?${p.toString()}`;
+}
+
+async function handleSpCallback() {
+  const code = new URLSearchParams(window.location.search).get("code");
+  if (!code) return;
+  const ver = localStorage.getItem("booth_sp_ver");
+  if (!ver || !STATE.sp.clientId) return;
+  try {
+    const r = await fetch("https://accounts.spotify.com/api/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        client_id: STATE.sp.clientId, grant_type: "authorization_code",
+        code, redirect_uri: getRedirectUri(), code_verifier: ver
+      })
+    });
+    const d = await r.json();
+    if (d.access_token) {
+      STATE.sp.accessToken = d.access_token;
+      STATE.sp.refreshToken = d.refresh_token || "";
+      STATE.sp.expiresAt = Date.now() + (d.expires_in || 3600) * 1000 - 30000;
+      saveSp();
+      window.history.replaceState({}, document.title, window.location.pathname);
+      showToast("Spotifyと接続しました！");
+    }
+  } catch (_) { showToast("Spotify認証エラー"); }
+}
+
+async function ensureToken() {
+  if (!STATE.sp.accessToken) return null;
+  if (Date.now() < STATE.sp.expiresAt) return STATE.sp.accessToken;
+  if (!STATE.sp.refreshToken || !STATE.sp.clientId) return null;
+  const r = await fetch("https://accounts.spotify.com/api/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      client_id: STATE.sp.clientId, grant_type: "refresh_token", refresh_token: STATE.sp.refreshToken
+    })
+  });
+  const d = await r.json();
+  if (d.access_token) {
+    STATE.sp.accessToken = d.access_token;
+    STATE.sp.expiresAt = Date.now() + (d.expires_in || 3600) * 1000 - 30000;
+    saveSp();
+    return d.access_token;
+  }
+  return null;
+}
+
+async function fetchSpPlaylists() {
+  const tok = await ensureToken();
+  if (!tok) { showToast("先に右上のSPボタンから接続してください"); return; }
+  $("spPlaylistArea").innerHTML = `<div class="mono" style="font-size:10.5px">取得中...</div>`;
+  const r = await fetch("https://api.spotify.com/v1/me/playlists?limit=30", { headers: { Authorization: `Bearer ${tok}` } });
+  if (!r.ok) { $("spPlaylistArea").innerHTML = `<div class="mono" style="color:var(--rust)">取得失敗 (${r.status})。一度切断して再接続してください。</div>`; return; }
+  const d = await r.json();
+  const list = d.items || [];
+  $("spPlaylistArea").innerHTML = list.map(pl => `
+    <div class="sp-pl-item">
+      <div style="min-width:0;flex:1">
+        <div style="font-weight:700;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(pl.name)}</div>
+        <div class="mono" style="font-size:9.5px;color:var(--ink-faint)">${pl.tracks?.total || 0} tracks</div>
+      </div>
+      <button class="btn-rust" data-recpl="${escHtml(pl.id)}" type="button">次の一手を推薦</button>
+    </div>
+  `).join("");
+  $("spPlaylistArea").querySelectorAll("[data-recpl]").forEach(btn => {
+    btn.onclick = () => recommendFromPlaylist(btn.dataset.recpl);
+  });
+}
+
+async function recommendFromPlaylist(plId) {
+  const tok = await ensureToken();
+  if (!tok) return;
+  $("statusTxt").textContent = "ANALYZING // プレイリストから文脈を解析中...";
+  const r = await fetch(`https://api.spotify.com/v1/playlists/${plId}/tracks?limit=40`, { headers: { Authorization: `Bearer ${tok}` } });
+  const d = await r.json();
+  const items = (d.items || []).map(x => x.track).filter(Boolean);
+  const existingTitles = new Set(items.map(t => normStr(t.name)));
+  const artists = Array.from(new Set(items.map(t => t.artists?.[0]?.name).filter(Boolean))).slice(0, 6);
+
+  const out = [];
+  const seen = new Set();
+  for (const a of artists) {
+    const links = await fetchWikiLinks(a);
+    const targets = [a, ...links.slice(0, 2)];
+    for (const q of targets) {
+      const songs = await searchItunes(q, 12);
+      for (const s of songs) {
+        if (existingTitles.has(normStr(s.trackName))) continue;
+        const tr = makeBoothTrack(s, `Spotify推薦(${a}) → ${q}`);
+        if (!tr || !tr.previewUrl || seen.has(tr.id) || LOW_Q_RE.test(`${tr.title} ${tr.artist}`)) continue;
+        seen.add(tr.id); out.push(tr);
+        if (out.length >= 45) break;
+      }
+      if (out.length >= 45) break;
+    }
+  }
+  if (out.length) {
+    STATE.shelf = out; saveBoothState(); renderShelf(); selectTrack(out[0].id);
+    $("statusTxt").textContent = `DONE // 未収録の次の一手 ${out.length}枚を推薦しました。`;
+  } else {
+    showToast("推薦曲が見つかりませんでした");
+  }
+}
+
+async function createSpPlaylistFromPicks() {
+  const tok = await ensureToken();
+  if (!tok) { showToast("先に右上のSPボタンから接続してください"); return; }
+  const picked = STATE.shelf.filter(t => STATE.pickedIds.has(t.id));
+  if (!picked.length) { showToast("まず曲をPICKしてください"); return; }
+  showToast(`Spotifyに${picked.length}曲のプレイリストを作成中...`, 3500);
+  const me = await (await fetch("https://api.spotify.com/v1/me", { headers: { Authorization: `Bearer ${tok}` } })).json();
+  const pl = await (await fetch(`https://api.spotify.com/v1/users/${me.id}/playlists`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${tok}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ name: `LINER BOOTH (${new Date().toISOString().slice(0,10)})`, public: false })
+  })).json();
+  const uris = [];
+  for (const tr of picked.slice(0, 50)) {
+    const sr = await fetch(`https://api.spotify.com/v1/search?q=${encodeURIComponent(`${tr.artist} ${tr.title}`)}&type=track&limit=1`, { headers: { Authorization: `Bearer ${tok}` } });
+    const sd = await sr.json();
+    const u = sd?.tracks?.items?.[0]?.uri;
+    if (u) uris.push(u);
+  }
+  if (uris.length) {
+    await fetch(`https://api.spotify.com/v1/playlists/${pl.id}/tracks`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${tok}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ uris })
+    });
+  }
+  showToast(`作成完了: ${pl.name} (${uris.length}曲)`);
+}
+
+/* =========================================================================
+   7. ZINE, DIGSTATION BRIDGE, JSON I/O & EVENTS
+   ========================================================================= */
+
+function renderZine() {
+  const cards = [...ZINE_CARDS].sort(() => Math.random() - 0.5).slice(0, 4);
+  $("zineGrid").innerHTML = cards.map(c => `
+    <div style="border:1px solid var(--rule-dark);background:var(--paper);padding:11px;display:flex;flex-direction:column;justify-content:space-between;gap:8px">
+      <div>
+        <div class="trivia-kicker">${escHtml(c.kicker)}</div>
+        <div class="trivia-title">${escHtml(c.title)}</div>
+        <div class="trivia-body">${escHtml(c.body)}</div>
+      </div>
+      <button class="btn-rust" data-zq="${escHtml(c.query)}" type="button">「${escHtml(c.query)}」から棚を掘る →</button>
+    </div>
+  `).join("");
+  $("zineGrid").querySelectorAll("[data-zq]").forEach(btn => {
+    btn.onclick = () => {
+      switchTab("keyword");
+      $("qInput").value = btn.dataset.zq;
+      digFromDesk();
+    };
+  });
+}
+
+function switchTab(tab) {
+  $("deskTabs").querySelectorAll(".desk-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  $("tabKeyword").classList.toggle("is-hidden", tab !== "keyword");
+  $("tabSpotify").classList.toggle("is-hidden", tab !== "spotify");
+  $("tabZine").classList.toggle("is-hidden", tab !== "zine");
+}
+
+function syncModePills() {
+  $("modePills").querySelectorAll(".pill").forEach(p => p.classList.toggle("active", p.dataset.mode === STATE.mode));
+}
+
+function pushToDigstation() {
+  const picked = STATE.shelf.filter(t => STATE.pickedIds.has(t.id));
+  const payload = picked.length ? picked : STATE.shelf;
+  if (!payload.length) { showToast("送る曲がありません"); return; }
+  localStorage.setItem("digstation_booth_inbox", JSON.stringify(payload));
+  showToast(`${payload.length}曲をDIGSTATIONへ送りました！移動します...`);
+  setTimeout(() => { window.location.href = "./index.html"; }, 650);
+}
+
+function downloadJson(name, data) {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+
+function loadJsonPayload(text) {
+  try {
+    const parsed = JSON.parse(text);
+    const arr = Array.isArray(parsed) ? parsed : (parsed.tracks || parsed.shelf || parsed.items || []);
+    const out = arr.map(r => makeBoothTrack(r, "JSON読込")).filter(Boolean);
+    if (!out.length) { showToast("有効な曲データがありません"); return; }
+    STATE.shelf = out;
+    saveBoothState();
+    renderShelf();
+    selectTrack(out[0].id);
+    $("importModal").classList.remove("open");
+    showToast(`${out.length}枚を棚に並べました`);
+  } catch (_) { showToast("JSONの解析に失敗しました"); }
+}
+
+function wireEvents() {
+  document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => $(b.dataset.close).classList.remove("open"));
+  document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", (e) => { if (e.target === m) m.classList.remove("open"); }));
+
+  $("deskTabs").querySelectorAll(".desk-tab").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+  $("modePills").querySelectorAll(".pill").forEach(p => p.onclick = () => { STATE.mode = p.dataset.mode; syncModePills(); });
+  $("srcFilterBar").querySelectorAll(".filter-chip").forEach(c => c.onclick = () => {
+    STATE.srcFilter = c.dataset.src;
+    $("srcFilterBar").querySelectorAll(".filter-chip").forEach(x => x.classList.toggle("active", x === c));
+    renderShelf();
+  });
+
+  $("btnDig").onclick = () => digFromDesk();
+  $("qInput").addEventListener("keydown", (e) => { if (e.key === "Enter") digFromDesk(); });
+  $("btnShuffleZine").onclick = () => renderZine();
+
+  // Tray collapsible drawer
+  $("btnToggleTray").onclick = () => {
+    const bar = $("trayBar");
+    const open = bar.classList.toggle("expanded");
+    $("btnToggleTray").textContent = open ? "閉じる ▼" : "メニュー ▲";
+  };
+  $("btnPushQuick").onclick = () => pushToDigstation();
+  $("btnExportPicked").onclick = () => {
+    const p = STATE.shelf.filter(t => STATE.pickedIds.has(t.id));
+    if (!p.length) { showToast("PICKされた曲がありません"); return; }
+    downloadJson(`booth_picked_${new Date().toISOString().slice(0,10)}.json`, { tracks: p });
+  };
+  $("btnExportAll").onclick = () => {
+    if (!STATE.shelf.length) { showToast("棚が空です"); return; }
+    downloadJson(`booth_shelf_${new Date().toISOString().slice(0,10)}.json`, { tracks: STATE.shelf });
+  };
+  $("btnCreateSpPl").onclick = () => createSpPlaylistFromPicks();
+  $("btnClearPicked").onclick = () => { STATE.pickedIds.clear(); saveBoothState(); renderShelf(); showToast("PICKをすべて解除しました"); };
+
+  // Import modal
+  $("btnOpenImport").onclick = () => $("importModal").classList.add("open");
+  $("btnSelectFile").onclick = () => $("fileInput").click();
+  $("fileInput").onchange = (e) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => loadJsonPayload(String(r.result || ""));
+    r.readAsText(f);
+    e.target.value = "";
+  };
+  $("btnLoadRepoJson").onclick = async () => {
+    try {
+      const r = await fetch("./booth_shelf.json");
+      if (!r.ok) { showToast("./booth_shelf.json が見つかりません"); return; }
+      loadJsonPayload(await r.text());
+    } catch (_) { showToast("読込エラー"); }
+  };
+  $("btnLoadPaste").onclick = () => loadJsonPayload($("pasteJson").value);
+
+  // Spotify modal
+  $("btnOpenSp").onclick = () => {
+    $("spRedirectUri").value = getRedirectUri();
+    $("spClientId").value = STATE.sp.clientId;
+    $("spModal").classList.add("open");
+  };
+  $("btnCopyRedirect").onclick = () => { navigator.clipboard?.writeText($("spRedirectUri").value); showToast("コピーしました"); };
+  $("btnSpConnect").onclick = () => startSpAuth();
+  $("btnSpDisconnect").onclick = () => { STATE.sp.accessToken = ""; STATE.sp.refreshToken = ""; STATE.sp.expiresAt = 0; saveSp(); showToast("切断しました"); };
+  $("btnFetchPlaylists").onclick = () => fetchSpPlaylists();
+}
+
+async function init() {
+  loadSp();
+  loadBoothState();
+  wireEvents();
+  renderZine();
+  await handleSpCallback();
+
+  // If navigated from DIGSTATION with ?q=Artist, auto-fill and dig!
+  const qParam = new URLSearchParams(window.location.search).get("q");
+  if (qParam) {
+    $("qInput").value = qParam;
+    renderShelf();
+    digFromDesk();
+  } else if (STATE.shelf.length) {
+    renderShelf();
+    selectTrack(STATE.shelf[0].id);
+  }
+}
+
+init();
+})();
+</script>
+</body>
+</html>
