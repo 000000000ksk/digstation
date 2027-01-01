@@ -27,6 +27,7 @@ class MainActivity : AppCompatActivity() {
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private var pendingSpotifyCode: String? = null
     private var lastInsets = intArrayOf(0, 0, 0, 0)
+    private var lastImeBottom = 0
 
     private val startUrl = "https://appassets.androidplatform.net/assets/digstation/index.html"
 
@@ -153,6 +154,7 @@ class MainActivity : AppCompatActivity() {
             val bars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
             val d = resources.displayMetrics.density.coerceAtLeast(1f)
             lastInsets = intArrayOf(
                 (bars.top / d).toInt(),
@@ -160,6 +162,7 @@ class MainActivity : AppCompatActivity() {
                 (bars.left / d).toInt(),
                 (bars.right / d).toInt()
             )
+            lastImeBottom = (ime.bottom / d).toInt().coerceAtLeast(0)
             pushSafeInsetsToJs()
             insets
         }
@@ -223,9 +226,13 @@ class MainActivity : AppCompatActivity() {
         val b = lastInsets[1]
         val l = lastInsets[2]
         val r = lastInsets[3]
+        val imeB = lastImeBottom
+        val imeOn = if (imeB > 40) "true" else "false"
         webView.post {
             webView.evaluateJavascript(
-                "if(window.digApplySafeInsets){window.digApplySafeInsets($t,$b,$l,$r);}",
+                "if(window.digApplySafeInsets){window.digApplySafeInsets($t,$b,$l,$r);}" +
+                "document.documentElement.style.setProperty('--ime-bottom','${imeB}px');" +
+                "document.documentElement.classList.toggle('ime-open',$imeOn);",
                 null
             )
         }

@@ -3012,3 +3012,15 @@ select option {
   color: var(--yellow, #F0C419);
   word-break: break-word;
 }
+/* === v2.2.2: Keep Modals / Popups Above Software Keyboard (IME) === */
+.modal {
+  padding-top: calc(var(--safe-top, 0px) + 12px);
+  padding-bottom: calc(max(var(--safe-bottom, 0px), var(--ime-bottom, 0px)) + 12px);
+  transition: padding-bottom 140ms ease;
+}
+html.ime-open .modal.open {
+  align-items: flex-end;
+}
+.modal-box, .m-box {
+  max-height: calc(100dvh - var(--safe-top, 0px) - max(var(--safe-bottom, 0px), var(--ime-bottom, 0px)) - 24px);
+}

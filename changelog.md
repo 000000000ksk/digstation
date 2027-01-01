@@ -1,3 +1,8 @@
+## v2.2.2 (2027-01-01) — モーダル・ポップアップのキーボード上配置（IME回避）
+- **Android IME インセット連携（`MainActivity.kt`）**: `WindowInsetsCompat.Type.ime()` からソフトキーボードの高さを取得し、WebView へ CSS 変数 `--ime-bottom` と `html.ime-open` クラスをリアルタイム通知。
+- **モーダルをキーボードの上に配置（`02-dig-deck.css` / `03-booth-layout.css`）**: キーボード表示時は `.modal.open` の下余白を `--ime-bottom` 分確保して `align-items: flex-end` でキーボード直上に配置し、`.modal-box` / `.m-box` の最大高さをキーボード上領域へ自動収縮。入力欄フォーカス時の自動スクロール（`scrollIntoView`）も追加。
+- **Android バージョン**: `versionCode = 29`, `versionName = "2.2.2"`。
+
 ## v2.2.1 (2027-01-01) — 全画面ボタン無反応バグ修正・ポップアップ統一・Redirect URI編集対応
 - **無反応だったボタン群を全修正（クラス名不一致の一括解消）**:
   - `AUTO DIG` の5つの探索モードボタン（`良質インディー` / `芋づる連想` / `深掘り` / `劇伴` / `ボカコレ`）のセレクタ不一致（`.mode-card` → `[data-mode]`）を修正。

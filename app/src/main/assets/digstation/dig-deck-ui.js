@@ -3082,3 +3082,25 @@ if (document.readyState === "loading") {
 } else {
   bootDigApp();
 }
+// v2.2.2: Web visualViewport IME fallback & auto-scroll focused modal inputs above keyboard
+(function initImeModalAvoidance() {
+  if (window.visualViewport && !window.DigBridge) {
+    const syncVv = () => {
+      const vv = window.visualViewport;
+      const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+      document.documentElement.style.setProperty("--ime-bottom", kb + "px");
+      document.documentElement.classList.toggle("ime-open", kb > 40);
+    };
+    window.visualViewport.addEventListener("resize", syncVv);
+    window.visualViewport.addEventListener("scroll", syncVv);
+  }
+  document.addEventListener("focusin", (e) => {
+    const el = e.target;
+    if (!el || !el.closest) return;
+    if (el.closest(".modal") && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) {
+      setTimeout(() => {
+        try { el.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (_) {}
+      }, 180);
+    }
+  });
+})();
