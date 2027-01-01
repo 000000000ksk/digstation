@@ -259,7 +259,8 @@ function updateHeaderStats() {
     modeTxt = nextPeek ? `NEXT: ${nextPeek.title} / ${nextPeek.artist}` : "KEPT PLAYLIST";
   } else {
     if (plPill) plPill.classList.add("is-hidden");
-    if (STATE.radioSeed) modeTxt = `RADIO(${STATE.radioSeed.artist}) → ${nextPeek ? nextPeek.title : "..."}`;
+    if (STATE.seedMode) modeTxt = `SEED[${STATE.seedMode.label}] · CHAOS ${c}% → ${nextPeek ? nextPeek.title : "..."}`;
+    else if (STATE.radioSeed) modeTxt = `RADIO(${STATE.radioSeed.artist}) → ${nextPeek ? nextPeek.title : "..."}`;
     else if (STATE.filterScene && SCENE_PRESETS[STATE.filterScene]) modeTxt = `${SCENE_PRESETS[STATE.filterScene].label} → ${nextPeek ? nextPeek.title : "..."}`;
     else if (STATE.filterGenre) modeTxt = `[${STATE.filterGenre.split(" / ")[0]}] ${modeTxt}`;
   }
@@ -602,11 +603,66 @@ function bindAudioEvents() {
   });
 }
 
+let spConnectPollTimer = null;
+function stopSpConnectPoll() {
+  if (spConnectPollTimer) { clearInterval(spConnectPollTimer); spConnectPollTimer = null; }
+  STATE.sp.activePlayback = false;
+  STATE.sp.isPlaying = false;
+}
+
+function startSpConnectPoll(myToken, tr, uri) {
+  stopSpConnectPoll();
+  STATE.sp.activePlayback = true;
+  STATE.sp.isPlaying = true;
+  STATE.sp.trackUri = uri;
+  let seenProgressMs = 0;
+  spConnectPollTimer = setInterval(async () => {
+    if (myToken !== STATE.audioToken || STATE.current?.id !== tr.id || !STATE.sp.activePlayback) {
+      stopSpConnectPoll();
+      return;
+    }
+    const token = await ensureSpToken();
+    if (!token) { stopSpConnectPoll(); return; }
+    const st = await spGetPlayerState(token);
+    if (!st || myToken !== STATE.audioToken || STATE.current?.id !== tr.id) return;
+    const itemUri = st.item?.uri || "";
+    const durMs = st.item?.duration_ms || STATE.sp.durationMs || 180000;
+    const posMs = st.progress_ms || 0;
+    if (itemUri === uri) {
+      STATE.sp.durationMs = durMs;
+      STATE.sp.positionMs = posMs;
+      STATE.sp.isPlaying = !!st.is_playing;
+      if (posMs > seenProgressMs) seenProgressMs = posMs;
+      const ratio = Math.min(1, posMs / Math.max(1, durMs));
+      $("seekFill").style.left = `${ratio * 100}%`;
+      updateWaveformProgress(ratio);
+      $("timeTxt").textContent = `${formatTime(posMs / 1000)}/${formatTime(durMs / 1000)}`;
+      $("btnPlay").textContent = st.is_playing ? "❚❚ SP FULL" : "▶ SP FULL";
+      $("btnPlay").className = st.is_playing ? "btn-g btn-play" : "btn-y btn-play";
+      // Detect natural end of track
+      if (!st.is_playing && seenProgressMs > 5000 && (posMs === 0 || durMs - posMs < 1800)) {
+        stopSpConnectPoll();
+        if (STATE.loopMode) {
+          startTrackAudio(tr, true, 0);
+        } else {
+          goNext(true);
+        }
+      }
+    } else if (seenProgressMs > 5000 && itemUri && itemUri !== uri) {
+      // Spotify auto-advanced past our track -> hand control back to DIGSTATION queue
+      stopSpConnectPoll();
+      if (STATE.loopMode) startTrackAudio(tr, true, 0);
+      else goNext(true);
+    }
+  }, 1200);
+}
+
 async function startTrackAudio(tr, autoPlay, resumeTime = 0) {
   STATE.audioToken = (STATE.audioToken || 0) + 1;
   const myToken = STATE.audioToken;
 
-  // Hard-kill previous audio element & spawn a clean instance synchronously
+  // Hard-kill previous audio element & stop any Spotify Connect poll
+  stopSpConnectPoll();
   engine.resetForNewTrack(!!STATE.loopMode);
   engine.currentTrack = tr;
 
@@ -616,6 +672,33 @@ async function startTrackAudio(tr, autoPlay, resumeTime = 0) {
   $("timeTxt").textContent = "00:00/00:30";
   $("btnPlay").textContent = "▶ PLAY";
   $("btnPlay").className = "btn-y btn-play";
+
+  // v2.2.0: Personal Spotify Connect Full-Length Playback (with seamless 30s fallback)
+  if (autoPlay && STATE.sp.connectMode && STATE.sp.accessToken) {
+    const token = await ensureSpToken();
+    if (token && myToken === STATE.audioToken && STATE.current?.id === tr.id) {
+      const uri = await searchSpotifyTrackUri(tr);
+      if (uri && myToken === STATE.audioToken && STATE.current?.id === tr.id) {
+        const res = await spPlayUri(token, uri, STATE.sp.deviceId, Math.round((resumeTime || 0) * 1000));
+        if (myToken !== STATE.audioToken || STATE.current?.id !== tr.id) return;
+        if (res.ok) {
+          if (res.deviceId && !STATE.sp.deviceId) STATE.sp.deviceId = res.deviceId;
+          $("btnPlay").textContent = "❚❚ SP FULL";
+          $("btnPlay").className = "btn-g btn-play";
+          $("timeTxt").textContent = "SP FULL";
+          startSpConnectPoll(myToken, tr, uri);
+          return;
+        }
+        if (res.needScope) {
+          showToast("再生権限が必要です。SPモーダルから再接続してください（30秒試聴へ切替）", 3200);
+        } else if (res.needPremium) {
+          showToast("Spotify Connect制御にはPremiumが必要です（30秒試聴へ切替）", 3000);
+        } else if (res.noDevice) {
+          showToast("起動中のSpotify端末が見つからないため30秒試聴へ切替", 2400);
+        }
+      }
+    }
+  }
 
   const url = await resolvePreviewUrlIfMissing(tr);
   if (myToken !== STATE.audioToken || STATE.current?.id !== tr.id) return;
@@ -686,6 +769,15 @@ async function startTrackAudio(tr, autoPlay, resumeTime = 0) {
 }
 
 function jumpAudioTo(sec) {
+  if (STATE.sp.activePlayback) {
+    ensureSpToken().then(token => {
+      if (!token) return;
+      const durSec = (STATE.sp.durationMs || 180000) / 1000;
+      const targetMs = Math.max(0, Math.min(durSec - 1, sec)) * 1000;
+      spSeekPlayback(token, targetMs, STATE.sp.deviceId);
+    });
+    return;
+  }
   const a = engine.audio;
   if (!a || !a.src) return;
   const dur = isFinite(a.duration) && a.duration > 0 ? a.duration : 30;
@@ -929,6 +1021,9 @@ function loadSpotifyStorage() {
   STATE.sp.refreshToken = localStorage.getItem("dig_sp_refresh") || localStorage.getItem("sp_refresh_token") || "";
   STATE.sp.expiresAt = Number(localStorage.getItem("dig_sp_expires") || localStorage.getItem("sp_expires_at") || 0);
   STATE.sp.targetPlaylistId = localStorage.getItem("dig_sp_target_pl") || "";
+  STATE.sp.connectMode = localStorage.getItem("dig_sp_connect_mode") === "1";
+  STATE.sp.deviceId = localStorage.getItem("dig_sp_device_id") || "";
+  STATE.sp.deviceName = localStorage.getItem("dig_sp_device_name") || "";
   updateSpotifyUI();
 }
 
@@ -938,16 +1033,49 @@ function saveSpotifyStorage() {
   localStorage.setItem("dig_sp_refresh", STATE.sp.refreshToken);
   localStorage.setItem("dig_sp_expires", String(STATE.sp.expiresAt));
   localStorage.setItem("dig_sp_target_pl", STATE.sp.targetPlaylistId);
+  localStorage.setItem("dig_sp_connect_mode", STATE.sp.connectMode ? "1" : "0");
+  localStorage.setItem("dig_sp_device_id", STATE.sp.deviceId || "");
+  localStorage.setItem("dig_sp_device_name", STATE.sp.deviceName || "");
   updateSpotifyUI();
 }
 
 function updateSpotifyUI() {
   const on = !!(STATE.sp.accessToken && Date.now() < STATE.sp.expiresAt);
   const btn = $("spBtn");
-  btn.textContent = on ? "SP:ON" : "SP:OFF";
-  btn.className = `sp-mini ${on ? "btn-g" : "btn-r"}`;
-  $("spStatusText").textContent = on ? "接続済み（プレイリスト同期可能）" : "未接続";
-  $("spPlSection").classList.toggle("is-hidden", !on);
+  if (btn) {
+    btn.textContent = on ? (STATE.sp.connectMode ? "SP:FULL" : "SP:ON") : "SP:OFF";
+    btn.className = `sp-mini ${on ? "btn-g" : "btn-r"}`;
+  }
+  if ($("spStatusText")) {
+    $("spStatusText").textContent = on
+      ? (STATE.sp.connectMode ? "接続済み（Spotify Connect フル再生 ON）" : "接続済み（プレイリスト同期・Connect利用可能）")
+      : "未接続";
+  }
+  if ($("spPlSection")) $("spPlSection").classList.toggle("is-hidden", !on);
+  if ($("btnSpConnectMode")) {
+    $("btnSpConnectMode").textContent = STATE.sp.connectMode
+      ? "フル再生 (Spotify Connect): ON"
+      : "フル再生 (Spotify Connect): OFF";
+    $("btnSpConnectMode").classList.toggle("sw-green-on", STATE.sp.connectMode);
+  }
+}
+
+async function refreshSpotifyDevices(silent = false) {
+  const token = await ensureSpToken();
+  const sel = $("spDeviceSelect");
+  if (!token || !sel) return;
+  const res = await spFetchDevices(token);
+  if (!res.ok) {
+    if (!silent) showToast(res.status === 403 ? "再生権限更新のため一度Spotify再接続してください" : `端末取得失敗 (HTTP ${res.status})`, 2600);
+    return;
+  }
+  sel.innerHTML = `<option value="">自動選択（アクティブなSpotify端末）</option>` + res.devices.map(d => {
+    const tag = d.is_active ? " [再生中]" : "";
+    return `<option value="${escHtml(d.id)}" ${d.id === STATE.sp.deviceId ? "selected" : ""}>${escHtml(d.name)} (${escHtml(d.type)})${tag}</option>`;
+  }).join("");
+  if (!silent) {
+    showToast(res.devices.length ? `Spotify端末を ${res.devices.length}台 検出しました` : "起動中のSpotify端末がありません（Spotifyアプリを開いてから再取得してください）", 2600);
+  }
 }
 
 
@@ -2215,6 +2343,23 @@ function wireEvents() {
   // Playback controls
   $("btnPlay").onclick = () => {
     if (!STATE.current) { goNext(true); return; }
+    if (STATE.sp.activePlayback) {
+      ensureSpToken().then(async token => {
+        if (!token) return;
+        if (STATE.sp.isPlaying) {
+          await spPausePlayback(token, STATE.sp.deviceId);
+          STATE.sp.isPlaying = false;
+          $("btnPlay").textContent = "▶ SP FULL";
+          $("btnPlay").className = "btn-y btn-play";
+        } else {
+          await spResumePlayback(token, STATE.sp.deviceId);
+          STATE.sp.isPlaying = true;
+          $("btnPlay").textContent = "❚❚ SP FULL";
+          $("btnPlay").className = "btn-g btn-play";
+        }
+      });
+      return;
+    }
     if (!STATE.current.previewUrl && (STATE.current.ytId || STATE.current.nicoId)) {
       if (STATE.embedOpen) closeEmbedPlayer();
       else openEmbedPlayer(STATE.current.nicoId ? "nico" : "yt");
@@ -2463,6 +2608,67 @@ function wireEvents() {
     showToast("Spotify接続を解除しました");
   };
   $("btnRefreshSpPl").onclick = () => fetchSpotifyPlaylists();
+  if ($("btnSpConnectMode")) {
+    $("btnSpConnectMode").onclick = () => {
+      STATE.sp.connectMode = !STATE.sp.connectMode;
+      saveSpotifyStorage();
+      if (STATE.sp.connectMode) {
+        refreshSpotifyDevices(false);
+        showToast("Spotify Connect フル再生: ON（Spotifyアプリ起動中の端末で再生します）", 2800);
+      } else {
+        stopSpConnectPoll();
+        showToast("Spotify Connect フル再生: OFF（30秒試聴モード）", 2000);
+      }
+    };
+  }
+  if ($("btnRefreshSpDevices")) {
+    $("btnRefreshSpDevices").onclick = () => refreshSpotifyDevices(false);
+  }
+  if ($("spDeviceSelect")) {
+    $("spDeviceSelect").onchange = (e) => {
+      STATE.sp.deviceId = e.target.value || "";
+      STATE.sp.deviceName = e.target.selectedOptions?.[0]?.textContent || "";
+      saveSpotifyStorage();
+    };
+  }
+  // v2.2.0: SEED x CHAOS UI wiring
+  document.querySelectorAll(".seed-type-btn").forEach(btn => {
+    btn.onclick = () => {
+      selectedSeedType = btn.dataset.seedType || "track";
+      document.querySelectorAll(".seed-type-btn").forEach(b => b.classList.toggle("active", b === btn));
+    };
+  });
+  if ($("btnSeedFromCurrent")) {
+    $("btnSeedFromCurrent").onclick = () => {
+      if (!STATE.current) { showToast("再生中の曲がありません"); return; }
+      selectedSeedType = "track";
+      document.querySelectorAll(".seed-type-btn").forEach(b => b.classList.toggle("active", b.dataset.seedType === "track"));
+      if ($("seedQueryInput")) $("seedQueryInput").value = `${STATE.current.title} ${STATE.current.artist}`;
+      runSeedChaosDig({
+        type: "track",
+        id: STATE.current.id,
+        label: `${STATE.current.title} / ${STATE.current.artist}`,
+        seedArtists: [STATE.current.artist],
+        baseYear: STATE.current.year || null,
+        seedTracks: [STATE.current]
+      });
+    };
+  }
+  if ($("btnSeedFromSpPl")) {
+    $("btnSeedFromSpPl").onclick = async () => {
+      const token = await ensureSpToken();
+      const plId = STATE.sp.targetPlaylistId || $("spTargetPlaylist")?.value;
+      if (!token || !plId) {
+        showToast("先にSPモーダルからSpotify接続＆プレイリスト選択をしてください", 2800);
+        return;
+      }
+      const bundle = await spFetchSeedBundle(token, "playlist", plId);
+      if (bundle) runSeedChaosDig(bundle);
+      else showToast("プレイリスト情報の取得に失敗しました");
+    };
+  }
+  if ($("btnRunSeedChaos")) $("btnRunSeedChaos").onclick = () => runSeedChaosDig();
+  if ($("btnClearSeed")) $("btnClearSeed").onclick = () => clearSeedMode(false);
   $("spTargetPlaylist").onchange = (e) => {
     STATE.sp.targetPlaylistId = e.target.value;
     saveSpotifyStorage();
@@ -2487,6 +2693,232 @@ function wireEvents() {
    11. BOOTSTRAP
    ========================================================================= */
 
+
+// =========================================================================
+// v2.2.0: SEED (TRACK / ALBUM / PLAYLIST) x CHAOS MIX ENGINE
+// =========================================================================
+let selectedSeedType = "track";
+
+function updateSeedBadgeUI() {
+  const badge = $("seedActiveBadge");
+  if (!badge) return;
+  if (!STATE.seedMode) {
+    badge.classList.add("is-hidden");
+    badge.textContent = "";
+    return;
+  }
+  const typeJp = STATE.seedMode.type === "album" ? "アルバム" : (STATE.seedMode.type === "playlist" ? "プレイリスト" : "曲");
+  badge.classList.remove("is-hidden");
+  badge.textContent = `ACTIVE SEED [${typeJp}]: ${STATE.seedMode.label} / CHAOS ${STATE.chaos}%`;
+}
+
+function clearSeedMode(silent = false) {
+  STATE.seedMode = null;
+  updateSeedBadgeUI();
+  buildUpNextQueue(5);
+  updateHeaderStats();
+  if (!silent) showToast("起点ミックスを解除しました");
+}
+
+async function runSeedChaosDig(explicitBundle = null) {
+  const qRaw = ($("seedQueryInput")?.value || "").trim();
+  const chaos = STATE.chaos / 100;
+  const region = $("digRegion")?.value || "JP";
+  const progBox = $("digProgBox");
+  const progFill = $("digProgFill");
+  const progHead = $("digProgHead");
+  const progPct = $("digProgPct");
+  const logEl = $("digLog");
+
+  const setProg = (pct, head, line) => {
+    if (progBox) progBox.classList.remove("is-hidden");
+    if (progFill) progFill.style.width = `${Math.min(100, pct)}%`;
+    if (progHead && head) progHead.textContent = head;
+    if (progPct) progPct.textContent = `${Math.round(pct)}%`;
+    if (logEl && line) {
+      logEl.textContent = (logEl.textContent ? logEl.textContent + "\n" : "") + line;
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+  };
+
+  if (logEl) logEl.textContent = "";
+  setProg(8, "SEED RESOLVING...", `起点ミックス開始 (CHAOS: ${STATE.chaos}%)`);
+
+  let bundle = explicitBundle;
+  const token = await ensureSpToken();
+
+  if (!bundle) {
+    const parsed = spParseSpotifyUrl(qRaw);
+    if (parsed) {
+      if (!token) {
+        showToast("Spotify URLを起点にするにはSPボタンから接続してください", 3000);
+        return;
+      }
+      bundle = await spFetchSeedBundle(token, parsed.type, parsed.id);
+    } else if (qRaw && token) {
+      const hits = await spSearchSeedEntities(token, qRaw, selectedSeedType);
+      if (hits.length) {
+        bundle = await spFetchSeedBundle(token, selectedSeedType, hits[0].id);
+      }
+    } else if (qRaw && !token) {
+      // Fallback: non-Spotify iTunes search as Track/Album seed
+      const entity = selectedSeedType === "album" ? "album" : "song";
+      const rows = await itunesSearch(qRaw, region, 12);
+      if (rows.length) {
+        const first = rows[0];
+        bundle = {
+          type: selectedSeedType === "album" ? "album" : "track",
+          id: first.id,
+          label: selectedSeedType === "album" ? `${first.album || first.title} / ${first.artist}` : `${first.title} / ${first.artist}`,
+          seedArtists: [...new Set(rows.slice(0, 4).map(r => r.artist).filter(Boolean))],
+          baseYear: first.year || null,
+          seedTracks: rows.slice(0, 8)
+        };
+      }
+    } else if (STATE.current) {
+      bundle = {
+        type: "track",
+        id: STATE.current.id,
+        label: `${STATE.current.title} / ${STATE.current.artist}`,
+        seedArtists: [STATE.current.artist],
+        baseYear: STATE.current.year || null,
+        seedTracks: [STATE.current]
+      };
+    }
+  }
+
+  if (!bundle) {
+    showToast("起点となる曲・アルバム・プレイリストが見つかりませんでした", 2800);
+    return;
+  }
+
+  setProg(24, `SEED: ${bundle.label}`, `起点確定: [${bundle.type.toUpperCase()}] ${bundle.label}`);
+
+  // 1. Collect seed tracks (enrich missing previewUrl from iTunes so playback never stalls)
+  const freshTracks = [];
+  const seedTrackIds = new Set();
+  const maxSeedKeep = chaos < 0.35 ? 10 : (chaos < 0.70 ? 6 : 3);
+  for (const st of (bundle.seedTracks || []).slice(0, maxSeedKeep)) {
+    let previewUrl = st.previewUrl || "";
+    let cover = st.cover || "";
+    if (!previewUrl && st.title && st.artist) {
+      try {
+        const hits = await itunesSearch(`${st.artist} ${st.title}`, region, 3);
+        if (hits[0]) {
+          previewUrl = hits[0].previewUrl || "";
+          if (!cover) cover = hits[0].cover || "";
+        }
+      } catch (_) {}
+    }
+    const rawId = st.id || (st.spotifyUri ? `sp_${st.spotifyUri.split(":").pop()}` : `seed_${normStr(st.artist).slice(0,18)}_${normStr(st.title).slice(0,18)}_${Date.now()}`);
+    const enriched = enrichTrack({
+      id: rawId,
+      title: st.title,
+      artist: st.artist,
+      album: st.album || "",
+      year: String(st.year || bundle.baseYear || ""),
+      genre: st.genre || "Indie Rock",
+      cover,
+      previewUrl,
+      spotifyUri: st.spotifyUri || "",
+      source: st.spotifyUri ? "spotify" : "itunes",
+      route: `SEED:${bundle.type} (${bundle.label})`,
+      kept: false,
+      dropped: false,
+      playedCount: 0,
+      addedAt: Date.now()
+    });
+    if (enriched) {
+      freshTracks.push(enriched);
+      seedTrackIds.add(enriched.id);
+    }
+  }
+
+  setProg(48, "OPEN-DATA GRAPH...", `関連アーティスト探索中 (CHAOS ${STATE.chaos}%)...`);
+
+  // 2. Expand via DIGSTATION Open-Data Discovery Brain (ListenBrainz + Wikipedia + iTunes)
+  const anchorArtists = (bundle.seedArtists || []).filter(Boolean).slice(0, 4);
+  const discoveredArtists = new Set();
+  for (const art of anchorArtists) {
+    try {
+      const lb = await fetchListenBrainzSimilar(art);
+      const lbSlice = chaos >= 0.65 ? lb.slice(2, 10) : lb.slice(0, 6);
+      lbSlice.forEach(a => a && discoveredArtists.add(a));
+    } catch (_) {}
+    if (chaos >= 0.40) {
+      try {
+        const wk = await fetchWikipediaRelatedArtists(art);
+        wk.slice(0, chaos >= 0.70 ? 6 : 3).forEach(a => a && discoveredArtists.add(a));
+      } catch (_) {}
+    }
+  }
+
+  // Mix ratio: Low CHAOS = anchor artists + closest neighbors; High CHAOS = mostly discovered rabbit-hole artists
+  const neighborArr = [...discoveredArtists].filter(a => !anchorArtists.some(sa => normStr(sa) === normStr(a)));
+  const searchPool = chaos < 0.30
+    ? [...anchorArtists.slice(0, 3), ...neighborArr.slice(0, 3)]
+    : (chaos < 0.68
+      ? [...anchorArtists.slice(0, 2), ...neighborArr.slice(0, 6)]
+      : [...neighborArr.slice(0, 9), ...anchorArtists.slice(0, 1)]);
+
+  setProg(68, "CATALOG FETCH...", `候補アーティスト ${searchPool.length}組からトラック収集中...`);
+
+  const perArtLimit = chaos >= 0.70 ? 3 : 4;
+  for (const artName of searchPool.slice(0, 8)) {
+    try {
+      const rows = await itunesSearch(artName, region, perArtLimit + 2);
+      const picked = rows.slice(0, perArtLimit).map((r, ri) => enrichTrack({
+        ...r,
+        id: r.id || `seed_it_${normStr(r.artist).slice(0,14)}_${normStr(r.title).slice(0,14)}_${ri}`,
+        genre: r.genre || "Indie Rock",
+        kept: false,
+        dropped: false,
+        playedCount: 0,
+        addedAt: Date.now(),
+        route: `SEED:${bundle.type} × CHAOS ${STATE.chaos}% (${artName})`
+      }));
+      picked.filter(Boolean).forEach(t => freshTracks.push(t));
+    } catch (_) {}
+  }
+
+  // Deduplicate & save into DB + STATE.freshDigQueue
+  const seenKey = new Set();
+  const uniqueFresh = [];
+  for (const t of freshTracks) {
+    const k = `${normStr(t.artist)}::${normStr(t.title)}`;
+    if (seenKey.has(k)) continue;
+    seenKey.add(k);
+    uniqueFresh.push(t);
+  }
+
+  if (uniqueFresh.length) {
+    await dbPutMany(STATE.db, "tracks", uniqueFresh);
+    const byId = new Map(STATE.tracks.map(t => [t.id, t]));
+    uniqueFresh.forEach(t => byId.set(t.id, t));
+    STATE.tracks = [...byId.values()];
+    STATE.freshDigQueue = [...uniqueFresh];
+    STATE.freshDigLabel = `SEED:${bundle.type}`;
+  }
+
+  STATE.radioSeed = null;
+  STATE.playlistMode.active = false;
+  STATE.seedMode = {
+    type: bundle.type,
+    id: bundle.id,
+    label: bundle.label,
+    artists: [...new Set([...anchorArtists, ...neighborArr.slice(0, 6)])],
+    trackIds: seedTrackIds,
+    baseYear: bundle.baseYear || null
+  };
+
+  setProg(100, "SEED MIX READY!", `完了: +${uniqueFresh.length}曲をキュー投入 (CHAOS ${STATE.chaos}%)`);
+  updateSeedBadgeUI();
+  buildUpNextQueue(5);
+  updateHeaderStats();
+  showToast(`起点ミックス開始: ${bundle.label} (+${uniqueFresh.length}曲 / CHAOS ${STATE.chaos}%)`, 3000);
+  closeModal("autoDigModal");
+  await goNext(true);
+}
 
 async function bootDigApp() {
   if (window.DIG_ICONS) DIG_ICONS.hydrate();

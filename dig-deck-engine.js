@@ -14,6 +14,7 @@ const STATE = {
   freshDigLabel: "",
   audioToken: 0, // precomputed next 5 picks for instant cover preload & Up Next peek
   radioSeed: null, // active Track Radio seed track
+  seedMode: null, // v2.2.0: { type: 'track'|'album'|'playlist', id, label, artists:[], trackIds:Set, baseYear }
   playlistMode: { active: false, genre: "", order: "flow", playedIds: new Set() },
   basketGenre: "",
   pcSbTab: "playlist",
@@ -49,7 +50,15 @@ const STATE = {
     refreshToken: "",
     expiresAt: 0,
     targetPlaylistId: "",
-    playlists: []
+    playlists: [],
+    connectMode: false,
+    deviceId: "",
+    deviceName: "",
+    activePlayback: false,
+    trackUri: "",
+    durationMs: 0,
+    positionMs: 0,
+    isPlaying: false
   },
   wikiCache: new Map(),
   mbCache: new Map(),
@@ -86,7 +95,7 @@ function rebuildTasteFromTracks() {
 
 function applyTasteDelta(tasteObj, track, delta) {
   if (!track) return;
-  const g = track.subgenre || track.genre;
+  const g = String(track.subgenre || track.genre || "OTHER");
   if (g) tasteObj.genres[g] = Number(((tasteObj.genres[g] || 0) + delta).toFixed(2));
   if (track.subgenre2) {
     tasteObj.genres[track.subgenre2] = Number(((tasteObj.genres[track.subgenre2] || 0) + delta * 0.45).toFixed(2));
@@ -361,6 +370,26 @@ function rankCandidates(excludeIds = new Set()) {
     const qualityBoost = ((tr.qualityScore || 45) - 45) * (0.42 + chaos * 0.55);
 
     let core = tasteInfo.score * (1 - chaos) + novelty * chaos;
+
+    // v2.2.0: SEED (Track / Album / Playlist) x CHAOS mix weighting
+    const seed = STATE.seedMode;
+    if (seed) {
+      const candArtN = normStr(tr.artist);
+      const isSeedTrack = seed.trackIds && seed.trackIds.has(tr.id);
+      const isSeedArtist = (seed.artists || []).some(sa => {
+        const sn = normStr(sa);
+        return sn && (sn === candArtN || candArtN.includes(sn) || sn.includes(candArtN));
+      });
+      const eraClose = seed.baseYear && tr.year && Math.abs(Number(seed.baseYear) - Number(tr.year)) <= 6;
+      const seedTagMatch = String(tr.route || "").includes("SEED:");
+      let seedAffinity = (isSeedTrack ? 48 : 0) + (isSeedArtist ? 36 : 0) + (seedTagMatch ? 24 : 0) + (eraClose ? 8 : 0);
+      // Blend smoothly with CHAOS slider: low chaos sticks close to seed, high chaos opens wide discovery
+      const seedWeight = Math.max(0.18, 0.86 - chaos * 0.68);
+      core = (50 + seedAffinity) * seedWeight + core * (1 - seedWeight);
+      if (isSeedTrack || isSeedArtist || seedTagMatch) {
+        flowInfo.label = `SEED×CHAOS ${Math.round(chaos * 100)}%`;
+      }
+    }
 
     // Spotify-style Track Radio anchor weighting
     if (radio) {

@@ -1,3 +1,11 @@
+## v2.2.0 (2027-01-01) — Spotify Connect フル再生 & 起点ミックス (SEED × CHAOS)
+- **個人用 Spotify Connect フル再生（30秒自動フォールバック付）**:
+  - `SP_SCOPES` に `user-read-playback-state` / `user-modify-playback-state` / `user-read-currently-playing` を追加。
+  - `SPモーダル` に **SPOTIFY CONNECT (FULL PLAYBACK)**（ON/OFF 切替・端末一覧取得・自動選択）を追加。Spotify アプリ起動中の端末でフル再生し、波形・シーク・再生/一時停止・次曲自動切替を同期。端末未起動・未認可・未収録曲時は自動で従来の30秒 iTunes 試聴へフォールバック。
+- **曲 / アルバム / プレイリスト起点 × CHAOS ミックスモード**:
+  - `DIGモーダル` に **起点ミックス (SEED × CHAOS)** を追加。曲・アルバム・プレイリスト（キーワード検索 / Spotify URL 貼付 / 再生中の曲 / 選択中の Spotify プレイリスト）を起点にし、Spotify API 廃止エンドポイントに依存せず DIGSTATION 独自のオープンデータ探索（ListenBrainz / Wikipedia / iTunes）と `CHAOS (0–100%)` を掛け合わせてリアルタイムに選曲比率を変化。
+- **Android バージョン**: `versionCode = 27`, `versionName = "2.2.0"`。
+
 # DIGSTATION & LINER BOOTH Changelog
 
 ## v2.1.4 (2026-04-20) — BOOTH表記＆細部完全統一・DIGSTATION⇄BOOTH同一曲シームレス同期

@@ -14,7 +14,7 @@ const DIG_API_CACHE = {
   albums: new Map()
 };
 
-const SP_SCOPES = "playlist-read-private playlist-read-collaborative playlist-modify-public playlist-modify-private user-library-read user-top-read";
+const SP_SCOPES = "playlist-read-private playlist-read-collaborative playlist-modify-public playlist-modify-private user-library-read user-top-read user-read-playback-state user-modify-playback-state user-read-currently-playing";
 
 function getSpotifyRedirectUri() {
   if (window.DigBridge || window.location.hostname === "appassets.androidplatform.net") {
@@ -570,5 +570,251 @@ async function fetchPlaylistTracksRobust(tok, plId) {
     }
   }
   return { ok: false, tracks: [], status: lastStatus, msg: lastMsg };
+}
+// =========================================================================
+// v2.2.0: SPOTIFY CONNECT WEB API (PERSONAL FULL PLAYBACK) & SEED HELPERS
+// =========================================================================
+async function spFetchDevices(token) {
+  if (!token) return { ok: false, status: 401, devices: [] };
+  try {
+    const r = await fetch("https://api.spotify.com/v1/me/player/devices", {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    if (!r.ok) return { ok: false, status: r.status, devices: [] };
+    const d = await r.json();
+    return { ok: true, status: 200, devices: Array.isArray(d.devices) ? d.devices : [] };
+  } catch (e) {
+    return { ok: false, status: 0, devices: [] };
+  }
+}
+
+async function spPlayUri(token, uri, deviceId = "", positionMs = 0) {
+  if (!token || !uri) return { ok: false, status: 400 };
+  let targetDev = deviceId || "";
+  const doPlay = async (dev) => {
+    const qs = dev ? `?device_id=${encodeURIComponent(dev)}` : "";
+    const body = { uris: [uri] };
+    if (positionMs > 1000) body.position_ms = Math.round(positionMs);
+    return fetch(`https://api.spotify.com/v1/me/player/play${qs}`, {
+      method: "PUT",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+  };
+  try {
+    let r = await doPlay(targetDev);
+    if (r.status === 404) {
+      // Try discovering an active or available device automatically
+      const devRes = await spFetchDevices(token);
+      if (devRes.ok && devRes.devices.length) {
+        const picked = devRes.devices.find(d => d.is_active) || devRes.devices[0];
+        if (picked && picked.id) {
+          targetDev = picked.id;
+          r = await doPlay(targetDev);
+        }
+      }
+    }
+    if (r.ok || r.status === 204) {
+      return { ok: true, status: r.status, deviceId: targetDev };
+    }
+    let reason = "";
+    try {
+      const errObj = await r.json();
+      reason = errObj?.error?.reason || errObj?.error?.message || "";
+    } catch (_) {}
+    return {
+      ok: false,
+      status: r.status,
+      reason,
+      needScope: r.status === 403 && !/premium/i.test(reason),
+      needPremium: r.status === 403 && /premium/i.test(reason),
+      noDevice: r.status === 404
+    };
+  } catch (e) {
+    return { ok: false, status: 0, reason: String(e) };
+  }
+}
+
+async function spPausePlayback(token, deviceId = "") {
+  if (!token) return false;
+  try {
+    const qs = deviceId ? `?device_id=${encodeURIComponent(deviceId)}` : "";
+    const r = await fetch(`https://api.spotify.com/v1/me/player/pause${qs}`, {
+      method: "PUT",
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    return r.ok || r.status === 204;
+  } catch (_) { return false; }
+}
+
+async function spResumePlayback(token, deviceId = "") {
+  if (!token) return false;
+  try {
+    const qs = deviceId ? `?device_id=${encodeURIComponent(deviceId)}` : "";
+    const r = await fetch(`https://api.spotify.com/v1/me/player/play${qs}`, {
+      method: "PUT",
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    return r.ok || r.status === 204;
+  } catch (_) { return false; }
+}
+
+async function spSeekPlayback(token, positionMs, deviceId = "") {
+  if (!token) return false;
+  try {
+    const pos = Math.max(0, Math.round(positionMs));
+    const qs = `?position_ms=${pos}` + (deviceId ? `&device_id=${encodeURIComponent(deviceId)}` : "");
+    const r = await fetch(`https://api.spotify.com/v1/me/player/seek${qs}`, {
+      method: "PUT",
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    return r.ok || r.status === 204;
+  } catch (_) { return false; }
+}
+
+async function spGetPlayerState(token) {
+  if (!token) return null;
+  try {
+    const r = await fetch("https://api.spotify.com/v1/me/player", {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    if (r.status === 204 || !r.ok) return null;
+    return await r.json();
+  } catch (_) { return null; }
+}
+
+function spParseSpotifyUrl(input) {
+  const s = String(input || "").trim();
+  if (!s) return null;
+  const uriM = s.match(/^spotify:(track|album|playlist):([A-Za-z0-9]+)/i);
+  if (uriM) return { type: uriM[1].toLowerCase(), id: uriM[2] };
+  const urlM = s.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(track|album|playlist)\/([A-Za-z0-9]+)/i);
+  if (urlM) return { type: urlM[1].toLowerCase(), id: urlM[2] };
+  return null;
+}
+
+async function spSearchSeedEntities(token, query, type = "track") {
+  if (!token || !query) return [];
+  const validType = ["track", "album", "playlist"].includes(type) ? type : "track";
+  try {
+    const r = await fetch(`https://api.spotify.com/v1/search?q=${encodeURIComponent(query)}&type=${validType}&limit=6`, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    if (!r.ok) return [];
+    const d = await r.json();
+    const key = validType + "s";
+    return (d[key]?.items || []).filter(Boolean);
+  } catch (_) { return []; }
+}
+
+async function spFetchSeedBundle(token, type, id) {
+  if (!token || !type || !id) return null;
+  const hdr = { Authorization: `Bearer ${token}` };
+  try {
+    if (type === "track") {
+      const r = await fetch(`https://api.spotify.com/v1/tracks/${encodeURIComponent(id)}`, { headers: hdr });
+      if (!r.ok) return null;
+      const t = await r.json();
+      const artistNames = (t.artists || []).map(a => a.name).filter(Boolean);
+      const yr = Number(String(t.album?.release_date || "").slice(0, 4)) || null;
+      return {
+        type: "track",
+        id: t.id,
+        label: `${t.name} / ${artistNames[0] || ""}`,
+        seedArtists: artistNames,
+        baseYear: yr,
+        seedTracks: [{
+          title: t.name,
+          artist: artistNames[0] || "Unknown",
+          album: t.album?.name || "",
+          year: yr,
+          cover: t.album?.images?.[0]?.url || "",
+          previewUrl: t.preview_url || "",
+          spotifyUri: t.uri || `spotify:track:${t.id}`
+        }]
+      };
+    }
+    if (type === "album") {
+      const r = await fetch(`https://api.spotify.com/v1/albums/${encodeURIComponent(id)}`, { headers: hdr });
+      if (!r.ok) return null;
+      const alb = await r.json();
+      const artistSet = new Set((alb.artists || []).map(a => a.name).filter(Boolean));
+      const yr = Number(String(alb.release_date || "").slice(0, 4)) || null;
+      const cover = alb.images?.[0]?.url || "";
+      const seedTracks = (alb.tracks?.items || []).slice(0, 20).map(t => {
+        (t.artists || []).forEach(a => a.name && artistSet.add(a.name));
+        return {
+          title: t.name,
+          artist: t.artists?.[0]?.name || alb.artists?.[0]?.name || "Unknown",
+          album: alb.name || "",
+          year: yr,
+          cover,
+          previewUrl: t.preview_url || "",
+          spotifyUri: t.uri || `spotify:track:${t.id}`
+        };
+      });
+      return {
+        type: "album",
+        id: alb.id,
+        label: `${alb.name} / ${alb.artists?.[0]?.name || ""}`,
+        seedArtists: [...artistSet].slice(0, 8),
+        baseYear: yr,
+        seedTracks
+      };
+    }
+    if (type === "playlist") {
+      let plMeta = { name: "Spotify Playlist" };
+      try {
+        const mr = await fetch(`https://api.spotify.com/v1/playlists/${encodeURIComponent(id)}?fields=name,id`, { headers: hdr });
+        if (mr.ok) plMeta = await mr.json();
+      } catch (_) {}
+      let rawItems = [];
+      for (const ep of [
+        `https://api.spotify.com/v1/playlists/${encodeURIComponent(id)}/items?limit=40`,
+        `https://api.spotify.com/v1/playlists/${encodeURIComponent(id)}/tracks?limit=40`
+      ]) {
+        const r = await fetch(ep, { headers: hdr });
+        if (r.ok) {
+          const d = await r.json();
+          rawItems = d.items || [];
+          break;
+        }
+      }
+      const artistCounts = new Map();
+      const years = [];
+      const seedTracks = [];
+      for (const it of rawItems) {
+        const t = it?.track || it?.item || it;
+        if (!t || !t.name || t.is_local) continue;
+        const art = t.artists?.[0]?.name || "";
+        if (art) artistCounts.set(art, (artistCounts.get(art) || 0) + 1);
+        const yr = Number(String(t.album?.release_date || "").slice(0, 4)) || null;
+        if (yr) years.push(yr);
+        seedTracks.push({
+          title: t.name,
+          artist: art || "Unknown",
+          album: t.album?.name || "",
+          year: yr,
+          cover: t.album?.images?.[0]?.url || "",
+          previewUrl: t.preview_url || "",
+          spotifyUri: t.uri || (t.id ? `spotify:track:${t.id}` : "")
+        });
+      }
+      const seedArtists = [...artistCounts.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .map(e => e[0])
+        .slice(0, 10);
+      const baseYear = years.length ? Math.round(years.reduce((a, b) => a + b, 0) / years.length) : null;
+      return {
+        type: "playlist",
+        id,
+        label: plMeta.name || "Spotify Playlist",
+        seedArtists,
+        baseYear,
+        seedTracks
+      };
+    }
+  } catch (_) {}
+  return null;
 }
 
