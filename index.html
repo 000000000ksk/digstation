@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b0c0e" />
-  <title>DIGSTATION v2.0.1</title>
+  <meta name="theme-color" content="#0d0f12" />
+  <title>DIGSTATION v2.1.0</title>
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="stylesheet" href="./01-dig-tokens.css" />
   <link rel="stylesheet" href="./02-dig-deck.css" />
@@ -23,13 +23,13 @@
         </button>
       </div>
       <div class="head-right">
+        <a href="./booth.html" class="head-booth-btn" id="boothLinkTop" title="LINER BOOTHへ移動">BOOTH</a>
         <button type="button" class="sw-accent sp-mini" id="navAutoDig">
           <span data-ico="dig" data-ico-cls="dig-ico-sm"></span>
-          <span>AUTO DIG</span>
+          <span>DIG</span>
         </button>
-        <button type="button" class="btn-menu-tree" id="btnMenuTree" aria-label="メニューを開く">
+        <button type="button" class="btn-menu-tree" id="btnMenuTree" aria-label="メニューを開く" title="メニュー">
           <span data-ico="menu" data-ico-cls="dig-ico-sm"></span>
-          <span>MENU</span>
         </button>
       </div>
     </div>
@@ -44,31 +44,27 @@
 
             <!-- FRONT FACE -->
             <section class="card-face" id="frontFace">
-              <!-- Clean 1-line Telemetry Strip ABOVE Artwork -->
+              <!-- Quiet 3-Slot Telemetry Strip ABOVE Artwork -->
               <div class="telemetry-bar">
-                <div class="tele-left">
-                  <span class="tele-chip" id="badgeTL">READY</span>
-                  <span class="tele-chip tnum" id="qualBadge">Q:--</span>
-                </div>
-                <div class="tele-right">
-                  <span class="tele-chip genre" id="badgeTR">---</span>
-                  <span class="tele-kept is-hidden" id="badgeBR">
-                    <span class="led on-g"></span>
-                    <span>KEPT</span>
-                  </span>
-                </div>
+                <span class="tele-tl" id="badgeTL">READY</span>
+                <span class="tele-tc tnum" id="qualBadge">INDIE Q <b>--</b></span>
+                <span class="tele-tr" id="badgeTR">---</span>
               </div>
 
-              <!-- Artwork Stage: Strict 1:1 Square Sleeve -->
+              <!-- Artwork Stage: Breathing 1:1 Square Sleeve -->
               <div class="cover-stage">
                 <div class="cover-box" id="coverBox">
                   <div class="sleeve-square">
                     <div class="cover-bg" id="coverBg"></div>
                     <img id="coverImg" class="cover-img" alt="Album Artwork" />
+                    <span class="sleeve-kept-chip is-hidden" id="badgeBR">
+                      <span class="sem-dot spotify"></span>
+                      <span>KEPT</span>
+                    </span>
                     <div class="cover-placeholder" id="coverSkeleton">
                       <span data-ico="vinyl"></span>
-                      <span>STOCK EMPTY</span>
-                      <button type="button" class="empty-dig-btn" id="btnEmptyStartDig">AUTO DIG を開始</button>
+                      <span id="coverSkeletonTxt">LOADING ARCHIVE...</span>
+                      <button type="button" class="empty-dig-btn is-hidden" id="btnEmptyStartDig">AUTO DIG を開始</button>
                     </div>
                   </div>
                   <div class="swipe-overlay" id="swipeOverlay">
@@ -330,7 +326,7 @@
 <div class="menu-tree-backdrop" id="menuTreeBackdrop"></div>
 <nav class="menu-tree-drawer" id="menuTreeDrawer" aria-label="メニューツリー">
   <div class="tree-head">
-    <span>COMMAND TREE // v2.0.1</span>
+    <span>COMMAND TREE // v2.1.0</span>
     <button type="button" class="sw-dim" id="btnMenuTreeClose" style="min-height:28px;padding:4px 8px;">
       <span data-ico="close" data-ico-cls="dig-ico-sm"></span>
       <span>CLOSE</span>
@@ -424,9 +420,9 @@
       <div class="dig-mode-grid" id="digModeGrid">
         <button type="button" class="dm-btn active" data-mode="indie">良質インディー</button>
         <button type="button" class="dm-btn" data-mode="chain">芋づる連想</button>
-        <button type="button" class="dm-btn" data-mode="artist">アーティスト深掘り</button>
-        <button type="button" class="dm-btn" data-mode="ost">劇伴・サントラ</button>
-        <button type="button" class="dm-btn" data-mode="vocacolle">ボカコレ / VocaDB</button>
+        <button type="button" class="dm-btn" data-mode="artist">深掘り</button>
+        <button type="button" class="dm-btn" data-mode="ost">劇伴</button>
+        <button type="button" class="dm-btn" data-mode="vocacolle">ボカコレ</button>
       </div>
 
       <div class="voca-preset-box is-hidden" id="vocaPresetBox">

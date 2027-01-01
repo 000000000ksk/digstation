@@ -347,8 +347,11 @@ function showCoverCleanly(url, tr = null) {
   bg.classList.remove("ready");
   img.removeAttribute("src");
   bg.style.backgroundImage = "";
-  skel.textContent = url ? "LOADING SLEEVE..." : "FETCHING ARTWORK...";
-  skel.style.display = "block";
+  const skelTxt = $("coverSkeletonTxt");
+  if (skelTxt) skelTxt.textContent = url ? "LOADING SLEEVE..." : "FETCHING ARTWORK...";
+  else skel.textContent = url ? "LOADING SLEEVE..." : "FETCHING ARTWORK...";
+  if ($("btnEmptyStartDig")) $("btnEmptyStartDig").classList.add("is-hidden");
+  skel.style.display = "flex";
 
   const token = Date.now() + Math.random();
   img._loadToken = token;
@@ -358,10 +361,10 @@ function showCoverCleanly(url, tr = null) {
       recoverArtworkFromItunes(tr).then((recovered) => {
         if (img._loadToken !== token) return;
         if (recovered) showCoverCleanly(recovered, null);
-        else skel.textContent = "NO ARTWORK";
+        else { const t = $("coverSkeletonTxt"); if (t) t.textContent = "NO ARTWORK"; else { const t = $("coverSkeletonTxt"); if (t) t.textContent = "NO ARTWORK"; else skel.textContent = "NO ARTWORK"; } }
       });
     } else {
-      skel.textContent = "NO ARTWORK";
+      { const t = $("coverSkeletonTxt"); if (t) t.textContent = "NO ARTWORK"; else skel.textContent = "NO ARTWORK"; }
     }
     return;
   }
@@ -383,10 +386,10 @@ function showCoverCleanly(url, tr = null) {
       recoverArtworkFromItunes(tr).then((recovered) => {
         if (img._loadToken !== token) return;
         if (recovered) showCoverCleanly(recovered, null);
-        else skel.textContent = "ARTWORK UNAVAILABLE";
+        else { const t = $("coverSkeletonTxt"); if (t) t.textContent = "ARTWORK UNAVAILABLE"; else { const t = $("coverSkeletonTxt"); if (t) t.textContent = "ARTWORK UNAVAILABLE"; else skel.textContent = "ARTWORK UNAVAILABLE"; } }
       });
     } else {
-      skel.textContent = "ARTWORK UNAVAILABLE";
+      { const t = $("coverSkeletonTxt"); if (t) t.textContent = "ARTWORK UNAVAILABLE"; else skel.textContent = "ARTWORK UNAVAILABLE"; }
     }
   };
   loader.src = url;
@@ -457,26 +460,27 @@ async function loadTrack(pickObj, autoPlay = true) {
   // Render clean artwork (auto-recovers missing covers from iTunes!)
   showCoverCleanly(tr.cover, tr);
 
-  // Badges
+  // Quiet 3-Slot Telemetry (Zero Duplication, Zero Boxes)
   const c = STATE.chaos;
-  let tlHtml = "";
+  const tlEl = $("badgeTL");
+  tlEl.classList.remove("is-chaos", "is-explore");
   if (c >= 80) {
-    tlHtml = `<span class="pill-tag pill-chaos">CHAOS ${c}%</span>`;
+    tlEl.textContent = `CHAOS ${c}%`;
+    tlEl.classList.add("is-chaos");
   } else if (c >= 56) {
-    tlHtml = `<span class="pill-tag pill-explore">MATCH ${tasteInfo.score}%</span>`;
+    tlEl.textContent = `MATCH ${tasteInfo.score}%`;
+    tlEl.classList.add("is-explore");
   } else {
-    tlHtml = `<span class="pill-tag pill-match">MATCH ${tasteInfo.score}%</span>`;
+    tlEl.textContent = `MATCH ${tasteInfo.score}%`;
   }
-  if ((tr.qualityScore || 0) >= 62) {
-    tlHtml += `<span class="pill-tag pill-sub">INDIE Q:${tr.qualityScore}</span>`;
-  }
-  $("badgeTL").innerHTML = tlHtml;
 
-  let trHtml = `<span class="pill-tag pill-genre">${escHtml(tr.subgenre.split(" / ")[0])}</span>`;
-  if (tr.subgenre2) {
-    trHtml += `<span class="pill-tag pill-sub">${escHtml(tr.subgenre2.split(" / ")[0])}</span>`;
+  const qVal = tr.qualityScore || 55;
+  if ($("qualBadge")) {
+    $("qualBadge").innerHTML = `INDIE Q <b>${qVal}</b>`;
   }
-  $("badgeTR").innerHTML = trHtml;
+
+  const mainGenre = (tr.subgenre || "---").split(" / ")[0];
+  $("badgeTR").textContent = mainGenre;
 
   updateKeepButtonUI();
 
@@ -497,7 +501,9 @@ async function loadTrack(pickObj, autoPlay = true) {
   $("linkBc").href = `https://bandcamp.com/search?q=${encodeURIComponent(tr.artist)}`;
 
   // Pass exact track ID + artist context to BOOTH for instant shared-DB open!
-  $("boothLink").href = `./booth.html?id=${encodeURIComponent(tr.id)}&q=${encodeURIComponent(tr.artist)}`;
+  const boothHref = `./booth.html?id=${encodeURIComponent(tr.id)}&q=${encodeURIComponent(tr.artist)}`;
+  if ($("boothLink")) $("boothLink").href = boothHref;
+  if ($("boothLinkTop")) $("boothLinkTop").href = boothHref;
 
   if (STATE.playlistMode.active) {
     STATE.playlistMode.playedIds.add(tr.id);
@@ -780,7 +786,7 @@ async function openLinerNotes() {
 
   // Sonic profile, loudness telemetry & tags
   const comp = engine.calcCompensation(tr);
-  $("qualBadge").textContent = `INDIE Q: ${tr.qualityScore || 55}/99`;
+  if ($("qualBadge")) $("qualBadge").innerHTML = `INDIE Q <b>${tr.qualityScore || 55}</b>`;
   $("sonicSummary").textContent = `精密ジャンル: ${tr.subgenre}${tr.subgenre2 ? ` + ${tr.subgenre2}` : ""} // 推定音圧: ${comp.estLufs} LUFS (補正 ${comp.gainDb.toFixed(1)}dB)`;
   renderSonicBars($("sonicBars"), tr.sonicVec || [0.5,0.5,0.5,0.5,0.5]);
   $("trackTags").innerHTML = (tr.tags || []).map(tag =>
@@ -1211,11 +1217,15 @@ function resetStageToEmpty() {
   $("coverBg").classList.remove("ready");
   $("coverImg").removeAttribute("src");
   $("coverBg").style.backgroundImage = "";
-  $("coverSkeleton").textContent = "STOCK EMPTY // AUTO DIG または JSONドロップ";
-  $("coverSkeleton").style.display = "block";
-  $("badgeTL").innerHTML = "";
-  $("badgeTR").innerHTML = "";
-  $("badgeBR").innerHTML = "";
+  const skelTxt = $("coverSkeletonTxt");
+  if (skelTxt) skelTxt.textContent = "STOCK EMPTY";
+  else $("coverSkeleton").textContent = "STOCK EMPTY";
+  if ($("btnEmptyStartDig")) $("btnEmptyStartDig").classList.remove("is-hidden");
+  $("coverSkeleton").style.display = "flex";
+  $("badgeTL").textContent = "READY";
+  if ($("qualBadge")) $("qualBadge").innerHTML = "INDIE Q <b>--</b>";
+  $("badgeTR").textContent = "---";
+  if ($("badgeBR")) $("badgeBR").classList.add("is-hidden");
   $("reasonText").textContent = "AUTO DIG から曲を収集するか、JSONファイルをドロップしてください";
   $("flowText").textContent = "";
   $("trackTitle").textContent = "DIGSTATION READY";
@@ -2500,6 +2510,8 @@ async function bootDigApp() {
 
   if (STATE.tracks.length > 0) {
     await goNext(false);
+  } else {
+    resetStageToEmpty();
   }
 }
 

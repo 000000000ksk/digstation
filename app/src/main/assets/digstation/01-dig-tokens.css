@@ -1,9 +1,9 @@
 /* =========================================================================
    01-dig-tokens.css
-   DIGSTATION & LINER BOOTH Shared Design System Tokens
-   - Graphite Hardware Palette (DIGSTATION) & Archival Paper Palette (BOOTH)
-   - 8px Spatial Scale, 3-Tier Line Weight Hierarchy, Tabular Numerals
-   - Zero-OS-Slop Custom Controls (Toggles, Precision Fader, SVG Icons)
+   DIGSTATION & LINER BOOTH v2.1.0 Shared Design System Tokens
+   - Refined Matte Hardware (DIGSTATION) + Archival Paper (LINER BOOTH)
+   - Calibrated Tower Yellow Accent (#F0C419) + Intuitive Semantic Colors
+   - Precision Chamfered Radius (5px–10px), Delicate Hairlines, Tabular Numerals
    ========================================================================= */
 
 :root {
@@ -20,48 +20,60 @@
   --sp-4: 16px;
   --sp-6: 24px;
 
-  /* DIGSTATION Graphite Hardware Palette */
-  --bg: #0b0c0e;
-  --panel: #121417;
-  --panel-2: #181b20;
-  --panel-3: #1f2329;
-  --well: #08090b;
-  --ink: #f1f3f5;
-  --muted: #98a0ab;
+  /* Precision Chamfered Radii (Anti-Blocky, Anti-Slop) */
+  --r-sm: 5px;
+  --r-md: 7px;
+  --r-lg: 10px;
+
+  /* DIGSTATION Refined Matte Hardware Palette */
+  --bg: #0d0f12;
+  --panel: #14171c;
+  --panel-2: #1b1f26;
+  --panel-3: #232832;
+  --well: #0a0c0e;
+  --ink: #eef0f4;
+  --muted: #8c94a0;
   --dim: #5d6470;
 
-  /* 3-Tier Line Weight Hierarchy */
-  --line-hair: 1px solid #23272e;
-  --line-main: 1.5px solid #303640;
+  /* Delicate Hairline Hierarchy */
+  --hair: rgba(255, 255, 255, 0.08);
+  --hair-strong: rgba(255, 255, 255, 0.15);
+  --line-hair: 1px solid rgba(255, 255, 255, 0.08);
+  --line-main: 1px solid rgba(255, 255, 255, 0.15);
   --line-anchor: 3px solid;
 
-  /* Hardware Accent & Tally LED Colors */
-  --yellow: #facc15;
+  /* Calibrated Tower Accent & Intuitive Semantic Colors */
+  --yellow: #f0c419;
+  --yellow-soft: rgba(240, 196, 25, 0.14);
   --amber: #e69530;
-  --green: #26c26a;
-  --red: #e0463e;
+  --green: #1db954;        /* Intuitive Spotify / Match / Play green */
+  --green-soft: rgba(29, 185, 84, 0.14);
+  --red: #d64545;          /* Calm crimson for YouTube / SKIP / DROP */
+  --red-soft: rgba(214, 69, 69, 0.12);
   --crimson: #8f1d2c;
-  --cyan: #38bdf8;
-  --violet: #a78bfa;
+  --cyan: #1fa2c4;         /* Bandcamp teal / Flow cyan */
+  --violet: #4f6db8;       /* Intuitive AI indigo */
 
-  /* LINER BOOTH Archival Paper Palette */
-  --paper: #efebe2;
-  --paper-card: #f8f5ee;
-  --paper-pop: #ece3d0;
-  --paper-kraft: #e2d9c6;
-  --b-ink: #22201d;
-  --b-ink-soft: #59554d;
-  --b-ink-faint: #8c867a;
-  --b-rule: #cfc8b9;
+  /* LINER BOOTH Archival Paper Palette (Athenaeum / Meridian Delicacy) */
+  --paper: #f7f4ec;
+  --paper-card: #fcfbf7;
+  --paper-tint: #efece3;
+  --paper-pop: #faf6e6;
+  --paper-kraft: #e6dfd0;
+  --b-ink: #1c1b18;
+  --b-ink-soft: #5f5a50;
+  --b-ink-faint: #8a8376;
+  --b-rule: #ddd6c7;
+  --b-rule-strong: #c5bcaa;
   --b-rule-dark: #2c2925;
-  --sage: #4a5a44;
-  --rust: #b5412a;
-  --indigo: #334e68;
+  --sage: #236b43;         /* Intuitive Spotify green on paper */
+  --rust: #b23a2b;         /* Calm crimson on paper */
+  --indigo: #2f4878;       /* Intuitive AI indigo on paper */
 
   /* Typography */
   --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  --sans: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
-  --serif: "Shippori Mincho", "Yu Mincho", "Hiragino Mincho ProN", Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+  --serif: "Noto Serif JP", "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif;
 }
 
 * {
@@ -92,6 +104,22 @@ html {
   display: none !important;
 }
 
+/* Semantic Status Dot */
+.sem-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.sem-dot.spotify { background: var(--green); }
+.sem-dot.ai { background: var(--violet); }
+.sem-dot.youtube { background: var(--red); }
+.sem-dot.bandcamp { background: var(--cyan); }
+.sem-dot.yellow { background: var(--yellow); }
+.sem-dot.ink { background: var(--b-ink); }
+
 /* Unified 1.5px Line-Weight SVG Icons */
 .dig-ico {
   display: inline-block;
@@ -102,8 +130,8 @@ html {
   stroke: currentColor;
   fill: none;
   stroke-width: 1.5;
-  stroke-linecap: square;
-  stroke-linejoin: miter;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .dig-ico-sm {
@@ -121,43 +149,43 @@ html {
   display: inline-block;
   width: 6px;
   height: 6px;
+  border-radius: 50%;
   flex-shrink: 0;
   background: #363c46;
-  border: 1px solid #050607;
   transition: background-color 0.14s ease, box-shadow 0.14s ease;
 }
 
 .led.on-g {
   background: var(--green);
-  box-shadow: 0 0 6px rgba(38, 194, 106, 0.75);
+  box-shadow: 0 0 6px rgba(29, 185, 84, 0.7);
 }
 
 .led.on-y {
   background: var(--yellow);
-  box-shadow: 0 0 6px rgba(250, 204, 21, 0.75);
+  box-shadow: 0 0 6px rgba(240, 196, 25, 0.7);
 }
 
 .led.on-a {
   background: var(--amber);
-  box-shadow: 0 0 6px rgba(230, 149, 48, 0.75);
+  box-shadow: 0 0 6px rgba(230, 149, 48, 0.7);
 }
 
 .led.on-r {
   background: var(--red);
-  box-shadow: 0 0 6px rgba(224, 70, 62, 0.75);
+  box-shadow: 0 0 6px rgba(214, 69, 69, 0.7);
 }
 
 .led.on-c {
   background: var(--cyan);
-  box-shadow: 0 0 6px rgba(56, 189, 248, 0.75);
+  box-shadow: 0 0 6px rgba(31, 162, 196, 0.7);
 }
 
 .led.on-v {
   background: var(--violet);
-  box-shadow: 0 0 6px rgba(167, 139, 250, 0.75);
+  box-shadow: 0 0 6px rgba(79, 109, 184, 0.7);
 }
 
-/* Zero-OS-Slop Custom Toggle Switch (replaces raw browser checkboxes) */
+/* Custom Precision Toggle Switch */
 input[type="checkbox"].dig-switch {
   -webkit-appearance: none;
   appearance: none;
@@ -165,7 +193,8 @@ input[type="checkbox"].dig-switch {
   height: 22px;
   flex-shrink: 0;
   background: var(--well);
-  border: 1.5px solid #3c424d;
+  border: 1px solid var(--hair-strong);
+  border-radius: 999px;
   position: relative;
   cursor: pointer;
   margin: 0;
@@ -175,18 +204,18 @@ input[type="checkbox"].dig-switch {
 input[type="checkbox"].dig-switch::after {
   content: "";
   position: absolute;
-  top: 2px;
-  left: 2px;
+  top: 3px;
+  left: 3px;
   width: 14px;
   height: 14px;
-  background: #67707e;
-  border: 1px solid #090a0c;
+  border-radius: 50%;
+  background: #6f7785;
   transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.14s ease;
 }
 
 input[type="checkbox"].dig-switch:checked {
   border-color: var(--yellow);
-  background: #1d1a0b;
+  background: rgba(240, 196, 25, 0.18);
 }
 
 input[type="checkbox"].dig-switch:checked::after {
@@ -196,13 +225,12 @@ input[type="checkbox"].dig-switch:checked::after {
 
 /* Paper-theme variant for LINER BOOTH */
 input[type="checkbox"].dig-switch.paper-sw {
-  background: var(--paper-kraft);
-  border: 1px solid var(--b-rule-dark);
+  background: var(--paper-tint);
+  border: 1px solid var(--b-rule-strong);
 }
 
 input[type="checkbox"].dig-switch.paper-sw::after {
   background: var(--b-ink-faint);
-  border-color: var(--b-rule-dark);
 }
 
 input[type="checkbox"].dig-switch.paper-sw:checked {
@@ -212,7 +240,6 @@ input[type="checkbox"].dig-switch.paper-sw:checked {
 
 input[type="checkbox"].dig-switch.paper-sw:checked::after {
   background: var(--paper-card);
-  border-color: var(--b-rule-dark);
 }
 
 /* Precision Calibrated Crossfader (CHAOS Slider) */
@@ -232,24 +259,28 @@ input[type="checkbox"].dig-switch.paper-sw:checked::after {
   pointer-events: none;
 }
 
-.fader-ticks span {
+.fader-ticks span,
+.fader-ticks i {
   width: 1px;
   height: 4px;
-  background: #3a404a;
+  background: rgba(255, 255, 255, 0.14);
+  display: block;
 }
 
-.fader-ticks span.maj {
+.fader-ticks span.maj,
+.fader-ticks i.maj {
   height: 6px;
-  background: #6a7280;
+  background: rgba(255, 255, 255, 0.35);
 }
 
 input[type="range"].chaos-fader {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 6px;
-  background: linear-gradient(90deg, #1b4d32 0%, #5c4b14 50%, #631b1f 100%);
-  border: 1px solid #3c424d;
+  height: 5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(29, 185, 84, 0.5) 0%, rgba(240, 196, 25, 0.6) 50%, rgba(214, 69, 69, 0.6) 100%);
+  border: 1px solid var(--hair);
   outline: none;
   margin: 0;
   display: block;
@@ -260,17 +291,18 @@ input[type="range"].chaos-fader::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
   width: 18px;
-  height: 24px;
+  height: 22px;
+  border-radius: 4px;
   background: linear-gradient(180deg, #2d323b 0%, #171a1f 100%);
   border: 1.5px solid var(--yellow);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 2px 5px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
   cursor: pointer;
 }
 
 input[type="range"].chaos-fader::-moz-range-thumb {
   width: 18px;
-  height: 24px;
-  border-radius: 0;
+  height: 22px;
+  border-radius: 4px;
   background: #232730;
   border: 1.5px solid var(--yellow);
   cursor: pointer;

@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#f4f1e8" />
-  <title>LINER BOOTH v2.0.1.1</title>
+  <meta name="theme-color" content="#f7f4ec" />
+  <title>LINER BOOTH v2.1.0</title>
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -16,27 +16,28 @@
 
 <div class="booth-scroll-wrap">
   <div class="container">
-    <!-- HEADER -->
+    <!-- EDITORIAL MASTHEAD -->
     <header class="top-bar">
-      <div class="brand-wrap">
-        <div class="brand-title">LINER BOOTH</div>
-        <div class="brand-sub">ARCHIVAL LISTENING ROOM // v2.0.1</div>
-      </div>
-      <div class="top-actions">
-        <a href="./index.html" class="btn-dark" style="text-decoration:none;">
-          <span data-ico="vinyl" data-ico-cls="dig-ico-sm"></span>
-          <span>DIGSTATION</span>
+      <div class="masthead-r1">
+        <div class="brand-wrap">
+          <div class="brand-title">LINER BOOTH</div>
+          <div class="brand-sub">ARCHIVAL LISTENING ROOM // v2.1</div>
+        </div>
+        <a href="./index.html" class="btn-dig-return">
+          <span class="sem-dot yellow"></span>
+          <span>DIGSTATION ↗</span>
         </a>
-        <button type="button" class="btn-indigo" id="btnOpenAi">
-          <span data-ico="ai" data-ico-cls="dig-ico-sm"></span>
-          <span>AI LINER</span>
+      </div>
+      <div class="util-strip">
+        <button type="button" id="btnOpenAi">
+          <span class="sem-dot ai"></span>
+          <span>AI</span>
         </button>
-        <button type="button" class="btn-sage" id="btnOpenSp">
-          <span data-ico="spotify" data-ico-cls="dig-ico-sm"></span>
-          <span>SPOTIFY</span>
+        <button type="button" id="btnOpenSp">
+          <span class="sem-dot spotify"></span>
+          <span>Spotify</span>
         </button>
-        <button type="button" class="btn-ghost" id="btnOpenImport">
-          <span data-ico="import" data-ico-cls="dig-ico-sm"></span>
+        <button type="button" id="btnOpenImport">
           <span>JSON</span>
         </button>
         <div class="view-switch" role="group" aria-label="表示モード">
@@ -49,10 +50,10 @@
     <!-- RESEARCH DESK -->
     <section class="desk">
       <div class="desk-tabs" id="deskTabs">
-        <button type="button" class="desk-tab active" data-tab="keyword">探索デスク</button>
-        <button type="button" class="desk-tab" data-tab="digdb">共有DB読込</button>
-        <button type="button" class="desk-tab" data-tab="spotify">Spotify連携</button>
-        <button type="button" class="desk-tab" data-tab="zine">楽器・録音ZINE</button>
+        <button type="button" class="desk-tab active" data-tab="keyword">探索</button>
+        <button type="button" class="desk-tab" data-tab="digdb">共有DB</button>
+        <button type="button" class="desk-tab" data-tab="spotify">Spotify</button>
+        <button type="button" class="desk-tab" data-tab="zine">ZINE</button>
       </div>
 
       <!-- TAB: KEYWORD -->
@@ -60,9 +61,9 @@
         <div class="mode-pills" id="modePills">
           <button type="button" class="pill active" data-mode="indie">良質インディー</button>
           <button type="button" class="pill" data-mode="context">文脈・芋づる</button>
-          <button type="button" class="pill" data-mode="artist">アーティスト深掘り</button>
-          <button type="button" class="pill" data-mode="ost">劇伴・スコア</button>
-          <button type="button" class="pill" data-mode="vocacolle">ボカコレ / VocaDB</button>
+          <button type="button" class="pill" data-mode="artist">深掘り</button>
+          <button type="button" class="pill" data-mode="ost">劇伴</button>
+          <button type="button" class="pill" data-mode="vocacolle">ボカコレ</button>
         </div>
         <div class="voca-row is-hidden" id="bVocaPresets">
           <button type="button" class="pill" data-bvq="ボカコレ2025冬">ボカコレ2025冬</button>
@@ -155,14 +156,14 @@
 <div class="tray-bar" id="trayBar">
   <div class="tray-left">
     <button type="button" class="btn-ghost" id="btnToggleTray">
-      <span>PICK TRAY</span>
+      <span>PICK</span>
       <b id="pickCount" class="tnum">0</b>
     </button>
     <span class="tray-hint" id="trayHint">気になる曲をPICKしてDIGSTATIONへ送る</span>
   </div>
   <div class="tray-right">
     <button type="button" class="btn-rust" id="btnPushQuick">DIGSTATIONへ送る</button>
-    <button type="button" class="btn-ghost" id="btnExportPicked">PICK書き出し</button>
+    <button type="button" class="btn-ghost" id="btnExportPicked">保存</button>
     <button type="button" class="btn-ghost" id="btnExportAll">全棚書き出し</button>
     <button type="button" class="btn-ghost" id="btnClearPicked">CLEAR</button>
   </div>

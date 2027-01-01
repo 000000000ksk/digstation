@@ -642,11 +642,10 @@ async function selectTrack(id, scrollOnMobile = false) {
       </div>
       <div class="critic-links" id="dCriticLinks">
         <a class="critic-pill pf" href="https://pitchfork.com/search/?query=${qArt}" target="_blank" rel="noopener">Pitchfork ↗</a>
-        <a class="critic-pill rym" href="https://rateyourmusic.com/search?searchterm=${qArt}&searchtype=a" target="_blank" rel="noopener">RateYourMusic ↗</a>
+        <a class="critic-pill rym" href="https://rateyourmusic.com/search?searchterm=${qArt}&searchtype=a" target="_blank" rel="noopener">RYM ↗</a>
         <a class="critic-pill jp" href="https://mikiki.tokyo.jp/search?fulltext=${qArt}" target="_blank" rel="noopener">Mikiki ↗</a>
         <a class="critic-pill jp" href="https://www.ele-king.net/?s=${qArt}" target="_blank" rel="noopener">ele-king ↗</a>
         <a class="critic-pill jp" href="https://ototoy.jp/find/?q=${qArt}" target="_blank" rel="noopener">OTOTOY ↗</a>
-        <a class="critic-pill gear" href="https://equipboard.com/search?search_term=${qArt}" target="_blank" rel="noopener">Equipboard(機材) ↗</a>
         <a class="critic-pill" href="https://www.discogs.com/search/?q=${qArt}&type=artist" target="_blank" rel="noopener">Discogs ↗</a>
       </div>
       <div class="liner-text" id="dWikiSummary">Wikipediaから音楽性・背景を取得中...</div>
@@ -671,7 +670,7 @@ async function selectTrack(id, scrollOnMobile = false) {
 
     <div class="liner-grid">
       <div class="liner-box">
-        <h4>MEMBERS &amp; RECORDING CREDITS</h4>
+        <h4>MEMBERS &amp; CREDITS · <a href="https://equipboard.com/search?search_term=${qArt}" target="_blank" rel="noopener" style="color:var(--indigo);text-decoration:none;">Equipboard ↗</a></h4>
         <div class="liner-text" id="dMbBody">MusicBrainzから取得中...</div>
         <div class="tag-row" id="dTags"></div>
       </div>
@@ -682,10 +681,10 @@ async function selectTrack(id, scrollOnMobile = false) {
     </div>
 
     <div class="ext-row">
-      <a class="btn-link" href="https://open.spotify.com/search/${qFull}" target="_blank" rel="noopener">SPOTIFY ↗</a>
-      <a class="btn-link" href="${tr.ytId ? `https://www.youtube.com/watch?v=${escHtml(tr.ytId)}` : `https://www.youtube.com/results?search_query=${qFull}`}" target="_blank" rel="noopener">YOUTUBE ↗</a>
-      <a class="btn-link" href="${tr.nicoId ? `https://www.nicovideo.jp/watch/${escHtml(tr.nicoId)}` : `https://www.nicovideo.jp/search/${qFull}`}" target="_blank" rel="noopener">ニコニコ ↗</a>
-      <a class="btn-link" href="https://bandcamp.com/search?q=${qArt}" target="_blank" rel="noopener">BANDCAMP ↗</a>
+      <a class="btn-link" href="https://open.spotify.com/search/${qFull}" target="_blank" rel="noopener"><span class="sem-dot spotify"></span><span>Spotify</span></a>
+      <a class="btn-link" href="${tr.ytId ? `https://www.youtube.com/watch?v=${escHtml(tr.ytId)}` : `https://www.youtube.com/results?search_query=${qFull}`}" target="_blank" rel="noopener"><span class="sem-dot youtube"></span><span>YouTube</span></a>
+      <a class="btn-link" href="${tr.nicoId ? `https://www.nicovideo.jp/watch/${escHtml(tr.nicoId)}` : `https://www.nicovideo.jp/search/${qFull}`}" target="_blank" rel="noopener"><span class="sem-dot ink"></span><span>Niconico</span></a>
+      <a class="btn-link" href="https://bandcamp.com/search?q=${qArt}" target="_blank" rel="noopener"><span class="sem-dot bandcamp"></span><span>Bandcamp</span></a>
     </div>
   `;
 
@@ -706,7 +705,7 @@ async function selectTrack(id, scrollOnMobile = false) {
   if ($("btnSetupAiInline")) $("btnSetupAiInline").onclick = () => openAiModal();
   if ($("btnBackToShelf")) {
     $("btnBackToShelf").onclick = () => {
-      document.querySelector(".shelf-panel")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      document.querySelector(".shelf-col, .shelf-panel")?.scrollIntoView({ behavior: "smooth", block: "start" });
     };
   }
   if (scrollOnMobile && document.body.classList.contains("view-sp")) {
