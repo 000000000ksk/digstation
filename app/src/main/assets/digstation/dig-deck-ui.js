@@ -243,9 +243,9 @@ function updateHeaderStats() {
   const kept = active.filter(t => t.kept);
   const unplayed = active.filter(t => (t.playedCount || 0) === 0 && (!STATE.excludeKept || !t.kept));
 
-  $("stockPill").innerHTML = `STOCK: <b>${active.length}</b>`;
-  $("bCount").textContent = kept.length;
-  $("unplayedCnt").textContent = `未聴: ${unplayed.length}/${active.length}`;
+  if ($("unplayedCnt")) $("unplayedCnt").textContent = String(active.length);
+  if ($("stockPill")) $("stockPill").title = `STOCK ${active.length} / 未聴 ${unplayed.length}`;
+  if ($("bCount")) $("bCount").textContent = String(kept.length);
 
   const c = STATE.chaos;
   $("chaosValLabel").textContent = `CHAOS: ${c}%`;
@@ -255,22 +255,29 @@ function updateHeaderStats() {
   if (STATE.playlistMode.active) {
     const gLbl = STATE.playlistMode.genre ? STATE.playlistMode.genre.split(" / ")[0] : "ALL";
     const totalPl = getKeptTracksByGenre(STATE.playlistMode.genre).length;
-    plPill.classList.remove("is-hidden");
-    plPill.textContent = `${gLbl}(${totalPl}) ✕`;
+    if (plPill) { plPill.classList.remove("is-hidden"); plPill.textContent = `${gLbl}(${totalPl}) ✕`; }
     modeTxt = nextPeek ? `NEXT: ${nextPeek.title} / ${nextPeek.artist}` : "KEPT PLAYLIST";
   } else {
-    plPill.classList.add("is-hidden");
+    if (plPill) plPill.classList.add("is-hidden");
     if (STATE.radioSeed) modeTxt = `RADIO(${STATE.radioSeed.artist}) → ${nextPeek ? nextPeek.title : "..."}`;
     else if (STATE.filterScene && SCENE_PRESETS[STATE.filterScene]) modeTxt = `${SCENE_PRESETS[STATE.filterScene].label} → ${nextPeek ? nextPeek.title : "..."}`;
     else if (STATE.filterGenre) modeTxt = `[${STATE.filterGenre.split(" / ")[0]}] ${modeTxt}`;
   }
   $("nextModeLabel").textContent = modeTxt;
 
-  $("btnFilter").classList.toggle("active", !!(STATE.filterGenre || STATE.filterScene || STATE.filterMinQuality >= 65));
-  $("btnFlowToggle").textContent = STATE.flowMode ? "FLOW" : "FREE";
-  $("btnFlowToggle").className = `sub-btn ${STATE.flowMode ? "flow-on" : "btn-dim"}`;
-  $("btnRadioToggle").className = `sub-btn ${STATE.radioSeed ? "radio-on" : "btn-dim"}`;
-  $("btnRadioToggle").textContent = STATE.radioSeed ? "📻ON" : "📻";
+  if ($("btnFilter")) $("btnFilter").classList.toggle("sw-cyan-on", !!(STATE.filterGenre || STATE.filterScene || STATE.filterMinQuality >= 65));
+  if ($("btnFlowToggle")) {
+    $("btnFlowToggle").classList.toggle("sw-cyan-on", !!STATE.flowMode);
+    let m = $("btnFlowToggle").querySelector(".tree-item-meta");
+    if (!m) { m = document.createElement("span"); m.className = "tree-item-meta"; $("btnFlowToggle").appendChild(m); }
+    m.textContent = STATE.flowMode ? "ON" : "OFF";
+  }
+  if ($("btnRadioToggle")) {
+    $("btnRadioToggle").classList.toggle("sw-cyan-on", !!STATE.radioSeed);
+    let m = $("btnRadioToggle").querySelector(".tree-item-meta");
+    if (!m) { m = document.createElement("span"); m.className = "tree-item-meta"; $("btnRadioToggle").appendChild(m); }
+    m.textContent = STATE.radioSeed ? "ON" : "OFF";
+  }
   $("btnPrevTrack").disabled = STATE.history.length === 0;
   const hasMv = !!(STATE.current && (STATE.current.ytId || STATE.current.nicoId));
   $("btnMvToggle").classList.toggle("mv-has", hasMv && !STATE.embedOpen);
@@ -301,17 +308,17 @@ function updateKeepButtonUI() {
   if (!tr) {
     btn.textContent = "↑ KEEP";
     btn.className = "btn-y";
-    br.innerHTML = "";
+    if (br) br.classList.add("is-hidden");
     return;
   }
   if (tr.kept) {
     btn.innerHTML = `${DIG_ICONS.starFill("dig-ico-sm")}<span>KEPT</span>`;
     btn.className = "btn-kept-on";
-    br.innerHTML = `<span class="pill-tag pill-kept">★ KEPT</span>`;
+    if (br) { br.classList.remove("is-hidden"); br.innerHTML = `<span class="sem-dot spotify"></span><span>KEPT</span>`; }
   } else {
     btn.textContent = "↑ KEEP";
     btn.className = "btn-y";
-    br.innerHTML = "";
+    if (br) br.classList.add("is-hidden");
   }
 }
 
@@ -515,14 +522,14 @@ async function loadTrack(pickObj, autoPlay = true) {
     STATE.playlistMode.playedIds.add(tr.id);
   }
 
-  // Build SoundCloud-style waveform + Media Session + precompute UP NEXT (and preload next cover!)
-  buildWaveformForTrack(tr, 13, 30);
-  updateMediaSession(tr);
-  buildUpNextQueue(5);
-  updateHeaderStats();
-  renderPcSidebar();
+  // Build SoundCloud-style waveform + Media Session + precompute UP NEXT (isolated so UI errors never block audio)
+  try { buildWaveformForTrack(tr, 13, 30); } catch (e) { console.warn("waveform err", e); }
+  try { updateMediaSession(tr); } catch (e) { console.warn("mediaSession err", e); }
+  try { buildUpNextQueue(5); } catch (e) { console.warn("upNext err", e); }
+  try { updateHeaderStats(); } catch (e) { console.warn("headerStats err", e); }
+  try { renderPcSidebar(); } catch (e) { console.warn("pcSidebar err", e); }
 
-  // Setup audio playback
+  // Setup audio playback (guaranteed execution)
   await startTrackAudio(tr, autoPlay);
 }
 

@@ -1,5 +1,12 @@
 # DIGSTATION & LINER BOOTH Changelog
 
+## v2.1.3 (2026-04-20) — 曲切替時の自動再生切替不能バグの根本修正
+- **`updateHeaderStats()` の DOM 破壊クラッシュ修正 (`dig-deck-ui.js`)**:
+  - `$("stockPill").innerHTML = ...` が子要素 `<b id="unplayedCnt">` を消去し、直後の `$("unplayedCnt").textContent` で `TypeError (null)` が発生して `loadTrack()` が `startTrackAudio()` に到達する前に毎回中断していた根本原因を修正。
+  - `btnFlowToggle` / `btnRadioToggle` の `.tree-item` 構造保護と絵文字除去、および `loadTrack()` 内の補助UI更新のエラー隔離を追加。
+- **厳格 DOM モック回帰テスト強化**: `innerHTML` 書き換え時に子 ID が実際に消滅するリアルDOM挙動と「存在しない ID に `null` を返す」厳格モードで 11回連続切替＆全Audio切替を検証。
+- **Android APK**: `versionCode = 25` / `versionName = "2.1.3"` へ更新し、`app/src/main/assets/digstation/` の全15アセットを完全同期。
+
 ## v2.1.2 (2026-04-20) — Phase 1 土台完全固定（完全1:1正方形ジャケット・スワイプ物理復活・再生エンジン刷新）
 - **完全 1:1 正方形ジャケット修正 (`02-dig-deck.css`)**:
   - `.cover-box` に `container-type: size; touch-action: none;` を指定し、`.sleeve-square` を `width: min(100cqw, 100cqh); height: min(100cqw, 100cqh);` へ変更。縦長スマホ画面でのジャケット左右切り取りを根絶。
