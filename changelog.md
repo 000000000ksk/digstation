@@ -1,3 +1,13 @@
+## v2.2.4 (2027-01-01) — Spotify フル再生自動ON & DIGモーダル2タブ統合
+- **Spotify 接続時のフル再生自動 ON & メニュー行の統一**:
+  - 接続成功時（および既存接続済みセッション）に `フル再生 (Spotify Connect)` を自動で ON へ初期化。
+  - `COMMAND TREE` の `#spBtn` がクラスを上書きされていた不具合を修正し、他行と同じ横長行（`Spotify 連携・フル再生・端末` + 右端 `FULL` / `30s` / `OFF` バッジ）へ統一。
+  - `SPモーダル` にワンタップの **Spotifyアプリを開く ↗** ボタンを追加。
+- **`AUTO DIG` モーダルを「通常DIG / Spotify起点 × CHAOS」の2タブへ統合**:
+  - 下部に折り畳まれていた `起点ミックス` を廃止し、モーダル最上部の2タブで即アクセス可能に。
+  - `Spotify起点` タブ内に「接続状態＆FULL切替」「マイプレイリスト一覧（そのまま取込 / 起点×CHAOS展開）」「曲・アルバム・PL指定検索」「今の曲を起点」を1画面に集約。
+- **Android バージョン**: `versionCode = 31`, `versionName = "2.2.4"`。
+
 ## v2.2.3 (2027-01-01) — Spotify OAuth 復帰時の取りこぼし・サイレント失敗を完全修正
 - **Android 復帰時の `code` 受け渡しを二重化（`MainActivity.kt`）**: ブラウザから `digstation://callback?code=...` で戻った際、初回起動時は `startUrl?code=...` として渡し、復帰時も `window.__DIG_PENDING_SP_CODE` へ退避してから `digOnSpotifyCallback` を呼ぶことで JS 初期化との競合による取りこぼしを根絶。
 - **`redirect_uri` 完全一致＆重複交換防止（`dig-deck-ui.js`）**: `/authorize` に渡した `redirect_uri` を `dig_sp_auth_redirect_uri` に保存してトークン交換時に再利用。同一 `code` の二重送信をガード。

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="color-scheme" content="dark" />
   <meta name="theme-color" content="#0d0f12" />
-  <title>DIGSTATION v2.2.3</title>
+  <title>DIGSTATION v2.2.4</title>
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="stylesheet" href="./01-dig-tokens.css" />
   <link rel="stylesheet" href="./02-dig-deck.css" />
@@ -325,7 +325,7 @@
 <div class="menu-tree-backdrop" id="menuTreeBackdrop"></div>
 <nav class="menu-tree-drawer" id="menuTreeDrawer" aria-label="メニューツリー">
   <div class="tree-head">
-    <span>COMMAND TREE // v2.2.3</span>
+    <span>COMMAND TREE // v2.2.4</span>
     <button type="button" class="modal-close-btn" id="btnMenuTreeClose" aria-label="閉じる"><span data-ico="close" data-ico-cls="dig-ico-sm"></span></button>
   </div>
   <div class="tree-body">
@@ -376,7 +376,8 @@
           <span class="tree-item-meta">OPEN</span>
         </a>
         <button type="button" class="tree-item" id="spBtn">
-          <span class="tree-item-left"><span data-ico="spotify" data-ico-cls="dig-ico-sm"></span><span>SPOTIFY PKCE</span></span>
+          <span class="tree-item-left"><span class="sem-dot spotify"></span><span>Spotify 連携・フル再生・端末</span></span>
+          <span class="tree-item-meta" id="spBtnMeta">OFF</span>
         </button>
         <button type="button" class="tree-item" id="navJson">
           <span class="tree-item-left"><span data-ico="import" data-ico-cls="dig-ico-sm"></span><span>JSON バックアップ / 取込</span></span>
@@ -415,6 +416,12 @@
       </button>
     </div>
     <div class="modal-body">
+      <div class="dig-top-tabs" id="digTopTabs">
+        <button type="button" class="dig-top-tab active" id="tabDigNormal" data-dig-tab="normal">通常DIG</button>
+        <button type="button" class="dig-top-tab" id="tabDigSeed" data-dig-tab="seed"><span class="sem-dot spotify"></span><span>Spotify起点 × CHAOS</span></button>
+      </div>
+
+      <div id="digPanelNormal" class="dig-tab-panel">
       <div class="dig-mode-grid" id="digModeGrid">
         <button type="button" class="dm-btn active" data-mode="indie">良質インディー</button>
         <button type="button" class="dm-btn" data-mode="chain">芋づる連想</button>
@@ -490,30 +497,6 @@
       </div>
       <div class="dig-log" id="digLog"></div>
 
-      <details class="dig-extras" id="seedMixBox">
-        <summary>起点ミックス (曲 / アルバム / プレイリスト × CHAOS)</summary>
-        <div class="dig-extras-body">
-          <div class="seed-type-bar" id="seedTypeBar">
-            <button type="button" class="seed-type-btn active" data-seed-type="track">曲起点</button>
-            <button type="button" class="seed-type-btn" data-seed-type="album">アルバム起点</button>
-            <button type="button" class="seed-type-btn" data-seed-type="playlist">プレイリスト起点</button>
-          </div>
-          <div class="m-field" style="margin-top:6px;">
-            <label class="m-label" for="seedQueryInput">SEED KEYWORD / SPOTIFY URL</label>
-            <input type="text" class="dig-input" id="seedQueryInput" placeholder="曲名・アルバム名・Spotify URL (track/album/playlist)" />
-          </div>
-          <div class="m-grid-2">
-            <button type="button" class="btn-dig-subtle" id="btnSeedFromCurrent">今の曲を起点</button>
-            <button type="button" class="btn-dig-subtle" id="btnSeedFromSpPl">選択PLを起点</button>
-          </div>
-          <div class="m-grid-2">
-            <button type="button" class="btn-dig-primary" id="btnRunSeedChaos">起点 × CHAOS で展開</button>
-            <button type="button" class="btn-dig-secondary" id="btnClearSeed">起点解除</button>
-          </div>
-          <div class="seed-active-pill is-hidden" id="seedActiveBadge"></div>
-        </div>
-      </details>
-
       <details class="dig-extras">
         <summary>URL直接追加 / 新譜チェック</summary>
         <div class="dig-extras-body">
@@ -527,6 +510,50 @@
           </div>
         </div>
       </details>
+      </div><!-- /digPanelNormal -->
+
+      <div id="digPanelSeed" class="dig-tab-panel is-hidden">
+        <div class="sp-quick-strip" id="seedSpQuickBar">
+          <div class="sp-quick-row">
+            <span class="sp-quick-status" id="seedSpStatus"><span class="sem-dot spotify"></span>Spotify未接続</span>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn-mini-hw" id="btnSeedSpToggleFull">FULL: OFF</button>
+              <button type="button" class="btn-mini-hw" id="btnSeedOpenSpModal">SP設定</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="m-field">
+          <label class="m-label" for="seedSpPlSelect">マイプレイリストから読み込む</label>
+          <div style="display:flex;gap:6px;">
+            <select class="dig-select" id="seedSpPlSelect" style="flex:1;min-width:0;max-width:100%;">
+              <option value="">接続するとプレイリストが表示されます</option>
+            </select>
+            <button type="button" class="btn-inline-act" id="btnSeedPlRefresh">更新</button>
+          </div>
+          <div class="m-grid-2" style="margin-top:6px;">
+            <button type="button" class="btn-dig-secondary" id="btnSeedFromSpPl">このPLを起点 × CHAOS</button>
+            <button type="button" class="btn-dig-subtle" id="btnSeedImportPlDirect">そのままSTOCKへ取込</button>
+          </div>
+        </div>
+
+        <div class="m-field">
+          <span class="m-label">曲 / アルバム / プレイリストを指定</span>
+          <div class="seed-type-bar" id="seedTypeBar">
+            <button type="button" class="seed-type-btn active" data-seed-type="track">曲起点</button>
+            <button type="button" class="seed-type-btn" data-seed-type="album">アルバム起点</button>
+            <button type="button" class="seed-type-btn" data-seed-type="playlist">プレイリスト起点</button>
+          </div>
+          <input type="text" class="dig-input" id="seedQueryInput" style="margin-top:6px;" placeholder="曲名・アルバム名・Spotify URL を入力" />
+        </div>
+
+        <div class="m-grid-2">
+          <button type="button" class="btn-dig-primary" id="btnRunSeedChaos">起点 × CHAOS で開始</button>
+          <button type="button" class="btn-dig-subtle" id="btnSeedFromCurrent">今の曲を起点</button>
+        </div>
+        <button type="button" class="btn-dig-subtle is-hidden" id="btnClearSeed" style="width:100%;">現在の起点ミックスを解除</button>
+        <div class="seed-active-pill is-hidden" id="seedActiveBadge"></div>
+      </div><!-- /digPanelSeed -->
     </div>
   </div>
 </div>
@@ -764,7 +791,10 @@
             </select>
             <button type="button" id="btnRefreshSpDevices">端末更新</button>
           </div>
-          <div class="sp-connect-note">Spotifyアプリを起動した端末でフル再生します（未起動時は自動で30秒試聴へ切替）。初回は「Spotify接続」から再認可してください。</div>
+          <div style="display:flex;gap:6px;margin-top:6px;">
+            <a href="https://open.spotify.com/" target="_blank" rel="noopener" class="btn-dig-subtle" id="btnWakeSpotifyApp" style="flex:1;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">Spotifyアプリを開く ↗</a>
+          </div>
+          <div class="sp-connect-note">Spotifyアプリを裏で起動した状態でフル再生します（未起動時は自動で30秒試聴へフォールバック）。</div>
         </div>
 
         <div class="m-label" style="margin-top:12px;margin-bottom:6px;">SYNC / IMPORT PLAYLIST</div>

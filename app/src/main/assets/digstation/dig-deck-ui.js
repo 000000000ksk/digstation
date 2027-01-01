@@ -1025,7 +1025,8 @@ function loadSpotifyStorage() {
   STATE.sp.refreshToken = localStorage.getItem("dig_sp_refresh") || localStorage.getItem("sp_refresh_token") || "";
   STATE.sp.expiresAt = Number(localStorage.getItem("dig_sp_expires") || localStorage.getItem("sp_expires_at") || 0);
   STATE.sp.targetPlaylistId = localStorage.getItem("dig_sp_target_pl") || "";
-  STATE.sp.connectMode = localStorage.getItem("dig_sp_connect_mode") === "1";
+  const savedConn = localStorage.getItem("dig_sp_connect_mode");
+  STATE.sp.connectMode = savedConn === null ? !!STATE.sp.accessToken : (savedConn === "1");
   STATE.sp.deviceId = localStorage.getItem("dig_sp_device_id") || "";
   STATE.sp.deviceName = localStorage.getItem("dig_sp_device_name") || "";
   updateSpotifyUI();
@@ -1046,13 +1047,18 @@ function saveSpotifyStorage() {
 function updateSpotifyUI() {
   const on = !!(STATE.sp.accessToken && Date.now() < STATE.sp.expiresAt);
   const btn = $("spBtn");
-  if (btn) {
+  const meta = $("spBtnMeta");
+  if (meta) {
+    meta.textContent = on ? (STATE.sp.connectMode ? "FULL" : "30s") : "OFF";
+  } else if (btn) {
     btn.textContent = on ? (STATE.sp.connectMode ? "SP:FULL" : "SP:ON") : "SP:OFF";
-    btn.className = `sp-mini ${on ? "btn-g" : "btn-r"}`;
+  }
+  if (btn) {
+    btn.classList.toggle("is-on", on);
   }
   if ($("spStatusText")) {
     $("spStatusText").textContent = on
-      ? (STATE.sp.connectMode ? "接続済み（Spotify Connect フル再生 ON）" : "接続済み（プレイリスト同期・Connect利用可能）")
+      ? (STATE.sp.connectMode ? "接続済み（Spotify Connect フル再生 ON）" : "接続済み（30秒試聴モード・Connect利用可能）")
       : "未接続";
   }
   if ($("spPlSection")) $("spPlSection").classList.toggle("is-hidden", !on);
@@ -1061,6 +1067,15 @@ function updateSpotifyUI() {
       ? "フル再生 (Spotify Connect): ON"
       : "フル再生 (Spotify Connect): OFF";
     $("btnSpConnectMode").classList.toggle("sw-green-on", STATE.sp.connectMode);
+  }
+  if ($("seedSpStatus")) {
+    $("seedSpStatus").innerHTML = on
+      ? `<span class="sem-dot spotify"></span><span>Spotify接続済み${STATE.sp.connectMode ? " · フル再生ON" : ""}</span>`
+      : `<span class="sem-dot"></span><span>Spotify未接続（SP設定から接続）</span>`;
+  }
+  if ($("btnSeedSpToggleFull")) {
+    $("btnSeedSpToggleFull").textContent = STATE.sp.connectMode ? "FULL: ON" : "FULL: OFF";
+    $("btnSeedSpToggleFull").classList.toggle("is-on", on && STATE.sp.connectMode);
   }
 }
 
@@ -1150,6 +1165,7 @@ async function handleSpotifyCallback(explicitCode = null) {
       STATE.sp.accessToken = data.access_token;
       STATE.sp.refreshToken = data.refresh_token || STATE.sp.refreshToken;
       STATE.sp.expiresAt = Date.now() + (data.expires_in || 3600) * 1000 - 30000;
+      if (localStorage.getItem("dig_sp_connect_mode") !== "0") STATE.sp.connectMode = true;
       localStorage.removeItem("dig_sp_verifier");
       localStorage.removeItem("dig_sp_auth_redirect_uri");
       saveSpotifyStorage();
@@ -1218,6 +1234,11 @@ async function fetchSpotifyPlaylists() {
         return `<option value="${escHtml(p.id)}">${escHtml(nm)} (${cnt})</option>`;
       }).join("");
     if (STATE.sp.targetPlaylistId) sel.value = STATE.sp.targetPlaylistId;
+    const seedSel = $("seedSpPlSelect");
+    if (seedSel) {
+      seedSel.innerHTML = sel.innerHTML;
+      if (STATE.sp.targetPlaylistId) seedSel.value = STATE.sp.targetPlaylistId;
+    }
   } catch (_) {}
 }
 
@@ -2731,12 +2752,50 @@ function wireEvents() {
       });
     };
   }
+  // v2.2.4: 2-tab AUTO DIG switching (通常DIG / Spotify起点)
+  const switchDigTab = (tab) => {
+    const isSeed = tab === "seed";
+    if ($("tabDigNormal")) $("tabDigNormal").classList.toggle("active", !isSeed);
+    if ($("tabDigSeed")) $("tabDigSeed").classList.toggle("active", isSeed);
+    if ($("digPanelNormal")) $("digPanelNormal").classList.toggle("is-hidden", isSeed);
+    if ($("digPanelSeed")) $("digPanelSeed").classList.toggle("is-hidden", !isSeed);
+    if (isSeed && STATE.sp.accessToken && (!STATE.sp.playlists || !STATE.sp.playlists.length)) {
+      fetchSpotifyPlaylists();
+    }
+  };
+  if ($("tabDigNormal")) $("tabDigNormal").onclick = () => switchDigTab("normal");
+  if ($("tabDigSeed")) $("tabDigSeed").onclick = () => switchDigTab("seed");
+  if ($("btnSeedOpenSpModal")) $("btnSeedOpenSpModal").onclick = () => { closeModal("autoDigModal"); openModal("spModal"); };
+  if ($("btnSeedSpToggleFull")) {
+    $("btnSeedSpToggleFull").onclick = () => {
+      if (!STATE.sp.accessToken) { closeModal("autoDigModal"); openModal("spModal"); return; }
+      if ($("btnSpConnectMode")) $("btnSpConnectMode").click();
+    };
+  }
+  if ($("btnSeedPlRefresh")) $("btnSeedPlRefresh").onclick = () => fetchSpotifyPlaylists();
+  if ($("seedSpPlSelect")) {
+    $("seedSpPlSelect").onchange = (e) => {
+      STATE.sp.targetPlaylistId = e.target.value || "";
+      if ($("spTargetPlaylist")) $("spTargetPlaylist").value = STATE.sp.targetPlaylistId;
+      saveSpotifyStorage();
+    };
+  }
+  if ($("btnSeedImportPlDirect")) {
+    $("btnSeedImportPlDirect").onclick = () => {
+      const plId = $("seedSpPlSelect")?.value || STATE.sp.targetPlaylistId;
+      if (plId) {
+        STATE.sp.targetPlaylistId = plId;
+        if ($("spTargetPlaylist")) $("spTargetPlaylist").value = plId;
+      }
+      importSelectedSpotifyPlaylistToStock();
+    };
+  }
   if ($("btnSeedFromSpPl")) {
     $("btnSeedFromSpPl").onclick = async () => {
       const token = await ensureSpToken();
-      const plId = STATE.sp.targetPlaylistId || $("spTargetPlaylist")?.value;
+      const plId = $("seedSpPlSelect")?.value || STATE.sp.targetPlaylistId || $("spTargetPlaylist")?.value;
       if (!token || !plId) {
-        showToast("先にSPモーダルからSpotify接続＆プレイリスト選択をしてください", 2800);
+        showToast("先にSP設定からSpotify接続＆プレイリスト選択をしてください", 2800);
         return;
       }
       const bundle = await spFetchSeedBundle(token, "playlist", plId);
@@ -2778,15 +2837,18 @@ let selectedSeedType = "track";
 
 function updateSeedBadgeUI() {
   const badge = $("seedActiveBadge");
+  const clrBtn = $("btnClearSeed");
   if (!badge) return;
   if (!STATE.seedMode) {
     badge.classList.add("is-hidden");
     badge.textContent = "";
+    if (clrBtn) clrBtn.classList.add("is-hidden");
     return;
   }
   const typeJp = STATE.seedMode.type === "album" ? "アルバム" : (STATE.seedMode.type === "playlist" ? "プレイリスト" : "曲");
   badge.classList.remove("is-hidden");
   badge.textContent = `ACTIVE SEED [${typeJp}]: ${STATE.seedMode.label} / CHAOS ${STATE.chaos}%`;
+  if (clrBtn) clrBtn.classList.remove("is-hidden");
 }
 
 function clearSeedMode(silent = false) {
