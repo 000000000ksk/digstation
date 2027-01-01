@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#f4f1e8" />
+  <title>LINER BOOTH v2.0</title>
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=Noto+Serif+JP:wght@500;700&display=swap" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="./01-dig-tokens.css" />
+  <link rel="stylesheet" href="./03-booth-layout.css" />
+</head>
+<body class="view-sp">
+
+<div class="booth-scroll-wrap">
+  <div class="container">
+    <!-- HEADER -->
+    <header class="top-bar">
+      <div class="brand-wrap">
+        <div class="brand-title">LINER BOOTH</div>
+        <div class="brand-sub">ARCHIVAL LISTENING ROOM // v2.0</div>
+      </div>
+      <div class="top-actions">
+        <a href="./index.html" class="btn-dark" style="text-decoration:none;">
+          <span data-ico="vinyl" data-ico-cls="dig-ico-sm"></span>
+          <span>DIGSTATION</span>
+        </a>
+        <button type="button" class="btn-indigo" id="btnOpenAi">
+          <span data-ico="ai" data-ico-cls="dig-ico-sm"></span>
+          <span>AI LINER</span>
+        </button>
+        <button type="button" class="btn-sage" id="btnOpenSp">
+          <span data-ico="spotify" data-ico-cls="dig-ico-sm"></span>
+          <span>SPOTIFY</span>
+        </button>
+        <button type="button" class="btn-ghost" id="btnOpenImport">
+          <span data-ico="import" data-ico-cls="dig-ico-sm"></span>
+          <span>JSON</span>
+        </button>
+        <div class="view-switch" role="group" aria-label="表示モード">
+          <button type="button" class="vs-btn active" id="btnViewSp">SP</button>
+          <button type="button" class="vs-btn" id="btnViewPc">PC</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- RESEARCH DESK -->
+    <section class="desk">
+      <div class="desk-tabs" id="deskTabs">
+        <button type="button" class="desk-tab active" data-tab="keyword">探索デスク</button>
+        <button type="button" class="desk-tab" data-tab="digdb">共有DB読込</button>
+        <button type="button" class="desk-tab" data-tab="spotify">Spotify連携</button>
+        <button type="button" class="desk-tab" data-tab="zine">楽器・録音ZINE</button>
+      </div>
+
+      <!-- TAB: KEYWORD -->
+      <div class="tab-panel" id="tabKeyword">
+        <div class="mode-pills" id="modePills">
+          <button type="button" class="pill active" data-mode="indie">良質インディー</button>
+          <button type="button" class="pill" data-mode="context">文脈・芋づる</button>
+          <button type="button" class="pill" data-mode="artist">アーティスト深掘り</button>
+          <button type="button" class="pill" data-mode="ost">劇伴・スコア</button>
+          <button type="button" class="pill" data-mode="vocacolle">ボカコレ / VocaDB</button>
+        </div>
+        <div class="voca-row is-hidden" id="bVocaPresets">
+          <button type="button" class="pill" data-bvq="ボカコレ2025冬">ボカコレ2025冬</button>
+          <button type="button" class="pill" data-bvq="ボカコレ2024冬">ボカコレ2024冬</button>
+          <button type="button" class="pill" data-bvq="ボカコレ2023夏">ボカコレ2023夏</button>
+          <button type="button" class="pill" data-bvq="重音テト">重音テト</button>
+          <button type="button" class="pill" data-bvq="足立レイ">足立レイ</button>
+          <button type="button" class="pill" data-bvq="post-rock">post-rock</button>
+        </div>
+        <div class="desk-search-row">
+          <input type="text" id="qInput" placeholder="アーティスト・ジャンル・キーワード（空欄で自動選出）" />
+          <select id="qCount">
+            <option value="18">18曲</option>
+            <option value="30" selected>30曲</option>
+            <option value="50">50曲</option>
+          </select>
+          <button type="button" class="btn-rust" id="btnDig">棚へ並べる</button>
+        </div>
+        <div class="desk-status" id="statusTxt">静かな試聴室へようこそ。キーワードまたは共有DBから棚を展開できます。</div>
+      </div>
+
+      <!-- TAB: SHARED DB -->
+      <div class="tab-panel is-hidden" id="tabDigdb">
+        <div class="desk-status" id="digDbStatTxt">共有DB (digstation_v2_db) を確認中...</div>
+        <div class="desk-actions-row">
+          <button type="button" class="btn-rust" id="btnLoadDigKept">KEPT曲を読み込む</button>
+          <button type="button" class="btn-dark" id="btnLoadDigRecent">最近のSTOCKを読み込む</button>
+          <button type="button" class="btn-ghost" id="btnLoadDigAll">全STOCKを読み込む</button>
+        </div>
+        <div class="desk-search-row" style="margin-top:8px;">
+          <input type="text" id="digDbSearch" placeholder="共有DB内をキーワード検索..." />
+          <button type="button" class="btn-dark" id="btnSearchDigDb">検索</button>
+        </div>
+      </div>
+
+      <!-- TAB: SPOTIFY -->
+      <div class="tab-panel is-hidden" id="tabSpotify">
+        <div class="desk-actions-row">
+          <button type="button" class="btn-sage" id="btnFetchPlaylists">プレイリスト取得</button>
+          <button type="button" class="btn-rust" id="btnRecFromLiked">お気に入り・Topから推薦</button>
+          <button type="button" class="btn-dark" id="btnCreateSpPl">PICK曲でプレイリスト作成</button>
+        </div>
+        <div id="spPlaylistArea" class="sp-pl-area"></div>
+      </div>
+
+      <!-- TAB: ZINE -->
+      <div class="tab-panel is-hidden" id="tabZine">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span class="cat-no">INSTRUMENT &amp; RECORDING ESSAYS</span>
+          <button type="button" class="btn-ghost" id="btnShuffleZine">並び替え</button>
+        </div>
+        <div class="zine-grid" id="zineGrid"></div>
+      </div>
+    </section>
+
+    <!-- MAIN 2-COLUMN BOOTH GRID (SHELF + DETAIL) -->
+    <div class="booth-grid">
+      <!-- LEFT: RECORD SHELF -->
+      <section class="shelf-col">
+        <div class="shelf-head">
+          <span class="cat-no">SHELF (<span id="listCount" class="tnum">0</span>)</span>
+          <span class="shelf-stat" id="shelfStat">---</span>
+        </div>
+        <div class="src-filter-bar" id="srcFilterBar">
+          <button type="button" class="pill active" data-src="all">ALL</button>
+          <button type="button" class="pill" data-src="indie">INDIE</button>
+          <button type="button" class="pill" data-src="picked">PICKED</button>
+        </div>
+        <div class="shelf-list" id="shelfList"></div>
+      </section>
+
+      <!-- RIGHT: LISTENING & LINER DETAIL -->
+      <section class="detail-panel" id="detailPanel">
+        <div class="back-to-shelf-bar">
+          <button type="button" class="btn-ghost" id="btnBackToShelf">
+            <span data-ico="chevronLeft" data-ico-cls="dig-ico-sm"></span>
+            <span>棚一覧へ戻る</span>
+          </button>
+        </div>
+        <div class="empty-detail">
+          <span data-ico="vinyl"></span>
+          <p>棚から1枚選ぶと、ジャケット・波形試聴・Wikipedia深掘り・歌詞・AIライナーが表示されます。</p>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM PICK TRAY BAR -->
+<div class="tray-bar" id="trayBar">
+  <div class="tray-left">
+    <button type="button" class="btn-ghost" id="btnToggleTray">
+      <span>PICK TRAY</span>
+      <b id="pickCount" class="tnum">0</b>
+    </button>
+    <span class="tray-hint" id="trayHint">気になる曲をPICKしてDIGSTATIONへ送る</span>
+  </div>
+  <div class="tray-right">
+    <button type="button" class="btn-rust" id="btnPushQuick">DIGSTATIONへ送る</button>
+    <button type="button" class="btn-ghost" id="btnExportPicked">PICK書き出し</button>
+    <button type="button" class="btn-ghost" id="btnExportAll">全棚書き出し</button>
+    <button type="button" class="btn-ghost" id="btnClearPicked">CLEAR</button>
+  </div>
+</div>
+
+<!-- GLOBAL DROP OVERLAY -->
+<div class="global-drop" id="boothGlobalDrop">JSONファイルをドロップして棚へ読み込む</div>
+<div class="toast" id="toast"></div>
+
+<!-- ==================== MODALS ==================== -->
+
+<!-- GEMINI AI MODAL -->
+<div class="modal-bg" id="aiModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <span>GEMINI AI LINER (BYOK)</span>
+      <button type="button" class="btn-ghost" data-close="aiModal">CLOSE</button>
+    </div>
+    <div class="modal-body">
+      <div class="desk-status" id="aiStatusTxt">未設定</div>
+      <div class="field-group">
+        <label for="aiApiKey">GEMINI API KEY (ローカル保存のみ)</label>
+        <input type="text" id="aiApiKey" class="secret-mask" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" placeholder="AIza..." disabled />
+      </div>
+      <div class="field-group">
+        <label for="aiModel">MODEL</label>
+        <select id="aiModel">
+          <option value="auto" selected>AUTO (利用可能な最新Flashを自動選択)</option>
+          <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+          <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+        </select>
+      </div>
+      <label class="toggle-row">
+        <span>曲選択時に自動でライナー生成</span>
+        <input type="checkbox" class="dig-switch paper-sw" id="chkAiAuto" />
+      </label>
+      <div class="desk-actions-row">
+        <button type="button" class="btn-indigo" id="btnSaveAi">保存</button>
+        <button type="button" class="btn-ghost" id="btnClearAi">キー消去</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SPOTIFY MODAL -->
+<div class="modal-bg" id="spModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <span>SPOTIFY PKCE</span>
+      <button type="button" class="btn-ghost" data-close="spModal">CLOSE</button>
+    </div>
+    <div class="modal-body">
+      <div class="desk-status" id="spStatusTxt">未接続</div>
+      <div class="field-group">
+        <label for="spClientId">SPOTIFY CLIENT ID</label>
+        <input type="text" id="spClientId" placeholder="Spotify Client ID" />
+      </div>
+      <div class="field-group">
+        <label for="spRedirectUri">REDIRECT URI</label>
+        <div style="display:flex;gap:6px;">
+          <input type="text" id="spRedirectUri" readonly style="flex:1;min-width:0;" />
+          <button type="button" class="btn-ghost" id="btnCopyRedirect">COPY</button>
+        </div>
+      </div>
+      <div class="desk-actions-row">
+        <button type="button" class="btn-sage" id="btnSpConnect">Spotify接続</button>
+        <button type="button" class="btn-ghost" id="btnSpDisconnect">接続解除</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- JSON IMPORT MODAL -->
+<div class="modal-bg" id="importModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <span>JSON IMPORT</span>
+      <button type="button" class="btn-ghost" data-close="importModal">CLOSE</button>
+    </div>
+    <div class="modal-body">
+      <div class="drop-zone" id="boothDropZone">
+        <div>JSONファイルをドロップ、または選択</div>
+        <input type="file" id="fileInput" accept=".json,application/json" style="display:none;" />
+        <button type="button" class="btn-dark" id="btnSelectFile" style="margin-top:8px;">ファイル選択</button>
+      </div>
+      <textarea id="pasteJson" rows="4" placeholder="JSONテキストを貼り付け..."></textarea>
+      <div class="desk-actions-row">
+        <button type="button" class="btn-rust" id="btnLoadPaste">貼り付け読込</button>
+        <button type="button" class="btn-ghost" id="btnLoadRepoJson">同梱サンプル読込</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CLASSIC DEFER SCRIPTS (ORDER LOCKED) -->
+<script defer src="./dig-icons.js"></script>
+<script defer src="./dig-taxonomy.js"></script>
+<script defer src="./dig-db-audio.js"></script>
+<script defer src="./dig-apis.js"></script>
+<script defer src="./booth-ui.js"></script>
+</body>
+</html>

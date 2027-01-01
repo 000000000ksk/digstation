@@ -1,0 +1,277 @@
+/* =========================================================================
+   01-dig-tokens.css
+   DIGSTATION & LINER BOOTH Shared Design System Tokens
+   - Graphite Hardware Palette (DIGSTATION) & Archival Paper Palette (BOOTH)
+   - 8px Spatial Scale, 3-Tier Line Weight Hierarchy, Tabular Numerals
+   - Zero-OS-Slop Custom Controls (Toggles, Precision Fader, SVG Icons)
+   ========================================================================= */
+
+:root {
+  /* Safe-area insets (populated by env() and Android WindowInsets bridge) */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+
+  /* 8px Spatial Scale */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-6: 24px;
+
+  /* DIGSTATION Graphite Hardware Palette */
+  --bg: #0b0c0e;
+  --panel: #121417;
+  --panel-2: #181b20;
+  --panel-3: #1f2329;
+  --well: #08090b;
+  --ink: #f1f3f5;
+  --muted: #98a0ab;
+  --dim: #5d6470;
+
+  /* 3-Tier Line Weight Hierarchy */
+  --line-hair: 1px solid #23272e;
+  --line-main: 1.5px solid #303640;
+  --line-anchor: 3px solid;
+
+  /* Hardware Accent & Tally LED Colors */
+  --yellow: #facc15;
+  --amber: #e69530;
+  --green: #26c26a;
+  --red: #e0463e;
+  --crimson: #8f1d2c;
+  --cyan: #38bdf8;
+  --violet: #a78bfa;
+
+  /* LINER BOOTH Archival Paper Palette */
+  --paper: #efebe2;
+  --paper-card: #f8f5ee;
+  --paper-pop: #ece3d0;
+  --paper-kraft: #e2d9c6;
+  --b-ink: #22201d;
+  --b-ink-soft: #59554d;
+  --b-ink-faint: #8c867a;
+  --b-rule: #cfc8b9;
+  --b-rule-dark: #2c2925;
+  --sage: #4a5a44;
+  --rust: #b5412a;
+  --indigo: #334e68;
+
+  /* Typography */
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+  --serif: "Shippori Mincho", "Yu Mincho", "Hiragino Mincho ProN", Georgia, serif;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  min-height: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+.mono {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.serif {
+  font-family: var(--serif);
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+.is-hidden {
+  display: none !important;
+}
+
+/* Unified 1.5px Line-Weight SVG Icons */
+.dig-ico {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  vertical-align: -2px;
+  flex-shrink: 0;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+.dig-ico-sm {
+  width: 12px;
+  height: 12px;
+}
+
+.dig-ico-lg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Embedded Hardware Tally LED Indicator */
+.led {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  background: #363c46;
+  border: 1px solid #050607;
+  transition: background-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.led.on-g {
+  background: var(--green);
+  box-shadow: 0 0 6px rgba(38, 194, 106, 0.75);
+}
+
+.led.on-y {
+  background: var(--yellow);
+  box-shadow: 0 0 6px rgba(250, 204, 21, 0.75);
+}
+
+.led.on-a {
+  background: var(--amber);
+  box-shadow: 0 0 6px rgba(230, 149, 48, 0.75);
+}
+
+.led.on-r {
+  background: var(--red);
+  box-shadow: 0 0 6px rgba(224, 70, 62, 0.75);
+}
+
+.led.on-c {
+  background: var(--cyan);
+  box-shadow: 0 0 6px rgba(56, 189, 248, 0.75);
+}
+
+.led.on-v {
+  background: var(--violet);
+  box-shadow: 0 0 6px rgba(167, 139, 250, 0.75);
+}
+
+/* Zero-OS-Slop Custom Toggle Switch (replaces raw browser checkboxes) */
+input[type="checkbox"].dig-switch {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 38px;
+  height: 22px;
+  flex-shrink: 0;
+  background: var(--well);
+  border: 1.5px solid #3c424d;
+  position: relative;
+  cursor: pointer;
+  margin: 0;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+input[type="checkbox"].dig-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  background: #67707e;
+  border: 1px solid #090a0c;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.14s ease;
+}
+
+input[type="checkbox"].dig-switch:checked {
+  border-color: var(--yellow);
+  background: #1d1a0b;
+}
+
+input[type="checkbox"].dig-switch:checked::after {
+  transform: translateX(16px);
+  background: var(--yellow);
+}
+
+/* Paper-theme variant for LINER BOOTH */
+input[type="checkbox"].dig-switch.paper-sw {
+  background: var(--paper-kraft);
+  border: 1px solid var(--b-rule-dark);
+}
+
+input[type="checkbox"].dig-switch.paper-sw::after {
+  background: var(--b-ink-faint);
+  border-color: var(--b-rule-dark);
+}
+
+input[type="checkbox"].dig-switch.paper-sw:checked {
+  background: var(--sage);
+  border-color: var(--sage);
+}
+
+input[type="checkbox"].dig-switch.paper-sw:checked::after {
+  background: var(--paper-card);
+  border-color: var(--b-rule-dark);
+}
+
+/* Precision Calibrated Crossfader (CHAOS Slider) */
+.fader-track-wrap {
+  position: relative;
+  padding: 6px 0 10px;
+}
+
+.fader-ticks {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  bottom: 0;
+  height: 6px;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.fader-ticks span {
+  width: 1px;
+  height: 4px;
+  background: #3a404a;
+}
+
+.fader-ticks span.maj {
+  height: 6px;
+  background: #6a7280;
+}
+
+input[type="range"].chaos-fader {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  background: linear-gradient(90deg, #1b4d32 0%, #5c4b14 50%, #631b1f 100%);
+  border: 1px solid #3c424d;
+  outline: none;
+  margin: 0;
+  display: block;
+  touch-action: none;
+}
+
+input[type="range"].chaos-fader::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 24px;
+  background: linear-gradient(180deg, #2d323b 0%, #171a1f 100%);
+  border: 1.5px solid var(--yellow);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 2px 5px rgba(0, 0, 0, 0.7);
+  cursor: pointer;
+}
+
+input[type="range"].chaos-fader::-moz-range-thumb {
+  width: 18px;
+  height: 24px;
+  border-radius: 0;
+  background: #232730;
+  border: 1.5px solid var(--yellow);
+  cursor: pointer;
+}

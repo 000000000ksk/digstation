@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0c0e" />
+  <title>DIGSTATION v2.0</title>
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="stylesheet" href="./01-dig-tokens.css" />
+  <link rel="stylesheet" href="./02-dig-deck.css" />
+</head>
+<body class="view-sp">
+<div class="app" id="appRoot">
+
+  <!-- COMPACT 2-ROW HARDWARE HEADER -->
+  <header>
+    <div class="head-top">
+      <div class="brand-group">
+        <span class="brand">DIGSTATION</span>
+        <button type="button" class="stock-pill" id="stockPill" title="STOCK / QUEUE">
+          <span>STOCK</span>
+          <b id="unplayedCnt" class="tnum">0</b>
+        </button>
+      </div>
+      <div class="head-right">
+        <button type="button" class="sp-mini" id="spBtn" title="Spotify連携">
+          <span data-ico="spotify" data-ico-cls="dig-ico-sm"></span>
+          <span>SP</span>
+        </button>
+        <a href="./booth.html" class="booth-link" id="boothLink">
+          <span data-ico="booth" data-ico-cls="dig-ico-sm"></span>
+          <span>BOOTH</span>
+        </a>
+        <div class="view-switch" role="group" aria-label="表示モード">
+          <button type="button" class="vs-btn active" id="btnViewSp">SP</button>
+          <button type="button" class="vs-btn" id="btnViewPc">PC</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="head-nav">
+      <button type="button" class="sw-accent" id="navAutoDig">
+        <span data-ico="dig" data-ico-cls="dig-ico-sm"></span>
+        <span>AUTO DIG</span>
+      </button>
+      <button type="button" id="navBasket">
+        <span data-ico="star" data-ico-cls="dig-ico-sm"></span>
+        <span>KEPT</span>
+        <span id="bCount" class="tnum">0</span>
+      </button>
+      <button type="button" id="navTaste">
+        <span data-ico="taste" data-ico-cls="dig-ico-sm"></span>
+        <span>TASTE</span>
+      </button>
+      <button type="button" id="navJson">
+        <span data-ico="import" data-ico-cls="dig-ico-sm"></span>
+        <span>JSON</span>
+      </button>
+      <span class="nav-sep" aria-hidden="true"></span>
+      <button type="button" id="btnFilter">
+        <span data-ico="filter" data-ico-cls="dig-ico-sm"></span>
+        <span>FILTER</span>
+      </button>
+      <button type="button" id="btnFlowToggle">
+        <span data-ico="wave" data-ico-cls="dig-ico-sm"></span>
+        <span>FLOW</span>
+      </button>
+      <button type="button" id="btnRadioToggle">
+        <span data-ico="radio" data-ico-cls="dig-ico-sm"></span>
+        <span>RADIO</span>
+      </button>
+      <button type="button" class="pl-mode-pill is-hidden" id="btnPlModePill">KEPT PL</button>
+    </div>
+  </header>
+
+  <!-- WORKSPACE (MAIN DECK + PC STUDIO SIDEBAR) -->
+  <div class="workspace">
+    <div class="main-deck">
+      <main class="stage">
+        <div class="card-shell" id="cardShell">
+          <div class="card-rotator" id="cardRotator">
+
+            <!-- FRONT FACE -->
+            <section class="card-face" id="frontFace">
+              <!-- Clean 1-line Telemetry Strip ABOVE Artwork -->
+              <div class="telemetry-bar">
+                <div class="tele-left">
+                  <span class="tele-chip" id="badgeTL">READY</span>
+                  <span class="tele-chip tnum" id="qualBadge">Q:--</span>
+                </div>
+                <div class="tele-right">
+                  <span class="tele-chip genre" id="badgeTR">---</span>
+                  <span class="tele-kept is-hidden" id="badgeBR">
+                    <span class="led on-g"></span>
+                    <span>KEPT</span>
+                  </span>
+                </div>
+              </div>
+
+              <!-- Artwork Stage: Strict 1:1 Square Sleeve -->
+              <div class="cover-stage">
+                <div class="cover-box" id="coverBox">
+                  <div class="sleeve-square">
+                    <div class="cover-bg" id="coverBg"></div>
+                    <img id="coverImg" class="cover-img" alt="Album Artwork" />
+                    <div class="cover-placeholder" id="coverSkeleton">
+                      <span data-ico="vinyl"></span>
+                      <span>DIGSTATION DECK</span>
+                    </div>
+                  </div>
+                  <div class="swipe-overlay" id="swipeOverlay">
+                    <div class="swipe-stamp" id="swipeStamp">NEXT</div>
+                  </div>
+                </div>
+
+                <!-- EMBED OVERLAY: STRICTLY OUTSIDE #coverBox -->
+                <div class="embed-overlay is-hidden" id="embedOverlay">
+                  <div class="embed-bar">
+                    <div class="embed-tabs" id="embedTabs">
+                      <button type="button" class="emb-tab active" data-esrc="yt">YouTube</button>
+                      <button type="button" class="emb-tab" data-esrc="nico">Niconico</button>
+                      <button type="button" class="emb-tab" data-esrc="sp">Spotify</button>
+                      <button type="button" class="emb-tab" data-esrc="sc">SoundCloud</button>
+                    </div>
+                    <button type="button" class="sw-dim" id="btnCloseEmbed">
+                      <span data-ico="close" data-ico-cls="dig-ico-sm"></span>
+                      <span>CLOSE</span>
+                    </button>
+                  </div>
+                  <div class="embed-stage" id="embedStage"></div>
+                </div>
+              </div>
+
+              <!-- Reason & Flow Telemetry Strip -->
+              <div class="reason-strip">
+                <span id="reasonText">AUTO DIG または JSON で曲を追加してください</span>
+                <span class="reason-flow" id="flowText"></span>
+              </div>
+
+              <!-- Track Metadata + Flip Latch -->
+              <div class="track-meta">
+                <div class="track-info">
+                  <div class="track-title" id="trackTitle">NO TRACKS IN STOCK</div>
+                  <div class="track-artist" id="trackArtist">AUTO DIG でディグを開始</div>
+                  <div class="track-sub" id="trackSub">---</div>
+                </div>
+                <button type="button" class="btn-flip" id="btnFlipToBack" title="ライナーノーツへ反転">
+                  <span data-ico="flip" data-ico-cls="dig-ico-sm"></span>
+                  <span>LINER</span>
+                </button>
+              </div>
+            </section>
+
+            <!-- BACK FACE (LINER NOTES) -->
+            <section class="card-face" id="backFace">
+              <div class="liner-head">
+                <div class="liner-head-title" id="linerTitle">LINER NOTES</div>
+                <button type="button" class="sw-accent" id="btnFlipToFront">
+                  <span data-ico="flip" data-ico-cls="dig-ico-sm"></span>
+                  <span>COVER</span>
+                </button>
+              </div>
+              <div class="liner-body">
+                <div class="l-sec">
+                  <div class="l-sec-h">
+                    <span>SONIC PROFILE / SPEC</span>
+                    <span id="trackSpec" class="tnum">---</span>
+                  </div>
+                  <div class="l-text" id="sonicSummary">---</div>
+                  <div class="sonic-bars" id="sonicBars"></div>
+                  <div class="l-tags" id="trackTags"></div>
+                </div>
+
+                <div class="l-sec">
+                  <div class="l-sec-h">
+                    <span>WIKIPEDIA</span>
+                    <span id="wikiStatus">---</span>
+                  </div>
+                  <div class="l-text" id="wikiText">---</div>
+                </div>
+
+                <div class="l-sec">
+                  <div class="l-sec-h">
+                    <span>MUSICBRAINZ</span>
+                    <span id="mbStatus">---</span>
+                  </div>
+                  <div class="l-text" id="mbText">---</div>
+                </div>
+
+                <div class="l-sec is-hidden" id="lbSimilarWrap">
+                  <div class="l-sec-h">
+                    <span>LISTENBRAINZ SIMILAR</span>
+                    <span>TAP TO DIG</span>
+                  </div>
+                  <div class="l-tags" id="lbSimilarTags"></div>
+                </div>
+
+                <div class="l-sec">
+                  <div class="l-sec-h">
+                    <span>LRCLIB LYRICS</span>
+                    <span id="lrcStatus">---</span>
+                  </div>
+                  <div id="lrcContainer" class="l-text">---</div>
+                </div>
+
+                <div class="l-sec">
+                  <div class="l-sec-h">
+                    <span>DISCOGRAPHY</span>
+                    <button type="button" class="sw-accent" id="btnChainDigCurrent">
+                      <span data-ico="dig" data-ico-cls="dig-ico-sm"></span>
+                      <span>芋づるDIG</span>
+                    </button>
+                  </div>
+                  <div class="alb-scroll" id="recAlbums"></div>
+                </div>
+
+                <div class="l-sec">
+                  <div class="l-sec-h"><span>BIND EMBED URL (YT / NICO / SP / SC)</span></div>
+                  <div style="display:flex;gap:6px;">
+                    <input type="text" id="bindEmbedInput" placeholder="動画・曲URLを貼り付け" style="flex:1;min-width:0;" />
+                    <button type="button" class="sw-accent" id="btnBindEmbed">BIND</button>
+                  </div>
+                </div>
+
+                <div class="l-sec">
+                  <div class="l-sec-h"><span>EXTERNAL LINKS</span></div>
+                  <div class="ext-links">
+                    <a id="linkSp" class="sp" href="#" target="_blank" rel="noopener">Spotify</a>
+                    <a id="linkYt" class="yt" href="#" target="_blank" rel="noopener">YouTube</a>
+                    <a id="linkNico" href="#" target="_blank" rel="noopener">Niconico</a>
+                    <a id="linkBc" class="bc" href="#" target="_blank" rel="noopener">Bandcamp</a>
+                  </div>
+                </div>
+
+                <button type="button" class="sw-dim" id="btnBackToCoverBottom" style="width:100%;min-height:40px;">
+                  <span data-ico="flip" data-ico-cls="dig-ico-sm"></span>
+                  <span>ジャケット面へ戻る</span>
+                </button>
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
+
+      <!-- OPTION 1: MINIMAL 2-ROW PLAYER DOCK + COLLAPSIBLE TUNER SHEET -->
+      <div class="player-dock">
+
+        <!-- Collapsible Smoked Obsidian TUNER Sheet -->
+        <div class="tuner-sheet" id="tunerSheet">
+          <div class="tuner-head">
+            <span class="tuner-title">DECK TUNER // AUDIO &amp; CHAOS</span>
+            <button type="button" class="sw-dim" id="btnTunerClose" style="min-height:28px;padding:4px 8px;">
+              <span data-ico="close" data-ico-cls="dig-ico-sm"></span>
+              <span>CLOSE</span>
+            </button>
+          </div>
+
+          <div class="tuner-row">
+            <button type="button" class="jump-btn" data-jump="0">0s</button>
+            <button type="button" class="jump-btn" data-jump="8">8s</button>
+            <button type="button" class="jump-btn" data-jump="15">サビ</button>
+            <button type="button" id="btnAutoHook">HOOK: ON</button>
+            <button type="button" id="btnNorm">NORM: AUTO</button>
+            <button type="button" id="btnMvToggle">
+              <span data-ico="video" data-ico-cls="dig-ico-sm"></span>
+              <span>MV</span>
+            </button>
+          </div>
+
+          <div class="chaos-wrap">
+            <div class="chaos-labels">
+              <span>PURE SYNC (0%)</span>
+              <b id="chaosValLabel" class="tnum">CHAOS: 50%</b>
+              <span>INDIE CHAOS (100%)</span>
+            </div>
+            <div class="fader-track-wrap">
+              <input type="range" id="chaosSlider" class="chaos-fader" min="0" max="100" value="50" />
+              <div class="fader-ticks" aria-hidden="true">
+                <i class="maj"></i><i></i><i></i><i></i><i></i>
+                <i class="maj"></i><i></i><i></i><i></i><i></i>
+                <i class="maj"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="tuner-scenes">
+            <div class="scene-grid" id="scenePresetGrid">
+              <button type="button" class="sc-btn" data-scene="chill">深夜チル</button>
+              <button type="button" class="sc-btn" data-scene="explore">未知開拓</button>
+              <button type="button" class="sc-btn" data-scene="voca">ボカロ</button>
+              <button type="button" class="sc-btn" data-scene="guitar">生音</button>
+            </div>
+          </div>
+
+          <div class="tuner-foot">
+            <button type="button" class="sw-dim" id="btnPrevTrack">
+              <span data-ico="chevronLeft" data-ico-cls="dig-ico-sm"></span>
+              <span>PREV</span>
+            </button>
+            <span id="nextModeLabel" class="tuner-next-lbl">UP NEXT: ---</span>
+            <button type="button" class="sw-dim" id="openSpQuick">
+              <span data-ico="queue" data-ico-cls="dig-ico-sm"></span>
+              <span>QUEUE</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Dock Row 1: PLAY / LOOP / VU WAVEFORM / TIME / TUNER -->
+        <div class="play-row">
+          <button type="button" class="sw-green-on btn-play" id="btnPlay">
+            <span data-ico="play" data-ico-cls="dig-ico-sm"></span>
+            <span>PLAY</span>
+          </button>
+          <button type="button" class="btn-loop" id="btnLoop" title="ループ再生">
+            <span data-ico="loop" data-ico-cls="dig-ico-sm"></span>
+          </button>
+          <div class="seek-wrap" id="seekWrap" aria-label="波形シークバー">
+            <div class="seek-bg">
+              <div id="waveformBars" style="display:flex;align-items:flex-end;gap:1.5px;width:100%;height:100%;"></div>
+              <div class="seek-head" id="seekFill"></div>
+              <div class="seek-peak-mark" id="seekPeakMark"></div>
+            </div>
+          </div>
+          <span class="time-txt tnum" id="timeTxt">00:00/00:30</span>
+          <button type="button" class="btn-tuner" id="btnTuner" title="TUNER設定">
+            <span data-ico="sliders" data-ico-cls="dig-ico-sm"></span>
+            <span>TUNER</span>
+          </button>
+        </div>
+
+        <!-- Dock Row 2: 44px Thumb-First Switches -->
+        <div class="action-row">
+          <button type="button" class="sw-red-on" id="btnSkip">
+            <span data-ico="skip" data-ico-cls="dig-ico-sm"></span>
+            <span>SKIP</span>
+          </button>
+          <button type="button" class="sw-danger" id="btnDrop">
+            <span data-ico="drop" data-ico-cls="dig-ico-sm"></span>
+            <span>DROP</span>
+          </button>
+          <button type="button" class="sw-green-on" id="btnKeep">
+            <span data-ico="star" data-ico-cls="dig-ico-sm"></span>
+            <span>KEEP</span>
+          </button>
+          <button type="button" id="btnNext">
+            <span>NEXT</span>
+            <span data-ico="next" data-ico-cls="dig-ico-sm"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PC 2-COLUMN STUDIO SIDEBAR -->
+    <aside class="pc-sidebar">
+      <div class="pc-sb-tabs" id="pcSbTabs">
+        <button type="button" class="pc-sb-tab active" data-pcsb="info">TRACK INFO</button>
+        <button type="button" class="pc-sb-tab" data-pcsb="queue">UP NEXT</button>
+        <button type="button" class="pc-sb-tab" data-pcsb="playlist">KEPT PL</button>
+      </div>
+      <div class="pc-sb-body" id="pcSbBody"></div>
+    </aside>
+  </div>
+</div>
+
+<!-- GLOBAL JSON DROP OVERLAY -->
+<div class="global-drop-overlay" id="globalDropOverlay">
+  <div class="gdo-title">DROP JSON TO IMPORT</div>
+  <div class="gdo-sub">DIGSTATION / LINER BOOTH のバックアップJSONをドロップして取り込み</div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ==================== MODALS ==================== -->
+
+<!-- AUTO DIG MODAL -->
+<div class="modal-backdrop" id="autoDigModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span class="modal-title">AUTO DIG // DISCOVERY ENGINE</span>
+      <button type="button" class="sw-dim" data-close="autoDigModal">CLOSE</button>
+    </div>
+    <div class="modal-body">
+      <div class="dig-mode-grid" id="digModeGrid">
+        <button type="button" class="dm-btn active" data-mode="indie">良質インディー</button>
+        <button type="button" class="dm-btn" data-mode="chain">芋づる連想</button>
+        <button type="button" class="dm-btn" data-mode="artist">アーティスト深掘り</button>
+        <button type="button" class="dm-btn" data-mode="ost">劇伴・サントラ</button>
+        <button type="button" class="dm-btn" data-mode="vocacolle">ボカコレ / VocaDB</button>
+      </div>
+
+      <div class="voca-preset-box is-hidden" id="vocaPresetBox">
+        <div class="m-label">VOCADB PRESET QUERIES</div>
+        <div class="chip-wrap" id="vocaPresetRow">
+          <button type="button" class="f-chip" data-vq="ボカコレ2025冬">ボカコレ2025冬</button>
+          <button type="button" class="f-chip" data-vq="ボカコレ2024冬">ボカコレ2024冬</button>
+          <button type="button" class="f-chip" data-vq="ボカコレ2023夏">ボカコレ2023夏</button>
+          <button type="button" class="f-chip" data-vq="いよわ">いよわ</button>
+          <button type="button" class="f-chip" data-vq="原口沙輔">原口沙輔</button>
+          <button type="button" class="f-chip" data-vq="重音テト">重音テト</button>
+          <button type="button" class="f-chip" data-vq="足立レイ">足立レイ</button>
+          <button type="button" class="f-chip" data-vq="post-rock">post-rock</button>
+        </div>
+      </div>
+
+      <div class="m-field">
+        <label class="m-label" for="digKeyword">KEYWORD / ARTIST / GENRE</label>
+        <input type="text" id="digKeyword" placeholder="例: カネコアヤノ / shoegaze / 空欄で自動選出" />
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div class="m-field">
+          <label class="m-label" for="digRegion">STORE REGION</label>
+          <select id="digRegion">
+            <option value="JP">JP (日本)</option>
+            <option value="US">US (米国)</option>
+            <option value="GB">GB (英国)</option>
+          </select>
+        </div>
+        <div class="m-field">
+          <label class="m-label" for="digCount">TARGET COUNT</label>
+          <select id="digCount">
+            <option value="25">25曲</option>
+            <option value="50" selected>50曲</option>
+            <option value="80">80曲</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="m-toggle-row">
+        <span>低品質・カラオケ・リマスター重複を除外</span>
+        <input type="checkbox" class="dig-switch" id="chkQualityFilter" checked />
+      </label>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button type="button" class="sw-accent" id="btnStartDig" style="min-height:42px;">DIG START</button>
+        <button type="button" class="sw-amber-on" id="btnChaosIndieDig" style="min-height:42px;">おまかせ良質DIG</button>
+      </div>
+
+      <button type="button" class="sw-cyan-on" id="btnNewReleaseDig" style="width:100%;min-height:38px;">お気に入りアーティストの新譜チェック</button>
+
+      <div class="m-field">
+        <label class="m-label" for="directUrlInput">DIRECT URL ADD (YouTube / Niconico / Spotify / SoundCloud)</label>
+        <div style="display:flex;gap:6px;">
+          <input type="text" id="directUrlInput" placeholder="https://..." style="flex:1;min-width:0;" />
+          <button type="button" id="btnAddDirectUrl">ADD</button>
+        </div>
+      </div>
+
+      <div class="dig-prog-box is-hidden" id="digProgBox">
+        <div class="dig-prog-top">
+          <span id="digProgHead">DIGGING...</span>
+          <span id="digProgPct" class="tnum">0%</span>
+        </div>
+        <div class="dig-prog-track"><div class="dig-prog-fill" id="digProgFill"></div></div>
+      </div>
+      <div class="dig-log" id="digLog"></div>
+    </div>
+  </div>
+</div>
+
+<!-- BASKET (KEPT) MODAL -->
+<div class="modal-backdrop" id="basketModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span class="modal-title">KEPT BASKET (<span id="basketModalCnt" class="tnum">0</span>)</span>
+      <button type="button" class="sw-dim" data-close="basketModal">CLOSE</button>
+    </div>
+    <div class="modal-body">
+      <div class="pl-banner is-hidden" id="plActiveStatus"></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="sw-green-on" id="btnPlayKeptFlow">FLOW順で連続再生</button>
+        <button type="button" id="btnPlayKeptShuffle">シャッフル再生</button>
+        <button type="button" class="sw-danger is-hidden" id="btnStopKeptPl">連続再生を停止</button>
+      </div>
+      <div class="chip-wrap" id="basketGenreChips"></div>
+      <input type="text" id="basketSearch" placeholder="曲名・アーティスト・ジャンルで絞り込み..." />
+      <div class="list-box" id="basketList"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button type="button" class="sw-green-on" id="btnPushBasketSp">Spotifyプレイリスト作成</button>
+        <button type="button" id="btnExportBasket">KEPT JSON書き出し</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TASTE & SETTINGS MODAL -->
+<div class="modal-backdrop" id="tasteModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span class="modal-title">TASTE PROFILE &amp; ENGINE</span>
+      <button type="button" class="sw-dim" data-close="tasteModal">CLOSE</button>
+    </div>
+    <div class="modal-body">
+      <div class="m-sec">
+        <div class="m-label">SONIC CENTROID</div>
+        <div class="sonic-bars" id="tasteSonicBars"></div>
+      </div>
+      <div class="m-sec">
+        <div class="m-label">TOP GENRES</div>
+        <div class="chip-wrap" id="tasteGenres"></div>
+      </div>
+      <div class="m-sec">
+        <div class="m-label">TOP ARTISTS</div>
+        <div class="chip-wrap" id="tasteArtists"></div>
+      </div>
+
+      <label class="m-toggle-row">
+        <span>サビ頭出し自動ジャンプ (AUTO HOOK)</span>
+        <input type="checkbox" class="dig-switch" id="chkAutoHook" checked />
+      </label>
+      <label class="m-toggle-row">
+        <span>BPM / 音響連続選曲 (FLOW MODE)</span>
+        <input type="checkbox" class="dig-switch" id="chkFlowMode" checked />
+      </label>
+      <label class="m-toggle-row">
+        <span>LUFS 音圧自動補正 (AUTO -14 LUFS)</span>
+        <input type="checkbox" class="dig-switch" id="chkNormMode" checked />
+      </label>
+      <label class="m-toggle-row">
+        <span>KEPT済み曲を通常ディグから除外</span>
+        <input type="checkbox" class="dig-switch" id="chkExcludeKept" />
+      </label>
+      <div class="m-field">
+        <label class="m-label" for="selFatigueMin">同アーティスト再登場クールダウン</label>
+        <select id="selFatigueMin">
+          <option value="0">制限なし</option>
+          <option value="15">15分</option>
+          <option value="45" selected>45分</option>
+          <option value="120">2時間</option>
+        </select>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button type="button" id="btnOpenStockFromTaste">STOCK管理を開く</button>
+        <button type="button" class="sw-danger" id="btnResetTaste">TASTE学習リセット</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FILTER MODAL -->
+<div class="modal-backdrop" id="filterModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span class="modal-title">DECK FILTER</span>
+      <button type="button" class="sw-dim" data-close="filterModal">CLOSE</button>
+    </div>
+    <div class="modal-body">
+      <div class="m-field">
+        <label class="m-label" for="filterMinQuality">最低 INDIE Q スコア</label>
+        <select id="filterMinQuality">
+          <option value="0">制限なし (0+)</option>
+          <option value="40">標準 (40+)</option>
+          <option value="55">厳選 (55+)</option>
+          <option value="70">極厳選 (70+)</option>
+        </select>
+      </div>
+      <div class="m-label">GENRE FILTER</div>
+      <div class="chip-wrap" id="filterGenreChips"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button type="button" class="sw-dim" id="btnClearFilter">フィルタ解除</button>
+        <button type="button" class="sw-accent" id="btnApplyFilter">適用</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STOCK MANAGEMENT MODAL -->
+<div class="modal-backdrop" id="stockModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span class="modal-title">STOCK DATABASE MANAGER</span>
+      <button type="button" class="sw-dim" data-close="stockModal">CLOSE</button>
+    </div>
+    <div class="modal-body">
+      <div class="stat-grid">
+        <div class="stat-card"><span>ACTIVE</span><b id="stStatActive" class="tnum">0</b></div>
+        <div class="stat-card"><span>KEPT</span><b id="stStatKept" class="tnum">0</b></div>
+        <div class="stat-card"><span>DROPPED</span><b id="stStatDrop" class="tnum">0</b></div>
+      </div>
+
+      <label class="m-toggle-row">
+        <span>条件削除時に KEPT 曲を保護する</span>
+        <input type="checkbox" class="dig-switch" id="chkProtectKept" checked />
+      </label>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <select id="stockDelGenre"><option value="">ジャンル指定なし</option></select>
+        <input type="text" id="stockDelKeyword" placeholder="キーワード絞り込み" />
+      </div>
+      <button type="button" class="sw-danger" id="btnDelByCond">条件に一致する曲を削除</button>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button type="button" id="btnClearDropped">DROP済みを完全消去</button>
+        <button type="button" id="btnClearUnkept">未KEPT曲を全消去</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button type="button" id="btnReclassifyAll">全曲を再分類・重複整理</button>
+        <button type="button" class="sw-danger" id="btnClearAllStock">全STOCKを初期化</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- QUEUE & SESSION MODAL -->
+<div class="modal-backdrop" id="queueModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span class="modal-title">UP NEXT &amp; SESSION</span>
+      <button type="button" class="sw-dim" data-close="queueModal">CLOSE</button>
+    </div>
+    <div class="modal-body">
+      <div class="stat-grid">
+        <div class="stat-card"><span>HEARD</span><b id="sesHeard" class="tnum">0</b></div>
+        <div class="stat-card"><span>KEPT</span><b id="sesKept" class="tnum">0</b></div>
+        <div class="stat-card"><span>MIN</span><b id="sesMin" class="tnum">0</b></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+        <button type="button" class="sw-accent" id="qTabUpNext">UP NEXT</button>
+        <button type="button" id="qTabSession">SESSION HISTORY</button>
+      </div>
+
+      <div id="qPanelUpNext">
+        <button type="button" class="sw-dim" id="btnShuffleUpNext" style="width:100%;margin-bottom:8px;">先読みキューを再選出</button>
+        <div class="list-box" id="upNextList"></div>
+      </div>
+
+      <div id="qPanelSession" class="is-hidden">
+        <div class="list-box" id="sessionHistoryList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- JSON BACKUP & IMPORT MODAL -->
+<div class="modal-backdrop" id="jsonModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span class="modal-title">JSON BACKUP / IMPORT</span>
+      <button type="button" class="sw-dim" data-close="jsonModal">CLOSE</button>
+    </div>
+    <div class="modal-body">
+      <div class="drop-zone" id="jsonDropZone">
+        <div>JSONファイルをここにドロップ、または選択</div>
+        <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none;" />
+        <button type="button" class="sw-accent" id="btnPickJsonFile" style="margin-top:8px;">ファイルを選択</button>
+      </div>
+      <textarea id="jsonPaste" rows="4" placeholder="JSONテキストを直接貼り付け..."></textarea>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button type="button" class="sw-accent" id="btnLoadJsonPaste">貼り付けJSONを取込</button>
+        <button type="button" class="sw-green-on" id="btnExportBackup">全データJSON書き出し</button>
+      </div>
+      <button type="button" class="sw-dim" id="btnOpenStockFromJson">STOCK管理を開く</button>
+    </div>
+  </div>
+</div>
+
+<!-- SPOTIFY PKCE MODAL -->
+<div class="modal-backdrop" id="spModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span class="modal-title">SPOTIFY PKCE SYNC</span>
+      <button type="button" class="sw-dim" data-close="spModal">CLOSE</button>
+    </div>
+    <div class="modal-body">
+      <div class="m-sec" id="spStatusText">未接続</div>
+      <div class="m-field">
+        <label class="m-label" for="spClientId">SPOTIFY CLIENT ID</label>
+        <input type="text" id="spClientId" placeholder="Spotify Developer Client ID" />
+      </div>
+      <div class="m-field">
+        <label class="m-label" for="spRedirectUri">REDIRECT URI (Dashboard登録用)</label>
+        <div style="display:flex;gap:6px;">
+          <input type="text" id="spRedirectUri" readonly style="flex:1;min-width:0;" />
+          <button type="button" id="btnCopyRedirect">COPY</button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button type="button" class="sw-green-on" id="btnSpConnect">Spotify接続</button>
+        <button type="button" class="sw-danger" id="btnSpDisconnect">接続解除</button>
+      </div>
+
+      <div class="is-hidden" id="spPlSection">
+        <div class="m-label" style="margin-bottom:6px;">SYNC / IMPORT PLAYLIST</div>
+        <div class="sp-sel-row" style="display:flex;gap:6px;">
+          <select id="spTargetPlaylist" style="flex:1;min-width:0;max-width:100%;"></select>
+          <button type="button" id="btnRefreshSpPl">更新</button>
+        </div>
+        <button type="button" class="sw-accent" id="btnImportSpPlToStock" style="width:100%;margin-top:8px;">選択プレイリストをSTOCKへ直接取込</button>
+        <div id="spImportProg" style="font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:6px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CLASSIC DEFER SCRIPTS (ORDER LOCKED) -->
+<script defer src="./dig-icons.js"></script>
+<script defer src="./dig-taxonomy.js"></script>
+<script defer src="./dig-db-audio.js"></script>
+<script defer src="./dig-apis.js"></script>
+<script defer src="./dig-deck-engine.js"></script>
+<script defer src="./dig-deck-ui.js"></script>
+</body>
+</html>
