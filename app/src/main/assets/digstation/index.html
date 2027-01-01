@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="color-scheme" content="dark" />
   <meta name="theme-color" content="#0d0f12" />
-  <title>DIGSTATION v2.2.4</title>
+  <title>DIGSTATION v2.2.5</title>
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="stylesheet" href="./01-dig-tokens.css" />
   <link rel="stylesheet" href="./02-dig-deck.css" />
@@ -325,7 +325,7 @@
 <div class="menu-tree-backdrop" id="menuTreeBackdrop"></div>
 <nav class="menu-tree-drawer" id="menuTreeDrawer" aria-label="メニューツリー">
   <div class="tree-head">
-    <span>COMMAND TREE // v2.2.4</span>
+    <span>COMMAND TREE // v2.2.5</span>
     <button type="button" class="modal-close-btn" id="btnMenuTreeClose" aria-label="閉じる"><span data-ico="close" data-ico-cls="dig-ico-sm"></span></button>
   </div>
   <div class="tree-body">
@@ -524,13 +524,14 @@
         </div>
 
         <div class="m-field">
-          <label class="m-label" for="seedSpPlSelect">マイプレイリストから読み込む</label>
-          <div style="display:flex;gap:6px;">
-            <select class="dig-select" id="seedSpPlSelect" style="flex:1;min-width:0;max-width:100%;">
-              <option value="">接続するとプレイリストが表示されます</option>
-            </select>
-            <button type="button" class="btn-inline-act" id="btnSeedPlRefresh">更新</button>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+            <span class="m-label" style="margin:0;">マイプレイリストから読み込む</span>
+            <button type="button" class="btn-mini-hw" id="btnSeedPlRefresh">一覧更新</button>
           </div>
+          <div class="hw-pick-list" id="seedSpPlList">
+            <div class="hw-pick-empty">接続するとプレイリストが表示されます</div>
+          </div>
+          <select class="is-hidden" id="seedSpPlSelect" aria-hidden="true"></select>
           <div class="m-grid-2" style="margin-top:6px;">
             <button type="button" class="btn-dig-secondary" id="btnSeedFromSpPl">このPLを起点 × CHAOS</button>
             <button type="button" class="btn-dig-subtle" id="btnSeedImportPlDirect">そのままSTOCKへ取込</button>
@@ -785,23 +786,28 @@
         <div class="sp-connect-box">
           <div class="m-label" style="margin-bottom:6px;">SPOTIFY CONNECT (FULL PLAYBACK)</div>
           <button type="button" class="btn-dig-subtle" id="btnSpConnectMode" style="width:100%;margin-bottom:8px;">フル再生 (Spotify Connect): OFF</button>
-          <div class="sp-sel-row" style="display:flex;gap:6px;">
-            <select class="dig-select" id="spDeviceSelect" style="flex:1;min-width:0;max-width:100%;">
-              <option value="">自動選択（アクティブなSpotify端末）</option>
-            </select>
-            <button type="button" id="btnRefreshSpDevices">端末更新</button>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
+            <span class="m-label" style="margin:0;">再生先（この端末のみ自動ロック）</span>
+            <button type="button" class="btn-mini-hw" id="btnRefreshSpDevices">端末更新</button>
           </div>
+          <div class="hw-pick-list hw-pick-compact" id="spDeviceList">
+            <div class="hw-pick-empty">このスマホでSpotifyを起動すると自動で認識します</div>
+          </div>
+          <select class="is-hidden" id="spDeviceSelect" aria-hidden="true"></select>
           <div style="display:flex;gap:6px;margin-top:6px;">
             <a href="https://open.spotify.com/" target="_blank" rel="noopener" class="btn-dig-subtle" id="btnWakeSpotifyApp" style="flex:1;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">Spotifyアプリを開く ↗</a>
           </div>
           <div class="sp-connect-note">Spotifyアプリを裏で起動した状態でフル再生します（未起動時は自動で30秒試聴へフォールバック）。</div>
         </div>
 
-        <div class="m-label" style="margin-top:12px;margin-bottom:6px;">SYNC / IMPORT PLAYLIST</div>
-        <div class="sp-sel-row" style="display:flex;gap:6px;">
-          <select id="spTargetPlaylist" style="flex:1;min-width:0;max-width:100%;"></select>
-          <button type="button" id="btnRefreshSpPl">更新</button>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;margin-bottom:5px;">
+          <span class="m-label" style="margin:0;">SYNC / IMPORT PLAYLIST</span>
+          <button type="button" class="btn-mini-hw" id="btnRefreshSpPl">更新</button>
         </div>
+        <div class="hw-pick-list" id="spTargetPlaylistList">
+          <div class="hw-pick-empty">プレイリストを取得中...</div>
+        </div>
+        <select class="is-hidden" id="spTargetPlaylist" aria-hidden="true"></select>
         <button type="button" class="sw-accent" id="btnImportSpPlToStock" style="width:100%;margin-top:8px;">選択プレイリストをSTOCKへ直接取込</button>
         <div id="spImportProg" style="font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:6px;"></div>
       </div>

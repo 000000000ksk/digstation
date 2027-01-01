@@ -698,7 +698,7 @@ async function startTrackAudio(tr, autoPlay, resumeTime = 0) {
         } else if (res.needPremium) {
           showToast("Spotify Connect制御にはPremiumが必要です（30秒試聴へ切替）", 3000);
         } else if (res.noDevice) {
-          showToast("起動中のSpotify端末が見つからないため30秒試聴へ切替", 2400);
+          showToast("このスマホのSpotifyが未起動のため30秒試聴へ切替（他端末では再生しません）", 2800);
         }
       }
     }
@@ -1079,21 +1079,63 @@ function updateSpotifyUI() {
   }
 }
 
+function renderSpotifyDeviceList(devices) {
+  const listEl = $("spDeviceList");
+  const sel = $("spDeviceSelect");
+  const picked = spPickThisDevice(devices);
+  const { isMobile } = getLocalDeviceHints();
+  const localList = isMobile
+    ? devices.filter(d => ["smartphone", "tablet"].includes(String(d.type || "").toLowerCase()))
+    : devices.filter(d => String(d.type || "").toLowerCase() === "computer");
+
+  if (picked && picked.id) {
+    STATE.sp.deviceId = picked.id;
+    STATE.sp.deviceName = picked.name || "";
+    saveSpotifyStorage();
+  } else {
+    STATE.sp.deviceId = "";
+    STATE.sp.deviceName = "";
+  }
+
+  if (sel) {
+    sel.innerHTML = localList.map(d => `<option value="${escHtml(d.id)}" ${d.id === STATE.sp.deviceId ? "selected" : ""}>${escHtml(d.name)}</option>`).join("");
+  }
+  if (!listEl) return;
+  if (!localList.length) {
+    listEl.innerHTML = `<div class="hw-pick-empty">この端末のSpotifyが待機中ではありません（PC・スピーカーは自動除外済）</div>`;
+    return;
+  }
+  listEl.innerHTML = localList.map(d => {
+    const active = d.id === STATE.sp.deviceId;
+    const badge = d.is_active ? "ACTIVE" : (active ? "THIS DEVICE" : "READY");
+    return `<button type="button" class="hw-pick-item ${active ? "active" : ""}" data-sp-dev="${escHtml(d.id)}" data-sp-dev-name="${escHtml(d.name)}">
+      <span class="hw-pick-name">${escHtml(d.name)}</span>
+      <span class="hw-pick-meta">${badge}</span>
+    </button>`;
+  }).join("");
+  listEl.querySelectorAll("[data-sp-dev]").forEach(btn => {
+    btn.onclick = () => {
+      STATE.sp.deviceId = btn.dataset.spDev || "";
+      STATE.sp.deviceName = btn.dataset.spDevName || "";
+      saveSpotifyStorage();
+      renderSpotifyDeviceList(devices);
+      showToast(`再生先を「${STATE.sp.deviceName}」に固定しました`, 1800);
+    };
+  });
+}
+
 async function refreshSpotifyDevices(silent = false) {
   const token = await ensureSpToken();
-  const sel = $("spDeviceSelect");
-  if (!token || !sel) return;
+  if (!token) return;
   const res = await spFetchDevices(token);
   if (!res.ok) {
     if (!silent) showToast(res.status === 403 ? "再生権限更新のため一度Spotify再接続してください" : `端末取得失敗 (HTTP ${res.status})`, 2600);
     return;
   }
-  sel.innerHTML = `<option value="">自動選択（アクティブなSpotify端末）</option>` + res.devices.map(d => {
-    const tag = d.is_active ? " [再生中]" : "";
-    return `<option value="${escHtml(d.id)}" ${d.id === STATE.sp.deviceId ? "selected" : ""}>${escHtml(d.name)} (${escHtml(d.type)})${tag}</option>`;
-  }).join("");
+  renderSpotifyDeviceList(res.devices);
+  const picked = spPickThisDevice(res.devices);
   if (!silent) {
-    showToast(res.devices.length ? `Spotify端末を ${res.devices.length}台 検出しました` : "起動中のSpotify端末がありません（Spotifyアプリを開いてから再取得してください）", 2600);
+    showToast(picked ? `この端末（${picked.name}）を検出しました` : "このスマホのSpotifyが見つかりません（Spotifyアプリを開いてから再取得してください）", 2600);
   }
 }
 
@@ -1216,6 +1258,34 @@ async function ensureSpToken() {
   return null;
 }
 
+function renderSpotifyPlaylistPickers() {
+  const pls = STATE.sp.playlists || [];
+  const targets = [$("seedSpPlList"), $("spTargetPlaylistList")].filter(Boolean);
+  for (const box of targets) {
+    if (!pls.length) {
+      box.innerHTML = `<div class="hw-pick-empty">プレイリストがありません（「一覧更新」を押してください）</div>`;
+      continue;
+    }
+    box.innerHTML = pls.map(p => {
+      const active = p.id === STATE.sp.targetPlaylistId;
+      const cnt = p.tracks?.total ?? p.items?.total ?? "";
+      return `<button type="button" class="hw-pick-item ${active ? "active" : ""}" data-sp-pl="${escHtml(p.id)}">
+        <span class="hw-pick-name">${escHtml(p.name || "Untitled")}</span>
+        <span class="hw-pick-meta">${cnt !== "" ? cnt + "曲" : ""}</span>
+      </button>`;
+    }).join("");
+    box.querySelectorAll("[data-sp-pl]").forEach(btn => {
+      btn.onclick = () => {
+        STATE.sp.targetPlaylistId = btn.dataset.spPl || "";
+        if ($("spTargetPlaylist")) $("spTargetPlaylist").value = STATE.sp.targetPlaylistId;
+        if ($("seedSpPlSelect")) $("seedSpPlSelect").value = STATE.sp.targetPlaylistId;
+        saveSpotifyStorage();
+        renderSpotifyPlaylistPickers();
+      };
+    });
+  }
+}
+
 async function fetchSpotifyPlaylists() {
   const token = await ensureSpToken();
   if (!token) return;
@@ -1233,12 +1303,16 @@ async function fetchSpotifyPlaylists() {
         const nm = String(p.name || "").length > 26 ? String(p.name).slice(0, 25) + "…" : String(p.name || "");
         return `<option value="${escHtml(p.id)}">${escHtml(nm)} (${cnt})</option>`;
       }).join("");
+    if (!STATE.sp.targetPlaylistId && STATE.sp.playlists.length) {
+      STATE.sp.targetPlaylistId = STATE.sp.playlists[0].id;
+    }
     if (STATE.sp.targetPlaylistId) sel.value = STATE.sp.targetPlaylistId;
     const seedSel = $("seedSpPlSelect");
     if (seedSel) {
       seedSel.innerHTML = sel.innerHTML;
       if (STATE.sp.targetPlaylistId) seedSel.value = STATE.sp.targetPlaylistId;
     }
+    renderSpotifyPlaylistPickers();
   } catch (_) {}
 }
 

@@ -1,3 +1,11 @@
+## v2.2.5 (2027-01-01) — Spotify 再生先をこの端末のみに固定 & プレイリスト選択のOS標準ポップアップ全廃
+- **DIGSTATION を起動している端末のみに再生先を限定（`DigBridge.kt` + `dig-apis.js`）**:
+  - `DigBridge.getDeviceInfo()` で Android の端末名・モデル名を取得し、`spPickThisDevice()` で PC・スピーカー・TV などの別端末を自動除外。
+  - `spPlayUri()` は必ず端末照合を通してから再生を送り、このスマホの Spotify が未起動なら他端末を乗っ取らず自動で 30 秒試聴へフォールバック。
+- **プレイリスト選択・端末選択の Android 標準ポップアップを完全廃止**:
+  - `Spotify起点` タブのマイプレイリスト選択および `SPモーダル` のプレイリスト／端末選択を、ネイティブ `<select>` からダークハードウェア調のインラインスクロールリスト（`.hw-pick-list`）へ刷新。
+- **Android バージョン**: `versionCode = 32`, `versionName = "2.2.5"`。
+
 ## v2.2.4 (2027-01-01) — Spotify フル再生自動ON & DIGモーダル2タブ統合
 - **Spotify 接続時のフル再生自動 ON & メニュー行の統一**:
   - 接続成功時（および既存接続済みセッション）に `フル再生 (Spotify Connect)` を自動で ON へ初期化。

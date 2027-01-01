@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -106,5 +107,18 @@ class DigBridge(private val activity: Activity) {
         } catch (_: Exception) {
             false
         }
+    }
+
+    @JavascriptInterface
+    fun getDeviceInfo(): String {
+        val devName = try {
+            Settings.Global.getString(activity.contentResolver, Settings.Global.DEVICE_NAME) ?: ""
+        } catch (_: Exception) {
+            ""
+        }
+        val model = Build.MODEL ?: ""
+        val brand = Build.BRAND ?: ""
+        fun esc(s: String) = s.replace("\\", "\\\\").replace("\"", "\\\"")
+        return "{\"name\":\"${esc(devName)}\",\"model\":\"${esc(model)}\",\"brand\":\"${esc(brand)}\"}"
     }
 }

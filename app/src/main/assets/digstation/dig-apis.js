@@ -596,11 +596,51 @@ async function spFetchDevices(token) {
   }
 }
 
+function getLocalDeviceHints() {
+  const hints = [];
+  try {
+    if (window.DigBridge && typeof window.DigBridge.getDeviceInfo === "function") {
+      const info = JSON.parse(window.DigBridge.getDeviceInfo() || "{}");
+      [info.name, info.model, info.brand].forEach(v => {
+        const s = String(v || "").trim().toLowerCase();
+        if (s && s.length >= 2) hints.push(s);
+      });
+    }
+  } catch (_) {}
+  const ua = String(navigator.userAgent || "");
+  const isAndroid = /android/i.test(ua);
+  const isMobile = /android|iphone|ipad|mobile/i.test(ua);
+  return { hints, isAndroid, isMobile };
+}
+
+function spPickThisDevice(devices) {
+  if (!Array.isArray(devices) || !devices.length) return null;
+  const { hints, isMobile } = getLocalDeviceHints();
+  // On mobile (DIGSTATION APK / phone), NEVER pick Computer / Speaker / TV / Cast
+  const candidates = isMobile
+    ? devices.filter(d => String(d.type || "").toLowerCase() === "smartphone" || String(d.type || "").toLowerCase() === "tablet")
+    : devices.filter(d => String(d.type || "").toLowerCase() === "computer");
+  if (!candidates.length) return null;
+
+  // 1. Exact/substring match against Android Build.MODEL / DEVICE_NAME
+  if (hints.length) {
+    for (const h of hints) {
+      const hit = candidates.find(d => {
+        const dn = String(d.name || "").toLowerCase();
+        return dn === h || dn.includes(h) || h.includes(dn);
+      });
+      if (hit) return hit;
+    }
+  }
+  // 2. If only 1 smartphone/local-type device is registered, use it; if multiple, prefer active one
+  if (candidates.length === 1) return candidates[0];
+  return candidates.find(d => d.is_active) || candidates[0];
+}
+
 async function spPlayUri(token, uri, deviceId = "", positionMs = 0) {
   if (!token || !uri) return { ok: false, status: 400 };
-  let targetDev = deviceId || "";
   const doPlay = async (dev) => {
-    const qs = dev ? `?device_id=${encodeURIComponent(dev)}` : "";
+    const qs = `?device_id=${encodeURIComponent(dev)}`;
     const body = { uris: [uri] };
     if (positionMs > 1000) body.position_ms = Math.round(positionMs);
     return fetch(`https://api.spotify.com/v1/me/player/play${qs}`, {
@@ -610,20 +650,35 @@ async function spPlayUri(token, uri, deviceId = "", positionMs = 0) {
     });
   };
   try {
-    let r = await doPlay(targetDev);
-    if (r.status === 404) {
-      // Try discovering an active or available device automatically
-      const devRes = await spFetchDevices(token);
-      if (devRes.ok && devRes.devices.length) {
-        const picked = devRes.devices.find(d => d.is_active) || devRes.devices[0];
-        if (picked && picked.id) {
-          targetDev = picked.id;
-          r = await doPlay(targetDev);
-        }
-      }
+    // Always verify devices first so we NEVER hijack a PC/TV/Speaker in another room
+    const devRes = await spFetchDevices(token);
+    if (!devRes.ok) {
+      return {
+        ok: false,
+        status: devRes.status,
+        needScope: devRes.status === 403,
+        noDevice: devRes.status === 404
+      };
     }
+    let target = null;
+    if (deviceId) {
+      target = devRes.devices.find(d => d.id === deviceId) || null;
+    }
+    if (!target) {
+      target = spPickThisDevice(devRes.devices);
+    }
+    if (!target || !target.id) {
+      return {
+        ok: false,
+        status: 404,
+        reason: "THIS_DEVICE_NOT_FOUND",
+        noDevice: true
+      };
+    }
+
+    const r = await doPlay(target.id);
     if (r.ok || r.status === 204) {
-      return { ok: true, status: r.status, deviceId: targetDev };
+      return { ok: true, status: r.status, deviceId: target.id, deviceName: target.name || "" };
     }
     let reason = "";
     try {
