@@ -95,6 +95,35 @@ class SmartAudioEngine {
     }
   }
 
+  resetForNewTrack(loopOn = false) {
+    if (this.fadeAnim) {
+      cancelAnimationFrame(this.fadeAnim);
+      this.fadeAnim = null;
+    }
+    const oldEl = this.audio;
+    if (oldEl) {
+      oldEl._dead = true;
+      try {
+        oldEl.pause();
+        oldEl.currentTime = 0;
+        oldEl.removeAttribute("src");
+        oldEl.load();
+      } catch (_) {}
+    }
+    // Always spawn a fresh Audio instance in non-DSP mode so Android WebView never bleeds old buffers
+    if (!this.dspReady) {
+      const fresh = new Audio();
+      fresh.preload = "auto";
+      fresh.loop = !!loopOn;
+      fresh._dead = false;
+      this.audio = fresh;
+    } else {
+      this.audio._dead = false;
+      this.audio.loop = !!loopOn;
+    }
+    return this.audio;
+  }
+
   switchToFallback() {
     if (this.corsMode === "fallback") return;
     this.corsMode = "fallback";
@@ -102,10 +131,18 @@ class SmartAudioEngine {
     if (this.rmsTimer) { clearInterval(this.rmsTimer); this.rmsTimer = null; }
     const wasLoop = this.audio.loop;
     const oldEl = this.audio;
-    try { oldEl.pause(); } catch (_) {}
+    if (oldEl) {
+      oldEl._dead = true;
+      try {
+        oldEl.pause();
+        oldEl.removeAttribute("src");
+        oldEl.load();
+      } catch (_) {}
+    }
     const fresh = new Audio();
     fresh.preload = "auto";
     fresh.loop = wasLoop;
+    fresh._dead = false;
     this.audio = fresh;
     if (this.onModeChange) this.onModeChange("LUFS");
   }

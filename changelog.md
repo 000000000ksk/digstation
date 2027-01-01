@@ -1,5 +1,16 @@
 # DIGSTATION & LINER BOOTH Changelog
 
+## v2.1.2 (2026-04-20) — Phase 1 土台完全固定（完全1:1正方形ジャケット・スワイプ物理復活・再生エンジン刷新）
+- **完全 1:1 正方形ジャケット修正 (`02-dig-deck.css`)**:
+  - `.cover-box` に `container-type: size; touch-action: none;` を指定し、`.sleeve-square` を `width: min(100cqw, 100cqh); height: min(100cqw, 100cqh);` へ変更。縦長スマホ画面でのジャケット左右切り取りを根絶。
+- **カード消滅バグ根絶＆4方向スワイプ物理の完全復活 (`dig-deck-ui.js` / `02-dig-deck.css`)**:
+  - `loadTrack()` および `animateCardExit()` の `finally` で `shell.style.opacity = ""`・`shell.style.transform = ""` を必ずリセットし、`deal-in` の `forwards` ロックを撤去してスワイプ後の黒画面消滅とドラッグ不能を解消。
+  - 左 `SKIP` / 右 `NEXT` / 上 `KEEP` / 下 `DROP` の4方向枠発光・スタンプ・バネ復帰を復元。
+- **再生エンジンの決定的ステートマシン化 (`dig-db-audio.js` / `dig-deck-ui.js`)**:
+  - `SmartAudioEngine.resetForNewTrack()` を新設し、曲切替のたびに旧 `Audio` インスタンスを完全破棄（`_dead = true` / `pause` / `src` 除去 / `load`）して新規 `Audio` を生成。Android WebView での前曲バッファ残留・二重 `play()` 競合・再生中シーク割り込みを根絶。
+- **連続操作の行動シミュレーション自動回帰テスト導入**: 10回連続スワイプ／曲切替後の `opacity`・`transform`・旧 Audio 停止・新 Audio URL 一致を機械検証。
+- **Android APK**: `versionCode = 24` / `versionName = "2.1.2"` へ更新し、`app/src/main/assets/digstation/` の全15アセットを完全同期。
+
 ## v2.1.1 (2026-04-20) — 再生バグ＆波形白潰れ修正・検索優先キュー・情報密度＆ネイティブ造形刷新
 - **再生バグ・波形白潰れ・切替暗転の修正 (`dig-deck-ui.js` / `02-dig-deck.css`)**:
   - `startTrackAudio()` に世代トークン（`STATE.audioToken`）と `await` 前の即時 `pause()`・`loadedmetadata` リスナー単一化を導入し、スワイプ／NEXT後も前曲の音が鳴り続けるバグを根絶。

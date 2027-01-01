@@ -445,15 +445,23 @@ async function loadTrack(pickObj, autoPlay = true) {
   STATE.recentEnergies.push(tr.sonicVec?.[0] ?? 0.5);
   if (STATE.recentEnergies.length > 6) STATE.recentEnergies.shift();
 
-  // Zero-jolt card reset: disable transition while resetting off-screen transform, then fade in cleanly
+  // Zero-jolt card reset: strictly clear inline opacity/transform so card can NEVER vanish
   const shell = $("cardShell");
+  const ov = $("swipeOverlay");
   shell.classList.add("no-anim");
   shell.classList.remove("dragging", "fly-out", "glow-skip", "glow-next", "glow-keep", "glow-drop", "deal-in");
   shell.style.transform = "";
+  shell.style.opacity = "";
+  if (ov) ov.style.opacity = "0";
   $("cardRotator").classList.remove("flipped");
   void shell.offsetWidth;
   shell.classList.remove("no-anim");
   shell.classList.add("deal-in");
+  if (shell._dealTimer) clearTimeout(shell._dealTimer);
+  shell._dealTimer = setTimeout(() => {
+    shell.classList.remove("deal-in");
+    shell._dealTimer = null;
+  }, 210);
 
   // Render clean artwork (auto-recovers missing covers from iTunes!)
   showCoverCleanly(tr.cover, tr);
@@ -537,11 +545,12 @@ async function resolvePreviewUrlIfMissing(tr) {
 
 function bindAudioEvents() {
   const a = engine.audio;
-  if (a._bound) return;
+  if (!a || a._bound) return;
   a._bound = true;
 
   a.addEventListener("timeupdate", () => {
-    const dur = a.duration || 30;
+    if (a._dead || a !== engine.audio) return;
+    const dur = isFinite(a.duration) && a.duration > 0 ? a.duration : 30;
     const cur = a.currentTime || 0;
     const ratio = Math.min(1, cur / dur);
     $("seekFill").style.left = `${ratio * 100}%`;
@@ -550,16 +559,19 @@ function bindAudioEvents() {
   });
 
   a.addEventListener("play", () => {
+    if (a._dead || a !== engine.audio) return;
     $("btnPlay").textContent = "❚❚ PAUSE";
     $("btnPlay").className = "btn-g btn-play";
   });
 
   a.addEventListener("pause", () => {
+    if (a._dead || a !== engine.audio) return;
     $("btnPlay").textContent = "▶ PLAY";
     $("btnPlay").className = "btn-y btn-play";
   });
 
   a.addEventListener("ended", () => {
+    if (a._dead || a !== engine.audio) return;
     if (STATE.loopMode || a.loop) {
       try {
         a.currentTime = STATE.autoHook ? (STATE.currentPeakSec || 0) : 0;
@@ -571,7 +583,7 @@ function bindAudioEvents() {
   });
 
   a.addEventListener("error", () => {
-    // If CORS mode triggered an error, instantly fall back to standard audio and retry once
+    if (a._dead || a !== engine.audio) return;
     if (engine.corsMode !== "fallback" && STATE.current && STATE.current.previewUrl) {
       engine.switchToFallback();
       bindAudioEvents();
@@ -587,33 +599,21 @@ async function startTrackAudio(tr, autoPlay) {
   STATE.audioToken = (STATE.audioToken || 0) + 1;
   const myToken = STATE.audioToken;
 
-  // Immediately stop previous track audio BEFORE any async preview lookup
-  const prevAudio = engine.audio;
-  if (prevAudio) {
-    if (prevAudio._onMeta) {
-      prevAudio.removeEventListener("loadedmetadata", prevAudio._onMeta);
-      prevAudio._onMeta = null;
-    }
-    try {
-      prevAudio.pause();
-      prevAudio.currentTime = 0;
-    } catch (_) {}
-  }
-
+  // Hard-kill previous audio element & spawn a clean instance synchronously
+  engine.resetForNewTrack(!!STATE.loopMode);
   engine.currentTrack = tr;
+
   $("seekFill").style.left = "0%";
   updateWaveformProgress(0);
   $("seekPeakMark").style.display = "none";
   $("timeTxt").textContent = "00:00/00:30";
+  $("btnPlay").textContent = "▶ PLAY";
+  $("btnPlay").className = "btn-y btn-play";
 
   const url = await resolvePreviewUrlIfMissing(tr);
   if (myToken !== STATE.audioToken || STATE.current?.id !== tr.id) return;
 
   if (!url) {
-    try {
-      engine.audio.pause();
-      engine.audio.removeAttribute("src");
-    } catch (_) {}
     if (tr.ytId || tr.nicoId) {
       $("btnPlay").textContent = tr.nicoId ? "▶ ニコニコ" : "▶ YT MV";
       $("btnPlay").className = "btn-c btn-play";
@@ -628,56 +628,53 @@ async function startTrackAudio(tr, autoPlay) {
   if (autoPlay && !engine.dspReady && engine.corsMode !== "fallback") {
     engine.initDspIfPossible(url);
   }
+
+  const a = engine.audio;
   bindAudioEvents();
 
   if (engine.ctx && engine.ctx.state === "suspended") {
     engine.ctx.resume().catch(() => {});
   }
 
-  const a = engine.audio;
-  if (a._onMeta) {
-    a.removeEventListener("loadedmetadata", a._onMeta);
-    a._onMeta = null;
-  }
   a.loop = !!STATE.loopMode;
-  a.pause();
   a.src = url;
   a.load();
 
-  // Compute/estimate chorus peak position asynchronously (guarded by token)
+  // Compute/estimate chorus peak position for marker only (never mid-stream seek glitch)
   const peakPromise = engine.detectPeakSeconds(url, 30);
   peakPromise.then((pSec) => {
-    if (myToken !== STATE.audioToken || STATE.current?.id !== tr.id) return;
+    if (myToken !== STATE.audioToken || a._dead || STATE.current?.id !== tr.id) return;
     STATE.currentPeakSec = pSec;
-    const dur = a.duration || 30;
+    const dur = isFinite(a.duration) && a.duration > 0 ? a.duration : 30;
     const mark = $("seekPeakMark");
     mark.style.left = `${Math.min(95, (pSec / dur) * 100)}%`;
     mark.style.display = "block";
-    if (STATE.autoHook && !a.paused && a.currentTime < 2.2) {
-      try { a.currentTime = Math.min(pSec, Math.max(0, dur - 3)); } catch (_) {}
-    }
   });
 
   if (autoPlay) {
-    const startSec = STATE.autoHook ? STATE.currentPeakSec : 0;
-    const onMeta = () => {
-      a.removeEventListener("loadedmetadata", onMeta);
-      a._onMeta = null;
-      if (myToken !== STATE.audioToken || STATE.current?.id !== tr.id) return;
-      if (startSec > 0 && a.duration > startSec + 2) {
+    const startSec = STATE.autoHook ? (STATE.currentPeakSec || 13) : 0;
+    let launched = false;
+    const launchOnce = () => {
+      if (launched || myToken !== STATE.audioToken || a._dead || a !== engine.audio) return;
+      launched = true;
+      a.removeEventListener("canplay", launchOnce);
+      a.removeEventListener("loadedmetadata", launchOnce);
+      if (startSec > 0 && isFinite(a.duration) && a.duration > startSec + 2) {
         try { a.currentTime = startSec; } catch (_) {}
       }
       engine.applySoftGain(tr, true);
-      a.play().catch(() => {
-        if (myToken !== STATE.audioToken) return;
-        $("btnPlay").textContent = "▶ PLAY";
-        $("btnPlay").className = "btn-y btn-play";
-      });
+      const p = a.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(() => {
+          if (myToken !== STATE.audioToken || a._dead) return;
+          $("btnPlay").textContent = "▶ PLAY";
+          $("btnPlay").className = "btn-y btn-play";
+        });
+      }
     };
-    a._onMeta = onMeta;
-    a.addEventListener("loadedmetadata", onMeta);
-    engine.applySoftGain(tr, true);
-    a.play().catch(() => {});
+    a.addEventListener("canplay", launchOnce);
+    a.addEventListener("loadedmetadata", launchOnce);
+    setTimeout(launchOnce, 280);
   }
 }
 
@@ -1863,7 +1860,14 @@ function animateCardExit(dir, callback) {
 
   setTimeout(async () => {
     ov.style.opacity = "0";
-    try { await callback(); } finally { _cardBusy = false; }
+    try {
+      await callback();
+    } finally {
+      shell.classList.remove("fly-out", "dragging", "glow-skip", "glow-next", "glow-keep", "glow-drop");
+      shell.style.opacity = "";
+      shell.style.transform = "";
+      _cardBusy = false;
+    }
   }, 165);
 }
 

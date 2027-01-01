@@ -457,7 +457,7 @@ function pickNextTrack() {
   while (STATE.freshDigQueue && STATE.freshDigQueue.length > 0) {
     const tr = STATE.freshDigQueue.shift();
     if (tr && !tr.dropped && (!STATE.current || tr.id !== STATE.current.id)) {
-      const tasteInfo = scoreTrackForTaste(tr);
+      const tasteInfo = calcTasteScore(tr);
       const rem = STATE.freshDigQueue.length;
       const lbl = STATE.freshDigLabel ? `${STATE.freshDigLabel} (残${rem})` : `NEW DIG (残${rem})`;
       return { tr, tasteInfo, flowInfo: { label: lbl, score: 100 } };
