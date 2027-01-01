@@ -450,11 +450,9 @@ async function loadTrack(pickObj, autoPlay = true) {
   shell.classList.add("no-anim");
   shell.classList.remove("dragging", "fly-out", "glow-skip", "glow-next", "glow-keep", "glow-drop", "deal-in");
   shell.style.transform = "";
-  shell.style.opacity = "0";
   $("cardRotator").classList.remove("flipped");
   void shell.offsetWidth;
   shell.classList.remove("no-anim");
-  shell.style.opacity = "";
   shell.classList.add("deal-in");
 
   // Render clean artwork (auto-recovers missing covers from iTunes!)
@@ -546,7 +544,7 @@ function bindAudioEvents() {
     const dur = a.duration || 30;
     const cur = a.currentTime || 0;
     const ratio = Math.min(1, cur / dur);
-    $("seekFill").style.width = `${ratio * 100}%`;
+    $("seekFill").style.left = `${ratio * 100}%`;
     updateWaveformProgress(ratio);
     $("timeTxt").textContent = `${formatTime(cur)}/${formatTime(dur)}`;
   });
@@ -586,13 +584,36 @@ function bindAudioEvents() {
 }
 
 async function startTrackAudio(tr, autoPlay) {
+  STATE.audioToken = (STATE.audioToken || 0) + 1;
+  const myToken = STATE.audioToken;
+
+  // Immediately stop previous track audio BEFORE any async preview lookup
+  const prevAudio = engine.audio;
+  if (prevAudio) {
+    if (prevAudio._onMeta) {
+      prevAudio.removeEventListener("loadedmetadata", prevAudio._onMeta);
+      prevAudio._onMeta = null;
+    }
+    try {
+      prevAudio.pause();
+      prevAudio.currentTime = 0;
+    } catch (_) {}
+  }
+
   engine.currentTrack = tr;
-  $("seekFill").style.width = "0%";
+  $("seekFill").style.left = "0%";
+  updateWaveformProgress(0);
   $("seekPeakMark").style.display = "none";
   $("timeTxt").textContent = "00:00/00:30";
 
   const url = await resolvePreviewUrlIfMissing(tr);
+  if (myToken !== STATE.audioToken || STATE.current?.id !== tr.id) return;
+
   if (!url) {
+    try {
+      engine.audio.pause();
+      engine.audio.removeAttribute("src");
+    } catch (_) {}
     if (tr.ytId || tr.nicoId) {
       $("btnPlay").textContent = tr.nicoId ? "▶ ニコニコ" : "▶ YT MV";
       $("btnPlay").className = "btn-c btn-play";
@@ -614,15 +635,19 @@ async function startTrackAudio(tr, autoPlay) {
   }
 
   const a = engine.audio;
+  if (a._onMeta) {
+    a.removeEventListener("loadedmetadata", a._onMeta);
+    a._onMeta = null;
+  }
   a.loop = !!STATE.loopMode;
   a.pause();
   a.src = url;
   a.load();
 
-  // Compute/estimate chorus peak position asynchronously
+  // Compute/estimate chorus peak position asynchronously (guarded by token)
   const peakPromise = engine.detectPeakSeconds(url, 30);
   peakPromise.then((pSec) => {
-    if (STATE.current?.id !== tr.id) return;
+    if (myToken !== STATE.audioToken || STATE.current?.id !== tr.id) return;
     STATE.currentPeakSec = pSec;
     const dur = a.duration || 30;
     const mark = $("seekPeakMark");
@@ -637,15 +662,19 @@ async function startTrackAudio(tr, autoPlay) {
     const startSec = STATE.autoHook ? STATE.currentPeakSec : 0;
     const onMeta = () => {
       a.removeEventListener("loadedmetadata", onMeta);
+      a._onMeta = null;
+      if (myToken !== STATE.audioToken || STATE.current?.id !== tr.id) return;
       if (startSec > 0 && a.duration > startSec + 2) {
         try { a.currentTime = startSec; } catch (_) {}
       }
       engine.applySoftGain(tr, true);
       a.play().catch(() => {
+        if (myToken !== STATE.audioToken) return;
         $("btnPlay").textContent = "▶ PLAY";
         $("btnPlay").className = "btn-y btn-play";
       });
     };
+    a._onMeta = onMeta;
     a.addEventListener("loadedmetadata", onMeta);
     engine.applySoftGain(tr, true);
     a.play().catch(() => {});
@@ -787,7 +816,10 @@ async function openLinerNotes() {
   // Sonic profile, loudness telemetry & tags
   const comp = engine.calcCompensation(tr);
   if ($("qualBadge")) $("qualBadge").innerHTML = `INDIE Q <b>${tr.qualityScore || 55}</b>`;
-  $("sonicSummary").textContent = `精密ジャンル: ${tr.subgenre}${tr.subgenre2 ? ` + ${tr.subgenre2}` : ""} // 推定音圧: ${comp.estLufs} LUFS (補正 ${comp.gainDb.toFixed(1)}dB)`;
+  if ($("sonicLufsBadge")) {
+    $("sonicLufsBadge").textContent = `${comp.estLufs} LUFS (${comp.gainDb >= 0 ? "+" : ""}${comp.gainDb.toFixed(1)}dB)`;
+  }
+  $("sonicSummary").textContent = `${tr.subgenre}${tr.subgenre2 ? ` + ${tr.subgenre2}` : ""} · ~${tr.estBpm || 118} BPM`;
   renderSonicBars($("sonicBars"), tr.sonicVec || [0.5,0.5,0.5,0.5,0.5]);
   $("trackTags").innerHTML = (tr.tags || []).map(tag =>
     `<span class="l-tag" data-digtag="${escHtml(tag)}">#${escHtml(tag)}</span>`
@@ -799,9 +831,12 @@ async function openLinerNotes() {
     };
   });
 
-  $("trackSpec").textContent =
-    `GENRE: ${tr.subgenre} // YEAR: ${tr.year || "-"} // LEN: ${tr.durationSec ? formatTime(tr.durationSec) : "-"}\n` +
-    `ALBUM: ${tr.album || "-"}\nROUTE: ${tr.route || "-"}`;
+  $("trackSpec").innerHTML = `
+    <div class="spec-cell"><span class="spec-k">GENRE</span><span class="spec-v">${escHtml(tr.subgenre || "-")}</span></div>
+    <div class="spec-cell"><span class="spec-k">YEAR / LEN</span><span class="spec-v">${escHtml(String(tr.year || "-"))} · ${escHtml(tr.durationSec ? formatTime(tr.durationSec) : "-")}</span></div>
+    <div class="spec-cell wide"><span class="spec-k">ALBUM</span><span class="spec-v">${escHtml(tr.album || "Single")}</span></div>
+    <div class="spec-cell wide"><span class="spec-k">ROUTE</span><span class="spec-v">${escHtml(tr.route || "-")}</span></div>
+  `;
 
   // Fetch Wikipedia
   $("wikiStatus").textContent = "LOADING...";
@@ -1231,7 +1266,7 @@ function resetStageToEmpty() {
   $("trackTitle").textContent = "DIGSTATION READY";
   $("trackArtist").textContent = "STOCK EMPTY";
   $("trackSub").textContent = "---";
-  $("seekFill").style.width = "0%";
+  $("seekFill").style.left = "0%";
   $("seekPeakMark").style.display = "none";
   $("timeTxt").textContent = "00:00/00:30";
   $("btnPlay").textContent = "▶ PLAY";

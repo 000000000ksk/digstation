@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0d0f12" />
-  <title>DIGSTATION v2.1.0</title>
+  <title>DIGSTATION v2.1.1</title>
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="stylesheet" href="./01-dig-tokens.css" />
   <link rel="stylesheet" href="./02-dig-deck.css" />
@@ -122,9 +122,10 @@
               <div class="liner-body">
                 <div class="l-sec">
                   <div class="l-sec-h">
-                    <span>SONIC PROFILE / SPEC</span>
-                    <span id="trackSpec" class="tnum">---</span>
+                    <span>SONIC PROFILE</span>
+                    <span class="tnum" id="sonicLufsBadge">---</span>
                   </div>
+                  <div class="spec-grid" id="trackSpec"></div>
                   <div class="l-text" id="sonicSummary">---</div>
                   <div class="sonic-bars" id="sonicBars"></div>
                   <div class="l-tags" id="trackTags"></div>
@@ -174,10 +175,10 @@
                 </div>
 
                 <div class="l-sec">
-                  <div class="l-sec-h"><span>BIND EMBED URL (YT / NICO / SP / SC)</span></div>
-                  <div style="display:flex;gap:6px;">
-                    <input type="text" id="bindEmbedInput" placeholder="動画・曲URLを貼り付け" style="flex:1;min-width:0;" />
-                    <button type="button" class="sw-accent" id="btnBindEmbed">BIND</button>
+                  <div class="l-sec-h"><span>BIND EMBED URL</span></div>
+                  <div class="m-inline-row">
+                    <input type="text" class="dig-input" id="bindEmbedInput" placeholder="YouTube / ニコニコ / Spotify / SC のURL" />
+                    <button type="button" class="btn-inline-act accent" id="btnBindEmbed">BIND</button>
                   </div>
                 </div>
 
@@ -191,7 +192,7 @@
                   </div>
                 </div>
 
-                <button type="button" class="sw-dim" id="btnBackToCoverBottom" style="width:100%;min-height:40px;">
+                <button type="button" class="btn-back-cover-full" id="btnBackToCoverBottom">
                   <span data-ico="flip" data-ico-cls="dig-ico-sm"></span>
                   <span>ジャケット面へ戻る</span>
                 </button>
@@ -208,10 +209,7 @@
         <div class="tuner-sheet" id="tunerSheet">
           <div class="tuner-head">
             <span class="tuner-title">DECK TUNER // AUDIO &amp; CHAOS</span>
-            <button type="button" class="sw-dim" id="btnTunerClose" style="min-height:28px;padding:4px 8px;">
-              <span data-ico="close" data-ico-cls="dig-ico-sm"></span>
-              <span>CLOSE</span>
-            </button>
+            <button type="button" class="modal-close-btn" id="btnTunerClose" aria-label="閉じる"><span data-ico="close" data-ico-cls="dig-ico-sm"></span></button>
           </div>
 
           <div class="tuner-row">
@@ -280,7 +278,7 @@
           </button>
           <div class="seek-wrap" id="seekWrap" aria-label="波形シークバー">
             <div class="seek-bg">
-              <div id="waveformBars" style="display:flex;align-items:flex-end;gap:1.5px;width:100%;height:100%;"></div>
+              <div id="waveformBars"></div>
               <div class="seek-head" id="seekFill"></div>
               <div class="seek-peak-mark" id="seekPeakMark"></div>
             </div>
@@ -326,11 +324,8 @@
 <div class="menu-tree-backdrop" id="menuTreeBackdrop"></div>
 <nav class="menu-tree-drawer" id="menuTreeDrawer" aria-label="メニューツリー">
   <div class="tree-head">
-    <span>COMMAND TREE // v2.1.0</span>
-    <button type="button" class="sw-dim" id="btnMenuTreeClose" style="min-height:28px;padding:4px 8px;">
-      <span data-ico="close" data-ico-cls="dig-ico-sm"></span>
-      <span>CLOSE</span>
-    </button>
+    <span>COMMAND TREE // v2.1.1</span>
+    <button type="button" class="modal-close-btn" id="btnMenuTreeClose" aria-label="閉じる"><span data-ico="close" data-ico-cls="dig-ico-sm"></span></button>
   </div>
   <div class="tree-body">
     <div class="tree-branch">
@@ -390,9 +385,9 @@
 
     <div class="tree-branch">
       <div class="tree-branch-title">04 // DISPLAY LAYOUT</div>
-      <div class="tree-items" style="flex-direction:row;">
-        <button type="button" class="tree-item vs-btn active" id="btnViewSp" style="justify-content:center;">SP (スマホ)</button>
-        <button type="button" class="tree-item vs-btn" id="btnViewPc" style="justify-content:center;">PC (2カラム)</button>
+      <div class="tree-items-row">
+        <button type="button" class="tree-item vs-btn active" id="btnViewSp">SP (スマホ)</button>
+        <button type="button" class="tree-item vs-btn" id="btnViewPc">PC (2カラム)</button>
       </div>
     </div>
   </div>
@@ -414,7 +409,9 @@
   <div class="modal-box">
     <div class="modal-head">
       <span class="modal-title">AUTO DIG // DISCOVERY ENGINE</span>
-      <button type="button" class="sw-dim" data-close="autoDigModal">CLOSE</button>
+      <button type="button" class="modal-close-btn" data-close="autoDigModal" aria-label="閉じる">
+        <span data-ico="close" data-ico-cls="dig-ico-sm"></span>
+      </button>
     </div>
     <div class="modal-body">
       <div class="dig-mode-grid" id="digModeGrid">
@@ -426,7 +423,7 @@
       </div>
 
       <div class="voca-preset-box is-hidden" id="vocaPresetBox">
-        <div class="m-label">VOCADB PRESET QUERIES</div>
+        <div class="m-label">VOCADB PRESETS</div>
         <div class="chip-wrap" id="vocaPresetRow">
           <button type="button" class="f-chip" data-vq="ボカコレ2025冬">ボカコレ2025冬</button>
           <button type="button" class="f-chip" data-vq="ボカコレ2024冬">ボカコレ2024冬</button>
@@ -441,13 +438,13 @@
 
       <div class="m-field">
         <label class="m-label" for="digKeyword">KEYWORD / ARTIST / GENRE</label>
-        <input type="text" id="digKeyword" placeholder="例: カネコアヤノ / shoegaze / 空欄で自動選出" />
+        <input type="text" class="dig-input" id="digKeyword" placeholder="例: toe / カネコアヤノ / shoegaze（空欄で自動）" />
       </div>
 
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div class="m-grid-2">
         <div class="m-field">
           <label class="m-label" for="digRegion">STORE REGION</label>
-          <select id="digRegion">
+          <select class="dig-select" id="digRegion">
             <option value="JP">JP (日本)</option>
             <option value="US">US (米国)</option>
             <option value="GB">GB (英国)</option>
@@ -455,7 +452,7 @@
         </div>
         <div class="m-field">
           <label class="m-label" for="digCount">TARGET COUNT</label>
-          <select id="digCount">
+          <select class="dig-select" id="digCount">
             <option value="25">25曲</option>
             <option value="50" selected>50曲</option>
             <option value="80">80曲</option>
@@ -468,19 +465,9 @@
         <input type="checkbox" class="dig-switch" id="chkQualityFilter" checked />
       </label>
 
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <button type="button" class="sw-accent" id="btnStartDig" style="min-height:42px;">DIG START</button>
-        <button type="button" class="sw-amber-on" id="btnChaosIndieDig" style="min-height:42px;">おまかせ良質DIG</button>
-      </div>
-
-      <button type="button" class="sw-cyan-on" id="btnNewReleaseDig" style="width:100%;min-height:38px;">お気に入りアーティストの新譜チェック</button>
-
-      <div class="m-field">
-        <label class="m-label" for="directUrlInput">DIRECT URL ADD (YouTube / Niconico / Spotify / SoundCloud)</label>
-        <div style="display:flex;gap:6px;">
-          <input type="text" id="directUrlInput" placeholder="https://..." style="flex:1;min-width:0;" />
-          <button type="button" id="btnAddDirectUrl">ADD</button>
-        </div>
+      <div class="m-grid-2">
+        <button type="button" class="btn-dig-primary" id="btnStartDig">DIG START</button>
+        <button type="button" class="btn-dig-secondary" id="btnChaosIndieDig">おまかせ良質DIG</button>
       </div>
 
       <div class="dig-prog-box is-hidden" id="digProgBox">
@@ -491,6 +478,20 @@
         <div class="dig-prog-track"><div class="dig-prog-fill" id="digProgFill"></div></div>
       </div>
       <div class="dig-log" id="digLog"></div>
+
+      <details class="dig-extras">
+        <summary>URL直接追加 / 新譜チェック</summary>
+        <div class="dig-extras-body">
+          <button type="button" class="btn-dig-subtle" id="btnNewReleaseDig">お気に入りアーティストの新譜チェック</button>
+          <div class="m-field">
+            <label class="m-label" for="directUrlInput">DIRECT URL (YT / NICO / SP / SC)</label>
+            <div class="m-inline-row">
+              <input type="text" class="dig-input" id="directUrlInput" placeholder="https://..." />
+              <button type="button" class="btn-inline-act" id="btnAddDirectUrl">ADD</button>
+            </div>
+          </div>
+        </div>
+      </details>
     </div>
   </div>
 </div>
@@ -500,19 +501,19 @@
   <div class="modal-box">
     <div class="modal-head">
       <span class="modal-title">KEPT BASKET (<span id="basketModalCnt" class="tnum">0</span>)</span>
-      <button type="button" class="sw-dim" data-close="basketModal">CLOSE</button>
+      <button type="button" class="modal-close-btn" aria-label="閉じる" data-close="basketModal"><span data-ico="close" data-ico-cls="dig-ico-sm"></span></button>
     </div>
     <div class="modal-body">
       <div class="pl-banner is-hidden" id="plActiveStatus"></div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <div class="m-wrap-row">
         <button type="button" class="sw-green-on" id="btnPlayKeptFlow">FLOW順で連続再生</button>
         <button type="button" id="btnPlayKeptShuffle">シャッフル再生</button>
         <button type="button" class="sw-danger is-hidden" id="btnStopKeptPl">連続再生を停止</button>
       </div>
       <div class="chip-wrap" id="basketGenreChips"></div>
-      <input type="text" id="basketSearch" placeholder="曲名・アーティスト・ジャンルで絞り込み..." />
+      <input type="text" class="dig-input" id="basketSearch" placeholder="曲名・アーティスト・ジャンルで絞り込み..." />
       <div class="list-box" id="basketList"></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div class="m-grid-2">
         <button type="button" class="sw-green-on" id="btnPushBasketSp">Spotifyプレイリスト作成</button>
         <button type="button" id="btnExportBasket">KEPT JSON書き出し</button>
       </div>
@@ -525,7 +526,7 @@
   <div class="modal-box">
     <div class="modal-head">
       <span class="modal-title">TASTE PROFILE &amp; ENGINE</span>
-      <button type="button" class="sw-dim" data-close="tasteModal">CLOSE</button>
+      <button type="button" class="modal-close-btn" aria-label="閉じる" data-close="tasteModal"><span data-ico="close" data-ico-cls="dig-ico-sm"></span></button>
     </div>
     <div class="modal-body">
       <div class="m-sec">
@@ -559,7 +560,7 @@
       </label>
       <div class="m-field">
         <label class="m-label" for="selFatigueMin">同アーティスト再登場クールダウン</label>
-        <select id="selFatigueMin">
+        <select class="dig-select" id="selFatigueMin">
           <option value="0">制限なし</option>
           <option value="15">15分</option>
           <option value="45" selected>45分</option>
@@ -567,7 +568,7 @@
         </select>
       </div>
 
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div class="m-grid-2">
         <button type="button" id="btnOpenStockFromTaste">STOCK管理を開く</button>
         <button type="button" class="sw-danger" id="btnResetTaste">TASTE学習リセット</button>
       </div>
@@ -580,12 +581,12 @@
   <div class="modal-box">
     <div class="modal-head">
       <span class="modal-title">DECK FILTER</span>
-      <button type="button" class="sw-dim" data-close="filterModal">CLOSE</button>
+      <button type="button" class="modal-close-btn" aria-label="閉じる" data-close="filterModal"><span data-ico="close" data-ico-cls="dig-ico-sm"></span></button>
     </div>
     <div class="modal-body">
       <div class="m-field">
         <label class="m-label" for="filterMinQuality">最低 INDIE Q スコア</label>
-        <select id="filterMinQuality">
+        <select class="dig-select" id="filterMinQuality">
           <option value="0">制限なし (0+)</option>
           <option value="40">標準 (40+)</option>
           <option value="55">厳選 (55+)</option>
@@ -594,7 +595,7 @@
       </div>
       <div class="m-label">GENRE FILTER</div>
       <div class="chip-wrap" id="filterGenreChips"></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div class="m-grid-2">
         <button type="button" class="sw-dim" id="btnClearFilter">フィルタ解除</button>
         <button type="button" class="sw-accent" id="btnApplyFilter">適用</button>
       </div>
@@ -607,7 +608,7 @@
   <div class="modal-box">
     <div class="modal-head">
       <span class="modal-title">STOCK DATABASE MANAGER</span>
-      <button type="button" class="sw-dim" data-close="stockModal">CLOSE</button>
+      <button type="button" class="modal-close-btn" aria-label="閉じる" data-close="stockModal"><span data-ico="close" data-ico-cls="dig-ico-sm"></span></button>
     </div>
     <div class="modal-body">
       <div class="stat-grid">
@@ -621,17 +622,17 @@
         <input type="checkbox" class="dig-switch" id="chkProtectKept" checked />
       </label>
 
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <select id="stockDelGenre"><option value="">ジャンル指定なし</option></select>
-        <input type="text" id="stockDelKeyword" placeholder="キーワード絞り込み" />
+      <div class="m-grid-2">
+        <select class="dig-select" id="stockDelGenre"><option value="">ジャンル指定なし</option></select>
+        <input type="text" class="dig-input" id="stockDelKeyword" placeholder="キーワード絞り込み" />
       </div>
       <button type="button" class="sw-danger" id="btnDelByCond">条件に一致する曲を削除</button>
 
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div class="m-grid-2">
         <button type="button" id="btnClearDropped">DROP済みを完全消去</button>
         <button type="button" id="btnClearUnkept">未KEPT曲を全消去</button>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div class="m-grid-2">
         <button type="button" id="btnReclassifyAll">全曲を再分類・重複整理</button>
         <button type="button" class="sw-danger" id="btnClearAllStock">全STOCKを初期化</button>
       </div>
@@ -644,7 +645,7 @@
   <div class="modal-box">
     <div class="modal-head">
       <span class="modal-title">UP NEXT &amp; SESSION</span>
-      <button type="button" class="sw-dim" data-close="queueModal">CLOSE</button>
+      <button type="button" class="modal-close-btn" aria-label="閉じる" data-close="queueModal"><span data-ico="close" data-ico-cls="dig-ico-sm"></span></button>
     </div>
     <div class="modal-body">
       <div class="stat-grid">
@@ -675,7 +676,7 @@
   <div class="modal-box">
     <div class="modal-head">
       <span class="modal-title">JSON BACKUP / IMPORT</span>
-      <button type="button" class="sw-dim" data-close="jsonModal">CLOSE</button>
+      <button type="button" class="modal-close-btn" aria-label="閉じる" data-close="jsonModal"><span data-ico="close" data-ico-cls="dig-ico-sm"></span></button>
     </div>
     <div class="modal-body">
       <div class="drop-zone" id="jsonDropZone">
@@ -684,7 +685,7 @@
         <button type="button" class="sw-accent" id="btnPickJsonFile" style="margin-top:8px;">ファイルを選択</button>
       </div>
       <textarea id="jsonPaste" rows="4" placeholder="JSONテキストを直接貼り付け..."></textarea>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div class="m-grid-2">
         <button type="button" class="sw-accent" id="btnLoadJsonPaste">貼り付けJSONを取込</button>
         <button type="button" class="sw-green-on" id="btnExportBackup">全データJSON書き出し</button>
       </div>
@@ -698,22 +699,22 @@
   <div class="modal-box">
     <div class="modal-head">
       <span class="modal-title">SPOTIFY PKCE SYNC</span>
-      <button type="button" class="sw-dim" data-close="spModal">CLOSE</button>
+      <button type="button" class="modal-close-btn" aria-label="閉じる" data-close="spModal"><span data-ico="close" data-ico-cls="dig-ico-sm"></span></button>
     </div>
     <div class="modal-body">
       <div class="m-sec" id="spStatusText">未接続</div>
       <div class="m-field">
         <label class="m-label" for="spClientId">SPOTIFY CLIENT ID</label>
-        <input type="text" id="spClientId" placeholder="Spotify Developer Client ID" />
+        <input type="text" class="dig-input" id="spClientId" placeholder="Spotify Developer Client ID" />
       </div>
       <div class="m-field">
         <label class="m-label" for="spRedirectUri">REDIRECT URI (Dashboard登録用)</label>
         <div style="display:flex;gap:6px;">
-          <input type="text" id="spRedirectUri" readonly style="flex:1;min-width:0;" />
+          <input type="text" class="dig-input" id="spRedirectUri" readonly style="flex:1;min-width:0;" />
           <button type="button" id="btnCopyRedirect">COPY</button>
         </div>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div class="m-grid-2">
         <button type="button" class="sw-green-on" id="btnSpConnect">Spotify接続</button>
         <button type="button" class="sw-danger" id="btnSpDisconnect">接続解除</button>
       </div>

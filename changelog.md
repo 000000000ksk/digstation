@@ -1,5 +1,18 @@
 # DIGSTATION & LINER BOOTH Changelog
 
+## v2.1.1 (2026-04-20) — 再生バグ＆波形白潰れ修正・検索優先キュー・情報密度＆ネイティブ造形刷新
+- **再生バグ・波形白潰れ・切替暗転の修正 (`dig-deck-ui.js` / `02-dig-deck.css`)**:
+  - `startTrackAudio()` に世代トークン（`STATE.audioToken`）と `await` 前の即時 `pause()`・`loadedmetadata` リスナー単一化を導入し、スワイプ／NEXT後も前曲の音が鳴り続けるバグを根絶。
+  - `#seekFill` の進捗更新を `width` から `left` へ修正し、波形バーが白い長方形で塗り潰されるバグを解消（再生済み波形はイエロー `.wf-bar.played`、再生ヘッドは 1.5px 縦線で表示）。
+  - カード切替時の `opacity: 0` 全面消去を廃し、ソフトなクロス遷移へ変更して黒点滅を解消。
+- **検索（AUTO DIG）の優先キュー＆即時フォーカス (`dig-deck-engine.js`)**:
+  - `STATE.freshDigQueue` を導入し、キーワード検索で取得した楽曲（検索語一致を先頭ソート）を優先キュー先頭へ積んだうえでモーダルを自動クローズして即座に1曲目をロード・再生。
+- **文字サイズ・情報密度・Web CSS 直入れ一掃 (`01-dig-tokens.css` / `02-dig-deck.css` / `03-booth-layout.css` / `index.html`)**:
+  - 裏面 `SONIC PROFILE` のヘッダー折り返し崩れを解消し、2列スペック表（`.spec-grid`）と高密度タイポグラフィ（本文 `11.5px` / 見出し `9.5px`）へ再構成。
+  - `AUTO DIG` モーダルの入力・セレクト・トグルを統一ネイティブ部品（`.dig-input`, `.dig-select`, 1行 `.m-toggle-row`）へ置換し、頻度の低い `DIRECT URL ADD` と `新譜チェック` を折りたたみアコーディオン（`.dig-extras`）へ整理。
+  - HTML 内の直書きインライン `style="..."` を専用クラスへ移行し、全モーダルの閉じるボタンを `28×28px` SVG アイコンへ統一。
+- **Android APK**: `versionCode = 23` / `versionName = "2.1.1"` へ更新し、`app/src/main/assets/digstation/` の全15アセットを完全同期。
+
 ## v2.1.0 (2026-04-20) — 繊細意匠リニューアル・1タップBOOTH導線・テレメトリ＆空表示バグ修正
 - **洗練マット機材×アーカイバル紙面への全面リファイン (`01-dig-tokens.css` / `02-dig-deck.css` / `03-booth-layout.css`)**:
   - 角張った太黒枠と過剰な原色を排し、`5px–10px` の精密面取り角丸とヘアライン罫線へ刷新。

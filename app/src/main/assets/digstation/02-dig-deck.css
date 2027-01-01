@@ -2442,3 +2442,405 @@ header {
 .embed-overlay.is-hidden {
   display: none !important;
 }
+
+/* =========================================================================
+   v2.1.1 PRECISION PATCH:
+   - Fix Waveform White-Block Bug (#seekFill strictly 1.5px playhead)
+   - Eliminate Black Flash on Swipe/Next Transition
+   - High-Density LINER NOTES Back Face (2-Col Spec Grid, 11.5px Typography)
+   - Compact Native-Style Modals & Collapsible Secondary Dig Tools
+   ========================================================================= */
+
+/* Waveform & Playhead Precision Fix */
+.seek-bg {
+  display: flex;
+  align-items: flex-end;
+  gap: 1.5px;
+  padding: 2px 2px;
+}
+
+#waveformBars {
+  display: flex;
+  align-items: flex-end;
+  gap: 1.5px;
+  width: 100%;
+  height: 100%;
+}
+
+.seek-head,
+#seekFill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0%;
+  width: 1.5px !important;
+  max-width: 1.5px !important;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 0 6px rgba(240, 196, 25, 0.55);
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Smooth Zero-Black-Flash Card Deal-In */
+.card-shell.deal-in {
+  animation: digDealSoft 0.16s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes digDealSoft {
+  from {
+    opacity: 0.88;
+    transform: translateY(6px) scale(0.988);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* High-Density LINER NOTES Back Face */
+#backFace .liner-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+}
+
+#backFace .liner-head-title {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#backFace .liner-body {
+  padding: 10px 10px 14px;
+  gap: 8px;
+}
+
+#backFace .l-sec {
+  padding: 9px 10px;
+  gap: 6px;
+}
+
+#backFace .l-sec-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+  margin-bottom: 4px;
+  white-space: nowrap;
+}
+
+#backFace .l-sec-h > span:first-child {
+  flex-shrink: 0;
+}
+
+.spec-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 10px;
+  padding: 7px 8px;
+  border-radius: var(--r-sm);
+  background: var(--well);
+  border: 1px solid var(--hair);
+  margin-bottom: 6px;
+}
+
+.spec-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.spec-cell.wide {
+  grid-column: 1 / -1;
+}
+
+.spec-k {
+  font-family: var(--mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--dim);
+}
+
+.spec-v {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#backFace .l-text {
+  font-size: 11.5px;
+  line-height: 1.62;
+  color: #d6dbe3;
+}
+
+#backFace #sonicSummary {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+#backFace .l-tag {
+  font-size: 10px;
+  padding: 3px 7px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--hair);
+  background: var(--well);
+}
+
+#backFace .alb-card {
+  width: 92px;
+  flex: 0 0 92px;
+}
+
+#backFace .alb-card img {
+  width: 92px;
+  height: 92px;
+  border-radius: var(--r-sm);
+}
+
+#backFace .alb-title {
+  font-size: 10.5px;
+  line-height: 1.3;
+}
+
+#backFace .alb-year {
+  font-size: 9.5px;
+}
+
+.btn-back-cover-full {
+  width: 100%;
+  height: 36px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--hair-strong);
+  background: var(--panel-2);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+/* Compact Precision Modals (Zero Raw Web Form Bloat) */
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+}
+
+.modal-title {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  color: var(--yellow);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.modal-body {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.m-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.m-label {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+}
+
+.m-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: var(--r-sm);
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--hair);
+  font-size: 11.5px;
+  color: var(--ink);
+}
+
+.m-toggle-row span {
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.btn-dig-primary {
+  height: 38px;
+  border-radius: var(--r-md);
+  border: 0;
+  background: var(--yellow);
+  color: #14120a;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+}
+
+.btn-dig-secondary {
+  height: 38px;
+  border-radius: var(--r-md);
+  border: 1px solid rgba(240, 196, 25, 0.45);
+  background: var(--yellow-soft);
+  color: var(--yellow);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-dig-subtle {
+  height: 34px;
+  width: 100%;
+  border-radius: var(--r-sm);
+  border: 1px solid rgba(31, 162, 196, 0.4);
+  background: rgba(31, 162, 196, 0.1);
+  color: #7cc4fa;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-inline-act {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--hair-strong);
+  background: var(--panel-2);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.btn-inline-act.accent {
+  background: var(--yellow);
+  color: #14120a;
+  border-color: transparent;
+}
+
+/* Collapsible Secondary Tools inside AUTO DIG Modal */
+.dig-extras {
+  border: 1px solid var(--hair);
+  border-radius: var(--r-sm);
+  background: rgba(255, 255, 255, 0.02);
+  padding: 0;
+}
+
+.dig-extras > summary {
+  list-style: none;
+  padding: 8px 10px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  user-select: none;
+}
+
+.dig-extras > summary::-webkit-details-marker {
+  display: none;
+}
+
+.dig-extras > summary::after {
+  content: "+";
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.dig-extras[open] > summary::after {
+  content: "−";
+  color: var(--yellow);
+}
+
+.dig-extras-body {
+  padding: 0 10px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 1px solid var(--hair);
+  padding-top: 8px;
+}
+
+.dig-prog-box {
+  padding: 8px 10px;
+  border-radius: var(--r-sm);
+  background: var(--well);
+  border: 1px solid var(--hair);
+}
+
+.dig-prog-top {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--ink);
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.dig-log {
+  max-height: 112px;
+  overflow-y: auto;
+  font-family: var(--mono);
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--muted);
+  padding: 0 2px;
+}
+
+.tree-items-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.tree-items-row .tree-item {
+  justify-content: center;
+}

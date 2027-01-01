@@ -9,7 +9,10 @@ const STATE = {
   tracks: [], // all tracks in DB
   current: null,
   history: [], // recently played tracks (most recent last)
-  upNextQueue: [], // precomputed next 5 picks for instant cover preload & Up Next peek
+  upNextQueue: [],
+  freshDigQueue: [],
+  freshDigLabel: "",
+  audioToken: 0, // precomputed next 5 picks for instant cover preload & Up Next peek
   radioSeed: null, // active Track Radio seed track
   playlistMode: { active: false, genre: "", order: "flow", playedIds: new Set() },
   basketGenre: "",
@@ -451,6 +454,15 @@ function buildUpNextQueue(count = 5) {
 }
 
 function pickNextTrack() {
+  while (STATE.freshDigQueue && STATE.freshDigQueue.length > 0) {
+    const tr = STATE.freshDigQueue.shift();
+    if (tr && !tr.dropped && (!STATE.current || tr.id !== STATE.current.id)) {
+      const tasteInfo = scoreTrackForTaste(tr);
+      const rem = STATE.freshDigQueue.length;
+      const lbl = STATE.freshDigLabel ? `${STATE.freshDigLabel} (残${rem})` : `NEW DIG (残${rem})`;
+      return { tr, tasteInfo, flowInfo: { label: lbl, score: 100 } };
+    }
+  }
   if (STATE.upNextQueue.length > 0) {
     const next = STATE.upNextQueue.shift();
     if (next && next.tr && !next.tr.dropped && (!STATE.current || next.tr.id !== STATE.current.id)) {
@@ -638,11 +650,26 @@ async function runAutoDig(overrideIndieRandom = false) {
         STATE.filterGenre = "";
         digLog("※ 絞り込みフィルタを自動解除し、新規曲を再生対象に含めました");
       }
+      // Prioritize exact keyword matches at the front of the fresh search queue
+      const kwN = normStr(kw);
+      const sortedFresh = [...added].sort((a, b) => {
+        if (!kwN) return (b.qualityScore || 0) - (a.qualityScore || 0);
+        const aExact = normStr(a.artist).includes(kwN) || normStr(a.title).includes(kwN) ? 1 : 0;
+        const bExact = normStr(b.artist).includes(kwN) || normStr(b.title).includes(kwN) ? 1 : 0;
+        if (aExact !== bExact) return bExact - aExact;
+        return (b.qualityScore || 0) - (a.qualityScore || 0);
+      });
+      STATE.freshDigQueue = sortedFresh;
+      STATE.freshDigLabel = kw ? `SEARCH: ${kw}` : "FRESH DIG";
+      STATE.upNextQueue = [];
       updateHeaderStats();
     }
     setDigProgress(`完了! +${added.length}曲追加 (品質フィルタ除外: ${skippedLowQ}件)`, 100);
-    showToast(`+${added.length}曲を追加しました（合計 ${STATE.tracks.filter(t=>!t.dropped).length}曲）`);
-    if (!STATE.current && STATE.tracks.length > 0) {
+    showToast(`+${added.length}曲を追加しました${kw ? `（${kw} を先頭にセット）` : ""}`);
+    if (added.length > 0) {
+      if (typeof closeModal === "function") closeModal("autoDigModal");
+      await goNext(true);
+    } else if (!STATE.current && STATE.tracks.length > 0) {
       await goNext(false);
     }
   } finally {
