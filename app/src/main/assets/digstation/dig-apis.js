@@ -16,11 +16,19 @@ const DIG_API_CACHE = {
 
 const SP_SCOPES = "playlist-read-private playlist-read-collaborative playlist-modify-public playlist-modify-private user-library-read user-top-read user-read-playback-state user-modify-playback-state user-read-currently-playing";
 
-function getSpotifyRedirectUri() {
+function getDefaultSpotifyRedirectUri() {
   if (window.DigBridge || window.location.hostname === "appassets.androidplatform.net") {
     return "digstation://callback";
   }
   return window.location.origin + window.location.pathname;
+}
+
+function getSpotifyRedirectUri() {
+  try {
+    const custom = (localStorage.getItem("dig_sp_redirect_uri") || "").trim();
+    if (custom) return custom;
+  } catch (_) {}
+  return getDefaultSpotifyRedirectUri();
 }
 
 function getRedirectUri() {

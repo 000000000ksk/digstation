@@ -1081,6 +1081,9 @@ async function refreshSpotifyDevices(silent = false) {
 
 async function connectSpotify() {
   const cid = $("spClientId").value.trim();
+  const rUri = ($("spRedirectUri")?.value || "").trim();
+  if (rUri) localStorage.setItem("dig_sp_redirect_uri", rUri);
+  else localStorage.removeItem("dig_sp_redirect_uri");
   if (!cid) { showToast("Client ID を入力してください"); return; }
   STATE.sp.clientId = cid;
   saveSpotifyStorage();
@@ -1781,7 +1784,7 @@ function renderPcSidebar() {
 }
 
 function renderFilterModal() {
-  $("scenePresetGrid").querySelectorAll(".scene-btn").forEach(b => {
+  $("scenePresetGrid").querySelectorAll("[data-scene]").forEach(b => {
     b.classList.toggle("active", b.dataset.scene === STATE.filterScene);
   });
   const counts = {};
@@ -1920,7 +1923,7 @@ function setupDragAndDrop() {
 
 function selectDigMode(mode) {
   STATE.digMode = mode;
-  $("digModeGrid").querySelectorAll(".mode-card").forEach(c => {
+  $("digModeGrid").querySelectorAll("[data-mode]").forEach(c => {
     c.classList.toggle("active", c.dataset.mode === mode);
   });
   $("vocaPresetBox").classList.toggle("is-hidden", mode !== "vocacolle");
@@ -2270,7 +2273,7 @@ function wireEvents() {
   $("btnShuffleUpNext").onclick = () => { buildUpNextQueue(5); renderQueueModal(); updateHeaderStats(); };
 
   // VocaColle preset chips
-  $("vocaPresetRow").querySelectorAll(".voca-chip").forEach(ch => {
+  $("vocaPresetRow").querySelectorAll("[data-vq]").forEach(ch => {
     ch.onclick = () => { $("digKeyword").value = ch.dataset.vq; };
   });
 
@@ -2437,14 +2440,14 @@ function wireEvents() {
   });
 
   // Auto Dig
-  $("digModeGrid").querySelectorAll(".mode-card").forEach(c => {
+  $("digModeGrid").querySelectorAll("[data-mode]").forEach(c => {
     c.onclick = () => selectDigMode(c.dataset.mode);
   });
   $("btnStartDig").onclick = () => runAutoDig(false);
   $("btnChaosIndieDig").onclick = () => runAutoDig(true);
   $("btnNewReleaseDig").onclick = () => runFavoriteNewReleaseCheck();
   $("btnImportSpPlToStock").onclick = () => importSelectedSpotifyPlaylistToStock();
-  $("scenePresetGrid").querySelectorAll(".scene-btn").forEach(btn => {
+  $("scenePresetGrid").querySelectorAll("[data-scene]").forEach(btn => {
     btn.onclick = () => {
       const target = STATE.filterScene === btn.dataset.scene ? "" : btn.dataset.scene;
       applyScenePreset(target);
@@ -2596,9 +2599,47 @@ function wireEvents() {
     goNext(true);
   };
 
+  // v2.2.1: Segmented REGION / COUNT bars (zero white Android select dialog)
+  if ($("digRegionBar")) {
+    $("digRegionBar").querySelectorAll("[data-region]").forEach(btn => {
+      btn.onclick = () => {
+        const val = btn.dataset.region || "JP";
+        if ($("digRegion")) $("digRegion").value = val;
+        $("digRegionBar").querySelectorAll("[data-region]").forEach(b => b.classList.toggle("active", b === btn));
+      };
+    });
+  }
+  if ($("digCountBar")) {
+    $("digCountBar").querySelectorAll("[data-count]").forEach(btn => {
+      btn.onclick = () => {
+        const val = btn.dataset.count || "50";
+        if ($("digCount")) $("digCount").value = val;
+        $("digCountBar").querySelectorAll("[data-count]").forEach(b => b.classList.toggle("active", b === btn));
+      };
+    });
+  }
+
   // Spotify
+  if ($("spRedirectUri")) {
+    $("spRedirectUri").addEventListener("change", () => {
+      const v = $("spRedirectUri").value.trim();
+      if (v) localStorage.setItem("dig_sp_redirect_uri", v);
+      else {
+        localStorage.removeItem("dig_sp_redirect_uri");
+        $("spRedirectUri").value = getSpotifyRedirectUri();
+      }
+    });
+  }
   $("btnCopyRedirect").onclick = () => {
-    navigator.clipboard?.writeText($("spRedirectUri").value);
+    const inp = $("spRedirectUri");
+    const val = (inp?.value || getSpotifyRedirectUri()).trim();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(val).catch(() => {
+        try { inp.select(); document.execCommand("copy"); } catch (_) {}
+      });
+    } else if (inp) {
+      try { inp.select(); document.execCommand("copy"); } catch (_) {}
+    }
     showToast("Redirect URI をコピーしました");
   };
   $("btnSpConnect").onclick = () => connectSpotify();

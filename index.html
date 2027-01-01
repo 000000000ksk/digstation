@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
   <meta name="theme-color" content="#0d0f12" />
-  <title>DIGSTATION v2.2.0</title>
+  <title>DIGSTATION v2.2.1</title>
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="stylesheet" href="./01-dig-tokens.css" />
   <link rel="stylesheet" href="./02-dig-deck.css" />
@@ -324,7 +325,7 @@
 <div class="menu-tree-backdrop" id="menuTreeBackdrop"></div>
 <nav class="menu-tree-drawer" id="menuTreeDrawer" aria-label="メニューツリー">
   <div class="tree-head">
-    <span>COMMAND TREE // v2.2.0</span>
+    <span>COMMAND TREE // v2.2.1</span>
     <button type="button" class="modal-close-btn" id="btnMenuTreeClose" aria-label="閉じる"><span data-ico="close" data-ico-cls="dig-ico-sm"></span></button>
   </div>
   <div class="tree-body">
@@ -443,16 +444,26 @@
 
       <div class="m-grid-2">
         <div class="m-field">
-          <label class="m-label" for="digRegion">STORE REGION</label>
-          <select class="dig-select" id="digRegion">
-            <option value="JP">JP (日本)</option>
+          <span class="m-label">STORE REGION</span>
+          <div class="seg-pick-bar" id="digRegionBar">
+            <button type="button" class="seg-pick-btn active" data-region="JP">JP</button>
+            <button type="button" class="seg-pick-btn" data-region="US">US</button>
+            <button type="button" class="seg-pick-btn" data-region="GB">GB</button>
+          </div>
+          <select class="dig-select is-hidden" id="digRegion" aria-hidden="true">
+            <option value="JP" selected>JP (日本)</option>
             <option value="US">US (米国)</option>
             <option value="GB">GB (英国)</option>
           </select>
         </div>
         <div class="m-field">
-          <label class="m-label" for="digCount">TARGET COUNT</label>
-          <select class="dig-select" id="digCount">
+          <span class="m-label">TARGET COUNT</span>
+          <div class="seg-pick-bar" id="digCountBar">
+            <button type="button" class="seg-pick-btn" data-count="25">25曲</button>
+            <button type="button" class="seg-pick-btn active" data-count="50">50曲</button>
+            <button type="button" class="seg-pick-btn" data-count="80">80曲</button>
+          </div>
+          <select class="dig-select is-hidden" id="digCount" aria-hidden="true">
             <option value="25">25曲</option>
             <option value="50" selected>50曲</option>
             <option value="80">80曲</option>
@@ -734,7 +745,7 @@
       <div class="m-field">
         <label class="m-label" for="spRedirectUri">REDIRECT URI (Dashboard登録用)</label>
         <div style="display:flex;gap:6px;">
-          <input type="text" class="dig-input" id="spRedirectUri" readonly style="flex:1;min-width:0;" />
+          <input type="url" class="dig-input" id="spRedirectUri" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="digstation://callback" style="flex:1;min-width:0;" />
           <button type="button" id="btnCopyRedirect">COPY</button>
         </div>
       </div>

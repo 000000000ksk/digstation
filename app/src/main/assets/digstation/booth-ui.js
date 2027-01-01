@@ -1726,9 +1726,9 @@ function wireEvents() {
 
   $("deskTabs").querySelectorAll(".desk-tab").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
   $("modePills").querySelectorAll(".pill").forEach(p => p.onclick = () => { STATE.mode = p.dataset.mode; syncModePills(); });
-  $("srcFilterBar").querySelectorAll(".filter-chip").forEach(c => c.onclick = () => {
+  $("srcFilterBar").querySelectorAll("[data-src]").forEach(c => c.onclick = () => {
     STATE.srcFilter = c.dataset.src;
-    $("srcFilterBar").querySelectorAll(".filter-chip").forEach(x => x.classList.toggle("active", x === c));
+    $("srcFilterBar").querySelectorAll("[data-src]").forEach(x => x.classList.toggle("active", x === c));
     renderShelf();
   });
 

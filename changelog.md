@@ -1,3 +1,16 @@
+## v2.2.1 (2027-01-01) — 全画面ボタン無反応バグ修正・ポップアップ統一・Redirect URI編集対応
+- **無反応だったボタン群を全修正（クラス名不一致の一括解消）**:
+  - `AUTO DIG` の5つの探索モードボタン（`良質インディー` / `芋づる連想` / `深掘り` / `劇伴` / `ボカコレ`）のセレクタ不一致（`.mode-card` → `[data-mode]`）を修正。
+  - `TUNER` の4つのシーンプリセットボタン（`深夜チル` / `未知開拓` / `ボカロ` / `生音`）のセレクタ不一致（`.scene-btn` → `[data-scene]`）を修正。
+  - `VOCADB PRESETS` の8つのプリセットチップのセレクタ不一致（`.voca-chip` → `[data-vq]`）を修正。
+  - `LINER BOOTH` の3等分フィルターバー（`すべて` / `インディー` / `ピック済`）のセレクタ不一致（`.filter-chip` → `[data-src]`）を修正。
+- **検索モーダルの白いOS標準ポップアップを廃止＆ダーク意匠統一**:
+  - `STORE REGION`（JP / US / GB）と `TARGET COUNT`（25曲 / 50曲 / 80曲）をネイティブ `<select>` からダークハードウェア調の3等分セグメントボタンへ置換。
+  - `<meta name="color-scheme" content="dark">` および `select` / `option` のダーク配色を適用し、Spotify Connect / 起点ミックス UI の色トークンも完全にダーク意匠へ統一。
+- **Redirect URI 入力欄のキーボード表示＆編集対応**:
+  - `#spRedirectUri` の `readonly` を解除し、`type="url"` / `inputmode="url"` でキーボード入力・カスタムURI保存（空欄で既定 `digstation://callback` に自動復帰）と WebView フォールバック付きコピーに対応。
+- **Android バージョン**: `versionCode = 28`, `versionName = "2.2.1"`。
+
 ## v2.2.0 (2027-01-01) — Spotify Connect フル再生 & 起点ミックス (SEED × CHAOS)
 - **個人用 Spotify Connect フル再生（30秒自動フォールバック付）**:
   - `SP_SCOPES` に `user-read-playback-state` / `user-modify-playback-state` / `user-read-currently-playing` を追加。

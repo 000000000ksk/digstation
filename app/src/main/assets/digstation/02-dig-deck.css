@@ -2922,52 +2922,93 @@ header {
   padding: 7px 15px;
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
 }
-/* === v2.2.0: Spotify Connect & SEED x CHAOS Hardware Controls === */
+/* === v2.2.1: Dark Hardware Controls, Segmented Pickers & Native Select Unification === */
+html, body, select {
+  color-scheme: dark;
+}
+select, select.dig-select {
+  background-color: var(--well, #0a0c0e);
+  color: var(--ink, #eef0f4);
+  border: 1px solid var(--hair-strong, rgba(255, 255, 255, 0.15));
+  border-radius: 6px;
+}
+select option {
+  background-color: var(--panel, #14171c);
+  color: var(--ink, #eef0f4);
+}
+.seg-pick-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid var(--hair-strong, rgba(255, 255, 255, 0.15));
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--well, #0a0c0e);
+}
+.seg-pick-btn {
+  appearance: none;
+  border: none;
+  border-right: 1px solid var(--hair, rgba(255, 255, 255, 0.08));
+  background: transparent;
+  color: var(--muted, #8c94a0);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 9px 4px;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+.seg-pick-btn:last-child { border-right: none; }
+.seg-pick-btn.active {
+  background: var(--panel-3, #232832);
+  color: var(--yellow, #F0C419);
+  box-shadow: inset 0 -2px 0 var(--yellow, #F0C419);
+}
 .sp-connect-box {
   padding: 10px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--bg-soft, #F7F5F0);
+  border: 1px solid var(--hair-strong, rgba(255, 255, 255, 0.15));
+  border-radius: 7px;
+  background: var(--well, #0a0c0e);
 }
 .sp-connect-note {
   margin-top: 6px;
   font-size: 10.5px;
   line-height: 1.45;
-  color: var(--muted);
+  color: var(--muted, #8c94a0);
 }
 .seed-type-bar {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  border: 1px solid var(--line);
+  border: 1px solid var(--hair-strong, rgba(255, 255, 255, 0.15));
   border-radius: 6px;
   overflow: hidden;
-  background: var(--paper, #FFFFFF);
+  background: var(--well, #0a0c0e);
 }
 .seed-type-btn {
   appearance: none;
   border: none;
-  border-right: 1px solid var(--line);
+  border-right: 1px solid var(--hair, rgba(255, 255, 255, 0.08));
   background: transparent;
-  color: var(--muted);
+  color: var(--muted, #8c94a0);
   font-size: 11px;
-  font-weight: 600;
-  padding: 7px 4px;
+  font-weight: 700;
+  padding: 8px 4px;
   cursor: pointer;
   transition: background 120ms ease, color 120ms ease;
 }
 .seed-type-btn:last-child { border-right: none; }
 .seed-type-btn.active {
-  background: var(--ink, #171614);
-  color: var(--paper, #FFFFFF);
+  background: var(--panel-3, #232832);
+  color: var(--yellow, #F0C419);
+  box-shadow: inset 0 -2px 0 var(--yellow, #F0C419);
 }
 .seed-active-pill {
-  margin-top: 4px;
-  padding: 6px 8px;
-  border-radius: 5px;
-  border: 1px solid var(--line);
-  background: var(--paper, #FFFFFF);
+  margin-top: 6px;
+  padding: 7px 9px;
+  border-radius: 6px;
+  border: 1px solid rgba(240, 196, 25, 0.35);
+  background: rgba(240, 196, 25, 0.08);
   font-family: var(--mono);
   font-size: 10.5px;
-  color: var(--ink);
+  color: var(--yellow, #F0C419);
   word-break: break-word;
 }
