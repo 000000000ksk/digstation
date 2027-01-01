@@ -184,7 +184,10 @@ class MainActivity : AppCompatActivity() {
         })
 
         handleIntent(intent)
-        webView.loadUrl(startUrl)
+        val initialUrl = pendingSpotifyCode?.let { code ->
+            "$startUrl?code=${Uri.encode(code)}"
+        } ?: startUrl
+        webView.loadUrl(initialUrl)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -215,7 +218,7 @@ class MainActivity : AppCompatActivity() {
         val quoted = JSONObject.quote(code)
         webView.post {
             webView.evaluateJavascript(
-                "if(window.digOnSpotifyCallback){window.digOnSpotifyCallback($quoted);}",
+                "window.__DIG_PENDING_SP_CODE=$quoted;if(window.digOnSpotifyCallback){window.digOnSpotifyCallback($quoted);}",
                 null
             )
         }

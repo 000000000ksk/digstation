@@ -1,3 +1,9 @@
+## v2.2.3 (2027-01-01) — Spotify OAuth 復帰時の取りこぼし・サイレント失敗を完全修正
+- **Android 復帰時の `code` 受け渡しを二重化（`MainActivity.kt`）**: ブラウザから `digstation://callback?code=...` で戻った際、初回起動時は `startUrl?code=...` として渡し、復帰時も `window.__DIG_PENDING_SP_CODE` へ退避してから `digOnSpotifyCallback` を呼ぶことで JS 初期化との競合による取りこぼしを根絶。
+- **`redirect_uri` 完全一致＆重複交換防止（`dig-deck-ui.js`）**: `/authorize` に渡した `redirect_uri` を `dig_sp_auth_redirect_uri` に保存してトークン交換時に再利用。同一 `code` の二重送信をガード。
+- **接続結果の完全可視化**: 認可成功時は `SPモーダル` を自動で開いて `接続済み` とフル再生トグルを即表示。失敗時も HTTP ステータスや Spotify 側の `error_description` をトーストと `#spStatusText` に明示表示し、無言失敗を廃止。
+- **Android バージョン**: `versionCode = 30`, `versionName = "2.2.3"`。
+
 ## v2.2.2 (2027-01-01) — モーダル・ポップアップのキーボード上配置（IME回避）
 - **Android IME インセット連携（`MainActivity.kt`）**: `WindowInsetsCompat.Type.ime()` からソフトキーボードの高さを取得し、WebView へ CSS 変数 `--ime-bottom` と `html.ime-open` クラスをリアルタイム通知。
 - **モーダルをキーボードの上に配置（`02-dig-deck.css` / `03-booth-layout.css`）**: キーボード表示時は `.modal.open` の下余白を `--ime-bottom` 分確保して `align-items: flex-end` でキーボード直上に配置し、`.modal-box` / `.m-box` の最大高さをキーボード上領域へ自動収縮。入力欄フォーカス時の自動スクロール（`scrollIntoView`）も追加。

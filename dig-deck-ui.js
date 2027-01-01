@@ -36,7 +36,11 @@ function toggleTunerSheet(forceOpen) {
 }
 
 window.digOnSpotifyCallback = function (code) {
-  if (code) handleSpotifyCallback(String(code));
+  if (!code) return;
+  window.__DIG_PENDING_SP_CODE = String(code);
+  if (window.__DIG_BOOTED) {
+    handleSpotifyCallback(String(code));
+  }
 };
 
 window.digOnAndroidBack = function () {
@@ -1088,13 +1092,15 @@ async function connectSpotify() {
   STATE.sp.clientId = cid;
   saveSpotifyStorage();
 
+  const usedRedirect = getRedirectUri();
   const verifier = randomVerifier(64);
   localStorage.setItem("dig_sp_verifier", verifier);
+  localStorage.setItem("dig_sp_auth_redirect_uri", usedRedirect);
   const challenge = await sha256Base64Url(verifier);
   const params = new URLSearchParams({
     client_id: cid,
     response_type: "code",
-    redirect_uri: getRedirectUri(),
+    redirect_uri: usedRedirect,
     code_challenge_method: "S256",
     code_challenge: challenge,
     scope: SP_SCOPES
@@ -1102,13 +1108,28 @@ async function connectSpotify() {
   launchSpotifyAuthUrl(`https://accounts.spotify.com/authorize?${params.toString()}`);
 }
 
+let lastHandledSpCode = "";
 async function handleSpotifyCallback(explicitCode = null) {
   const params = new URLSearchParams(window.location.search);
-  const code = explicitCode || params.get("code");
-  if (!code) return;
-  const verifier = localStorage.getItem("dig_sp_verifier");
-  const cid = STATE.sp.clientId || localStorage.getItem("dig_sp_client_id");
-  if (!verifier || !cid) return;
+  const code = String(explicitCode || window.__DIG_PENDING_SP_CODE || params.get("code") || "").trim();
+  window.__DIG_PENDING_SP_CODE = "";
+  if (!code || code === lastHandledSpCode) return;
+  lastHandledSpCode = code;
+
+  const verifier = localStorage.getItem("dig_sp_verifier") || "";
+  const cid = (STATE.sp.clientId || localStorage.getItem("dig_sp_client_id") || "").trim();
+  const usedRedirect = (localStorage.getItem("dig_sp_auth_redirect_uri") || getRedirectUri()).trim();
+
+  if (!verifier || !cid) {
+    const msg = !cid ? "Client IDが未保存です（もう一度入力して接続してください）" : "PKCE verifierが見つかりません（もう一度 Spotify接続 を押してください）";
+    if ($("spStatusText")) $("spStatusText").textContent = msg;
+    openModal("spModal");
+    showToast(msg, 3500);
+    return;
+  }
+
+  if ($("spStatusText")) $("spStatusText").textContent = "Spotifyトークンを取得中...";
+  showToast("Spotifyトークンを取得中...", 2000);
 
   try {
     const res = await fetch("https://accounts.spotify.com/api/token", {
@@ -1118,23 +1139,38 @@ async function handleSpotifyCallback(explicitCode = null) {
         client_id: cid,
         grant_type: "authorization_code",
         code,
-        redirect_uri: getRedirectUri(),
+        redirect_uri: usedRedirect,
         code_verifier: verifier
       })
     });
-    const data = await res.json();
-    if (data.access_token) {
+    let data = {};
+    try { data = await res.json(); } catch (_) {}
+    if (res.ok && data.access_token) {
+      STATE.sp.clientId = cid;
       STATE.sp.accessToken = data.access_token;
       STATE.sp.refreshToken = data.refresh_token || STATE.sp.refreshToken;
       STATE.sp.expiresAt = Date.now() + (data.expires_in || 3600) * 1000 - 30000;
+      localStorage.removeItem("dig_sp_verifier");
+      localStorage.removeItem("dig_sp_auth_redirect_uri");
       saveSpotifyStorage();
-      if (!explicitCode && window.history && window.history.replaceState) { try { window.history.replaceState({}, document.title, window.location.pathname); } catch {} }
+      if (window.history && window.history.replaceState) { try { window.history.replaceState({}, document.title, window.location.pathname); } catch {} }
       resetMobileViewport();
-      showToast("Spotifyと接続しました！");
+      openModal("spModal");
+      showToast("Spotifyと接続しました！", 2800);
       await fetchSpotifyPlaylists();
+      refreshSpotifyDevices(true);
+    } else {
+      const errDesc = data.error_description || data.error || `HTTP ${res.status}`;
+      const msg = `Spotify認証エラー: ${errDesc}`;
+      if ($("spStatusText")) $("spStatusText").textContent = msg;
+      openModal("spModal");
+      showToast(msg, 4200);
     }
   } catch (e) {
-    showToast("Spotify認証に失敗しました");
+    const msg = `Spotify通信エラー: ${e?.message || e}`;
+    if ($("spStatusText")) $("spStatusText").textContent = msg;
+    openModal("spModal");
+    showToast(msg, 4200);
   }
 }
 
@@ -3019,7 +3055,8 @@ async function bootDigApp() {
   rebuildTasteFromTracks();
   updateHeaderStats();
 
-  await handleSpotifyCallback();
+  window.__DIG_BOOTED = true;
+  await handleSpotifyCallback(window.__DIG_PENDING_SP_CODE || null);
 
   if (migratedCount > 0) {
     showToast(`既存データ ${migratedCount}曲を引き継ぎ・高精度分類しました！`, 3500);
