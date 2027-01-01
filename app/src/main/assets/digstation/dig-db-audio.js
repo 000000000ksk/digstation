@@ -647,9 +647,9 @@ function updateWaveformBars(el, ratio, activeClass = "played") {
 function applySafeInsetsToRoot(topPx, bottomPx, leftPx, rightPx) {
   const r = document.documentElement;
   if (!r) return;
-  r.style.setProperty("--safe-t", `${Math.max(0, Number(topPx) || 0)}px`);
-  r.style.setProperty("--safe-b", `${Math.max(0, Number(bottomPx) || 0)}px`);
-  r.style.setProperty("--safe-l", `${Math.max(0, Number(leftPx) || 0)}px`);
-  r.style.setProperty("--safe-r", `${Math.max(0, Number(rightPx) || 0)}px`);
+  r.style.setProperty("--safe-top", `${Math.max(0, Number(topPx) || 0)}px`);
+  r.style.setProperty("--safe-bottom", `${Math.max(0, Number(bottomPx) || 0)}px`);
+  r.style.setProperty("--safe-left", `${Math.max(0, Number(leftPx) || 0)}px`);
+  r.style.setProperty("--safe-right", `${Math.max(0, Number(rightPx) || 0)}px`);
 }
 window.digApplySafeInsets = applySafeInsetsToRoot;

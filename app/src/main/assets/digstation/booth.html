@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#f4f1e8" />
-  <title>LINER BOOTH v2.0</title>
+  <title>LINER BOOTH v2.0.1.1</title>
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -20,7 +20,7 @@
     <header class="top-bar">
       <div class="brand-wrap">
         <div class="brand-title">LINER BOOTH</div>
-        <div class="brand-sub">ARCHIVAL LISTENING ROOM // v2.0</div>
+        <div class="brand-sub">ARCHIVAL LISTENING ROOM // v2.0.1</div>
       </div>
       <div class="top-actions">
         <a href="./index.html" class="btn-dark" style="text-decoration:none;">
@@ -169,13 +169,13 @@
 </div>
 
 <!-- GLOBAL DROP OVERLAY -->
-<div class="global-drop" id="boothGlobalDrop">JSONファイルをドロップして棚へ読み込む</div>
+<div class="global-drop-overlay" id="boothGlobalDrop">JSONファイルをドロップして棚へ読み込む</div>
 <div class="toast" id="toast"></div>
 
 <!-- ==================== MODALS ==================== -->
 
 <!-- GEMINI AI MODAL -->
-<div class="modal-bg" id="aiModal">
+<div class="modal" id="aiModal">
   <div class="modal-card">
     <div class="modal-head">
       <span>GEMINI AI LINER (BYOK)</span>
@@ -208,7 +208,7 @@
 </div>
 
 <!-- SPOTIFY MODAL -->
-<div class="modal-bg" id="spModal">
+<div class="modal" id="spModal">
   <div class="modal-card">
     <div class="modal-head">
       <span>SPOTIFY PKCE</span>
@@ -236,7 +236,7 @@
 </div>
 
 <!-- JSON IMPORT MODAL -->
-<div class="modal-bg" id="importModal">
+<div class="modal" id="importModal">
   <div class="modal-card">
     <div class="modal-head">
       <span>JSON IMPORT</span>

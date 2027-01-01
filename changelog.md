@@ -1,5 +1,18 @@
 # DIGSTATION & LINER BOOTH Changelog
 
+## v2.0.1 (2027-01-01)
+
+- **実機不具合の完全修正**:
+  - Android セーフエリア変数名を `--safe-top / --safe-bottom / --safe-left / --safe-right` に統一し、`MainActivity.kt` で初期 `requestApplyInsets` を追加してノッチ重なりを解消。
+  - HTML/CSS 間のモーダル・ドロップオーバーレイのクラス名不一致を解消し、LINER BOOTH のモーダル露出崩れと `AUTO DIG` が開かない不具合を修正。
+  - Android WebView で中央3Dステージが高さ 0 に潰れる問題を修正し、`STOCK: 0` 時に中央へ `AUTO DIG を開始` ボタンを表示。
+- **上部1段ヘッダー＋階層ツリーメニュー導入**:
+  - 2段横スクロールバーを廃止し、`DIGSTATION / STOCK` ＋ `AUTO DIG / MENU` の1段構成へ圧縮。全機能を 4 カテゴリ（DISCOVERY / LIBRARY / LINK / DISPLAY）のスライドツリーメニューへ集約。
+- **案A 下部ドック再設計**:
+  - 1段目は `LOOP` を `TUNER` へ移して 38本波形シークバーを大幅拡大。
+  - 2段目は `SKIP` / ワイド `KEEP` / `NEXT` の 3 ボタンへ集約し、`DROP` を `TUNER`（および下スワイプ）へ退避して誤爆を防止。
+- **LINER BOOTH 下部トレイの 1 行コンパクト化**: 3 段膨張を解消し 1 行固定バーへ整理。
+
 ## v2.0.0 (2026-12-31)
 
 - **Android APK ネイティブ化（PWA廃止）**:

@@ -163,6 +163,7 @@ class MainActivity : AppCompatActivity() {
             pushSafeInsetsToJs()
             insets
         }
+        ViewCompat.requestApplyInsets(webView)
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {

@@ -12,6 +12,19 @@ function updateWaveformProgress(ratio) {
   updateWaveformBars($("waveformBars"), ratio, "played");
 }
 
+
+function toggleMenuTree(forceOpen) {
+  const drawer = $("menuTreeDrawer");
+  const bg = $("menuTreeBackdrop");
+  const btn = $("btnMenuTree");
+  if (!drawer) return;
+  const next = typeof forceOpen === "boolean" ? forceOpen : !drawer.classList.contains("open");
+  drawer.classList.toggle("open", next);
+  if (bg) bg.classList.toggle("open", next);
+  if (btn) btn.classList.toggle("active", next);
+  hapticTap("light");
+}
+
 function toggleTunerSheet(forceOpen) {
   const next = typeof forceOpen === "boolean" ? forceOpen : !STATE.tunerOpen;
   STATE.tunerOpen = next;
@@ -27,9 +40,13 @@ window.digOnSpotifyCallback = function (code) {
 };
 
 window.digOnAndroidBack = function () {
-  const openModalEl = document.querySelector(".modal-backdrop.open");
+  const openModalEl = document.querySelector(".modal.open, .modal-backdrop.open");
   if (openModalEl) {
     closeModal(openModalEl.id);
+    return true;
+  }
+  if ($("menuTreeDrawer") && $("menuTreeDrawer").classList.contains("open")) {
+    toggleMenuTree(false);
     return true;
   }
   if (STATE.embedOpen) {
@@ -1292,6 +1309,7 @@ function renderQueueModal() {
 }
 
 function openModal(id) {
+  toggleMenuTree(false);
   $(id).classList.add("open");
   if (id === "tasteModal") renderTasteModal();
   if (id === "basketModal") renderBasketModal();
@@ -1956,6 +1974,14 @@ function setupSeekBarDrag() {
 }
 
 function wireEvents() {
+  if ($("btnMenuTree")) $("btnMenuTree").addEventListener("click", (e) => { e.stopPropagation(); toggleMenuTree(); });
+  if ($("btnMenuTreeClose")) $("btnMenuTreeClose").addEventListener("click", () => toggleMenuTree(false));
+  if ($("menuTreeBackdrop")) $("menuTreeBackdrop").addEventListener("click", () => toggleMenuTree(false));
+  if ($("treeAutoDig")) $("treeAutoDig").addEventListener("click", () => openModal("autoDigModal"));
+  if ($("treeStockMgr")) $("treeStockMgr").addEventListener("click", () => openModal("stockModal"));
+  if ($("treeQueueModal")) $("treeQueueModal").addEventListener("click", () => openModal("queueModal"));
+  if ($("btnEmptyStartDig")) $("btnEmptyStartDig").addEventListener("click", (e) => { e.stopPropagation(); openModal("autoDigModal"); });
+
   if ($("btnTuner")) {
     $("btnTuner").addEventListener("click", (e) => {
       e.stopPropagation();

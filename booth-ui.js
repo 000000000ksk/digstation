@@ -8,7 +8,7 @@ window.digOnSpotifyCallback = function (code) {
 };
 
 window.digOnAndroidBack = function () {
-  const openModalEl = document.querySelector(".modal-bg.open");
+  const openModalEl = document.querySelector(".modal.open, .modal-bg.open");
   if (openModalEl) {
     openModalEl.classList.remove("open");
     if (openModalEl.id === "aiModal" && $("aiApiKey")) $("aiApiKey").disabled = true;
