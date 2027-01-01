@@ -11,8 +11,8 @@ android {
         applicationId = "io.github.ksk.digstation"
         minSdk = 24
         targetSdk = 35
-        versionCode = 25
-        versionName = "2.1.3"
+        versionCode = 26
+        versionName = "2.1.4"
     }
 
     signingConfigs {

@@ -1166,3 +1166,109 @@ html, body {
   font-size: 12.5px;
   padding: 0 10px;
 }
+
+/* =========================================================================
+   v2.1.4 BOOTH TERMINOLOGY & MICRO-UI UNIFICATION
+   - Remove redundant CATALOGUE::before caption & SHELF duplication
+   - 3-Equal Hairline Filter Segment Bar (すべて / インディー / ピック済)
+   - Precision 5px Chamfered Row Pick Button
+   ========================================================================= */
+
+.desk::before {
+  content: none !important;
+  display: none !important;
+}
+
+.shelf-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px 8px;
+  border-bottom: 1px solid var(--b-rule);
+}
+
+.list-head-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--b-ink);
+}
+
+.list-head-cnt {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--b-ink-soft);
+}
+
+/* 3-Equal Hairline Filter Segment Bar */
+.src-filter-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  margin: 8px 10px;
+  border: 1px solid var(--b-rule);
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  background: var(--paper);
+}
+
+.src-filter-bar .pill {
+  height: 30px;
+  margin: 0;
+  padding: 0 4px;
+  border: 0;
+  border-right: 1px solid var(--b-rule);
+  border-radius: 0;
+  background: transparent;
+  color: var(--b-ink-soft);
+  font-size: 10.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.src-filter-bar .pill:last-child {
+  border-right: 0;
+}
+
+.src-filter-bar .pill.active {
+  background: var(--paper-card);
+  color: var(--b-ink);
+  font-weight: 700;
+  box-shadow: inset 0 -2px 0 var(--yellow);
+}
+
+/* Precision Chamfered Row Pick Button */
+.shelf-item .pick-btn,
+.row-pick-btn {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--b-rule-strong);
+  background: var(--paper-card);
+  color: var(--b-ink);
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.shelf-item .pick-btn.picked,
+.row-pick-btn.picked {
+  background: var(--yellow);
+  border-color: transparent;
+  color: #14120a;
+}
+
+.util-strip > button.is-on {
+  background: var(--paper-tint);
+  font-weight: 700;
+}

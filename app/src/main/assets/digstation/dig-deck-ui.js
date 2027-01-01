@@ -530,7 +530,7 @@ async function loadTrack(pickObj, autoPlay = true) {
   try { renderPcSidebar(); } catch (e) { console.warn("pcSidebar err", e); }
 
   // Setup audio playback (guaranteed execution)
-  await startTrackAudio(tr, autoPlay);
+  await startTrackAudio(tr, autoPlay, pickObj?._resumeTime || 0);
 }
 
 async function resolvePreviewUrlIfMissing(tr) {
@@ -602,7 +602,7 @@ function bindAudioEvents() {
   });
 }
 
-async function startTrackAudio(tr, autoPlay) {
+async function startTrackAudio(tr, autoPlay, resumeTime = 0) {
   STATE.audioToken = (STATE.audioToken || 0) + 1;
   const myToken = STATE.audioToken;
 
@@ -659,7 +659,7 @@ async function startTrackAudio(tr, autoPlay) {
   });
 
   if (autoPlay) {
-    const startSec = STATE.autoHook ? (STATE.currentPeakSec || 13) : 0;
+    const startSec = resumeTime > 0.4 ? resumeTime : (STATE.autoHook ? (STATE.currentPeakSec || 13) : 0);
     let launched = false;
     const launchOnce = () => {
       if (launched || myToken !== STATE.audioToken || a._dead || a !== engine.audio) return;
@@ -2554,8 +2554,51 @@ async function bootDigApp() {
     showToast(`重複していた ${removedDups}曲を自動整理しました`, 2800);
   }
 
+  const saveDigSession = () => {
+    try {
+      if (!STATE.current) return;
+      localStorage.setItem("digstation_active_session", JSON.stringify({
+        trackId: STATE.current.id,
+        currentTime: engine.audio && isFinite(engine.audio.currentTime) ? engine.audio.currentTime : 0,
+        wasPlaying: !!(engine.audio && !engine.audio.paused),
+        updatedAt: Date.now()
+      }));
+    } catch (_) {}
+  };
+  if ($("boothLinkTop")) $("boothLinkTop").addEventListener("click", saveDigSession);
+  if ($("boothLink")) $("boothLink").addEventListener("click", saveDigSession);
+  window.addEventListener("pagehide", saveDigSession);
+
   if (STATE.tracks.length > 0) {
-    await goNext(false);
+    let targetTr = null;
+    let resumeTime = 0;
+    let shouldAutoPlay = false;
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const idParam = params.get("id");
+      const rawSess = localStorage.getItem("digstation_active_session");
+      const sess = rawSess ? JSON.parse(rawSess) : null;
+      const freshSess = sess && (Date.now() - (sess.updatedAt || 0) < 5 * 60 * 1000) ? sess : null;
+      const wantId = idParam || freshSess?.trackId || "";
+      if (wantId) {
+        targetTr = STATE.tracks.find(t => t.id === wantId && !t.dropped) || null;
+        if (targetTr && freshSess && freshSess.trackId === targetTr.id) {
+          resumeTime = isFinite(freshSess.currentTime) ? freshSess.currentTime : 0;
+          shouldAutoPlay = !!freshSess.wasPlaying;
+        }
+      }
+    } catch (_) {}
+
+    if (targetTr) {
+      await loadTrack({
+        tr: targetTr,
+        tasteInfo: calcTasteScore(targetTr),
+        flowInfo: { label: "SESSION SYNC", score: 100 },
+        _resumeTime: resumeTime
+      }, shouldAutoPlay);
+    } else {
+      await goNext(false);
+    }
   } else {
     resetStageToEmpty();
   }

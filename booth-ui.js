@@ -279,8 +279,8 @@ function saveAiCache() {
 
 function updateAiUI() {
   const on = !!STATE.ai.apiKey;
-  $("btnOpenAi").textContent = on ? "✦ AI: ON" : "✦ AI: OFF";
-  $("btnOpenAi").className = on ? "btn-indigo" : "btn-ghost";
+  $("btnOpenAi").innerHTML = `<span class="sem-dot ai"></span><span>${on ? "AI: ON" : "AI"}</span>`;
+  $("btnOpenAi").classList.toggle("is-on", !!on);
   $("aiStatusTxt").textContent = on
     ? `有効 (${STATE.ai.model} / 自動生成: ${STATE.ai.auto ? "ON" : "OFF"})`
     : "未設定（無料APIキーを入れると曲ごとのAIバイヤーPOP＆機材Tipsが自動生成されます）";
@@ -437,7 +437,7 @@ async function generateGeminiLiner(tr, wikiContext, mbContext, lrcContext = null
 
 function updateTrayUI() {
   $("pickCount").textContent = STATE.pickedIds.size;
-  $("shelfStat").textContent = `SHELF: ${STATE.shelf.length}`;
+  if ($("shelfStat")) $("shelfStat").textContent = "";
   $("trayHint").textContent = STATE.pickedIds.size > 0 ? "（DIGSTATIONへ即送出可）" : "";
 }
 
@@ -446,7 +446,7 @@ function renderShelf() {
   if (STATE.srcFilter === "indie") items = items.filter(t => (t.qualityScore || 50) >= 65);
   else if (STATE.srcFilter === "picked") items = items.filter(t => STATE.pickedIds.has(t.id));
 
-  $("listCount").textContent = `${items.length} ITEMS`;
+  if ($("listCount")) $("listCount").textContent = `${items.length}曲`;
   updateTrayUI();
 
   if (!items.length) {
@@ -549,6 +549,7 @@ async function selectTrack(id, scrollOnMobile = false) {
   if (!tr) return;
   STATE.selectedId = id;
   AUDIO.current = tr;
+  if ($("btnReturnDig")) $("btnReturnDig").href = `./index.html?id=${encodeURIComponent(tr.id)}`;
   AUDIO.el.pause();
   renderShelf();
 
@@ -1199,8 +1200,8 @@ function saveSp() {
 }
 function updateSpUI() {
   const on = !!(STATE.sp.accessToken && Date.now() < STATE.sp.expiresAt);
-  $("btnOpenSp").textContent = on ? "SP: ON" : "SP: OFF";
-  $("btnOpenSp").className = on ? "btn-sage" : "btn-rust";
+  $("btnOpenSp").innerHTML = `<span class="sem-dot spotify"></span><span>${on ? "Spotify: ON" : "Spotify"}</span>`;
+  $("btnOpenSp").classList.toggle("is-on", !!on);
   $("spStatusTxt").textContent = on ? "接続済み（プレイリスト読込・作成・お気に入り推薦が可能）" : "未接続";
 }
 
@@ -1813,6 +1814,33 @@ function wireEvents() {
   $("btnRecFromLiked").onclick = () => recommendFromLikedOrTop();
 }
 
+function saveActiveSessionFromBooth() {
+  try {
+    const tid = STATE.selectedId || AUDIO.current?.id || "";
+    if (!tid) return;
+    const payload = {
+      trackId: tid,
+      currentTime: AUDIO.el && isFinite(AUDIO.el.currentTime) ? AUDIO.el.currentTime : 0,
+      wasPlaying: !!(AUDIO.el && !AUDIO.el.paused),
+      updatedAt: Date.now()
+    };
+    localStorage.setItem("digstation_active_session", JSON.stringify(payload));
+  } catch (_) {}
+}
+
+function readActiveSession() {
+  try {
+    const raw = localStorage.getItem("digstation_active_session");
+    if (!raw) return null;
+    const obj = JSON.parse(raw);
+    if (!obj || !obj.trackId) return null;
+    if (Date.now() - (obj.updatedAt || 0) > 5 * 60 * 1000) return null;
+    return obj;
+  } catch (_) {
+    return null;
+  }
+}
+
 async function bootBoothApp() {
   if (window.DIG_ICONS) DIG_ICONS.hydrate();
   requestPersistentStorage();
@@ -1826,9 +1854,15 @@ async function bootBoothApp() {
   renderZine();
   await handleSpCallback();
 
+  if ($("btnReturnDig")) {
+    $("btnReturnDig").addEventListener("click", () => saveActiveSessionFromBooth());
+  }
+  window.addEventListener("pagehide", saveActiveSessionFromBooth);
+
   STATE.db = await openSharedDB();
   const params = new URLSearchParams(window.location.search);
-  const idParam = params.get("id");
+  const sess = readActiveSession();
+  const idParam = params.get("id") || sess?.trackId || "";
   const qParam = params.get("q");
 
   if (idParam && STATE.db) {
@@ -1840,8 +1874,28 @@ async function bootBoothApp() {
       STATE.shelf = [hit, ...peers].map(r => makeBoothTrack(r, r.route || "DIGSTATION")).filter(Boolean);
       if (qParam) $("qInput").value = qParam;
       renderShelf();
-      selectTrack(STATE.shelf[0].id);
-      $("statusTxt").textContent = `LINKED // DIGSTATION再生中の「${hit.title}」と同系統 ${peers.length}枚を共有DBから開きました。`;
+      await selectTrack(STATE.shelf[0].id);
+      $("statusTxt").textContent = `DIGSTATION の「${hit.title}」と同系統 ${peers.length}曲を開きました。`;
+
+      // Seamlessly continue same track & playback position if coming from DIGSTATION
+      if (sess && sess.trackId === hit.id && hit.previewUrl) {
+        const resumeT = isFinite(sess.currentTime) && sess.currentTime > 0.4 ? sess.currentTime : 0;
+        if (sess.wasPlaying) {
+          try {
+            AUDIO.el.src = hit.previewUrl;
+            AUDIO.el.load();
+            const onReady = () => {
+              AUDIO.el.removeEventListener("canplay", onReady);
+              if (resumeT > 0 && isFinite(AUDIO.el.duration) && resumeT < AUDIO.el.duration - 1) {
+                try { AUDIO.el.currentTime = resumeT; } catch (_) {}
+              }
+              AUDIO.el.play().catch(() => {});
+            };
+            AUDIO.el.addEventListener("canplay", onReady);
+            setTimeout(onReady, 260);
+          } catch (_) {}
+        }
+      }
       return;
     }
   }

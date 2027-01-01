@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#f7f4ec" />
-  <title>LINER BOOTH v2.1.3</title>
+  <title>LINER BOOTH v2.1.4</title>
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -23,7 +23,7 @@
           <div class="brand-title">LINER BOOTH</div>
           <div class="brand-sub">ARCHIVAL LISTENING ROOM // v2.1</div>
         </div>
-        <a href="./index.html" class="btn-dig-return">
+        <a href="./index.html" class="btn-dig-return" id="btnReturnDig">
           <span class="sem-dot yellow"></span>
           <span>DIGSTATION ↗</span>
         </a>
@@ -124,13 +124,14 @@
       <!-- LEFT: RECORD SHELF -->
       <section class="shelf-col">
         <div class="shelf-head">
-          <span class="cat-no">SHELF (<span id="listCount" class="tnum">0</span>)</span>
-          <span class="shelf-stat" id="shelfStat">---</span>
+          <span class="list-head-label">試聴リスト</span>
+          <span class="list-head-cnt tnum" id="listCount">0曲</span>
+          <span class="is-hidden" id="shelfStat"></span>
         </div>
         <div class="src-filter-bar" id="srcFilterBar">
-          <button type="button" class="pill active" data-src="all">ALL</button>
-          <button type="button" class="pill" data-src="indie">INDIE</button>
-          <button type="button" class="pill" data-src="picked">PICKED</button>
+          <button type="button" class="pill active" data-src="all">すべて</button>
+          <button type="button" class="pill" data-src="indie">インディー</button>
+          <button type="button" class="pill" data-src="picked">ピック済</button>
         </div>
         <div class="shelf-list" id="shelfList"></div>
       </section>

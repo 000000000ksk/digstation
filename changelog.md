@@ -1,5 +1,14 @@
 # DIGSTATION & LINER BOOTH Changelog
 
+## v2.1.4 (2026-04-20) — BOOTH表記＆細部完全統一・DIGSTATION⇄BOOTH同一曲シームレス同期
+- **`SHELF` 表記の廃止と BOOTH 細部の完全統一 (`booth.html` / `03-booth-layout.css` / `booth-ui.js`)**:
+  - 二重表示になっていた `SHELF (12 ITEMS) / SHELF: 12` および冗長な `CATALOGUE & CONTEXT DESK` を撤去し、控えめな1行ヘッダー（`試聴リスト` ＋ `N曲`）へ統一。
+  - `[ALL][INDIE][PICKED]` をヘアライン区切りの3等分セグメント（`すべて` / `インディー` / `ピック済`）へ刷新し、各行の `+` ピックボタンを `5px` 面取りの精密ボタンへ統一。
+  - ステータス更新時に消えていた上部バーの AI（藍）・Spotify（緑）セマンティックドットを常時保持するよう修正。
+- **DIGSTATION ⇄ LINER BOOTH 同一曲＆再生位置の双方向同期 (`dig-deck-ui.js` / `booth-ui.js`)**:
+  - 共有セッションキー `digstation_active_session` を導入し、DIGSTATION ⇄ BOOTH のどちらへ移動しても選択中の曲と再生位置・再生状態をそのまま引き継いで復元・継続再生するように実装。
+- **Android APK**: `versionCode = 26` / `versionName = "2.1.4"` へ更新し、`app/src/main/assets/digstation/` の全15アセットを完全同期。
+
 ## v2.1.3 (2026-04-20) — 曲切替時の自動再生切替不能バグの根本修正
 - **`updateHeaderStats()` の DOM 破壊クラッシュ修正 (`dig-deck-ui.js`)**:
   - `$("stockPill").innerHTML = ...` が子要素 `<b id="unplayedCnt">` を消去し、直後の `$("unplayedCnt").textContent` で `TypeError (null)` が発生して `loadTrack()` が `startTrackAudio()` に到達する前に毎回中断していた根本原因を修正。
