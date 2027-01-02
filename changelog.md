@@ -50,6 +50,14 @@
 
 # DIGSTATION & LINER BOOTH Changelog
 
+## v2.3.0 (2027-01-02) — 検索ノイズ根絶・iTunes 2段階検索・厳密ボカロ判定
+- **Wikipedia生リンク探索を廃止（ライナー専用化）**: `extractWikiRelatedArtists` による記事内リンク直投げを停止し、関連アーティスト探索を **ListenBrainz（実リスナー類似）＋ MusicBrainz（レート制御付き関連リレーション）＋ VocaDB** へ一本化（DIGSTATION / LINER BOOTH 双方に適用）。
+- **iTunes `artistId` 2段階検索 (`dig-apis.js`)**: `entity=musicArtist` で対象アーティストIDを確定してから `lookup?id=...&entity=song` で楽曲取得する方式へ刷新し、同名タイトルや無関係ゲームOSTの混入を構造的に抑止。VocaDB 試聴紐づけも `fetchItunesExactTrack` で厳密照合化。
+- **ボカロ検索の VocaDB 主導分離 (`dig-deck-engine.js`)**: 合成音声名・ボカロPの検索語を `isVocaloidQuery()` で自動判定し、VocaDB オリジナル曲ルートへ直行させる導線を追加。
+- **共通関連性ゲート (`scoreTrackRelevance`)**: 棚投入前にゲームOST・無関係コンピ・低品質音源・アーティスト不一致を検品除外。
+- **アーティスト辞書のトークン完全一致化＆VOCALOID 合成音声クレジット必須化 (`dig-taxonomy.js`, `booth-ui.js`)**: `artistL.includes(a)` を廃止して `tokenizeArtistNames()` によるトークン完全一致へ切り替え、`hasSynthVoiceCredit()` により合成音声クレジットまたは VocaDB 由来がない本人歌唱邦楽の誤ボカロ化を根絶。BOOTH の `classifyBoothTrack()` も共通エンジンへ統一。
+- **Android ビルド設定 (`app/build.gradle.kts`)**: `versionCode = 33`, `versionName = "2.3.0"` へ更新。
+
 ## v2.1.4 (2026-04-20) — BOOTH表記＆細部完全統一・DIGSTATION⇄BOOTH同一曲シームレス同期
 - **`SHELF` 表記の廃止と BOOTH 細部の完全統一 (`booth.html` / `03-booth-layout.css` / `booth-ui.js`)**:
   - 二重表示になっていた `SHELF (12 ITEMS) / SHELF: 12` および冗長な `CATALOGUE & CONTEXT DESK` を撤去し、控えめな1行ヘッダー（`試聴リスト` ＋ `N曲`）へ統一。

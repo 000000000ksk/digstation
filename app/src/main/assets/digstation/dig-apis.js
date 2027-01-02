@@ -11,8 +11,10 @@ const DIG_API_CACHE = {
   lb: new Map(),
   lrc: new Map(),
   reddit: new Map(),
-  albums: new Map()
+  albums: new Map(),
+  itArtist: new Map()
 };
+let _lastMbCallTs = 0;
 
 const SP_SCOPES = "playlist-read-private playlist-read-collaborative playlist-modify-public playlist-modify-private user-library-read user-top-read user-read-playback-state user-modify-playback-state user-read-currently-playing";
 
@@ -140,8 +142,27 @@ function parseExternalMediaUrl(raw) {
 
 async function fetchVocaDbSongs(query, limit = 30) {
   const cleanQ = String(query || "").trim();
+  if (!cleanQ) return [];
   const base = "https://vocadb.net/api/songs";
   const urls = [];
+
+  // v2.3.0: Resolve voicebank / Vocaloid producer artistId first so searching "初音ミク" or "いよわ" returns true original Vocaloid songs
+  if (!/ボカコレ|殿堂|伝説/i.test(cleanQ)) {
+    try {
+      const ctrl = new AbortController();
+      const tid = setTimeout(() => ctrl.abort(), 4500);
+      const aRes = await fetch(`https://vocadb.net/api/artists?query=${encodeURIComponent(cleanQ)}&nameMatchMode=Auto&maxResults=3&lang=Default`, { signal: ctrl.signal });
+      clearTimeout(tid);
+      if (aRes.ok) {
+        const aData = await aRes.json();
+        const aHit = (aData?.items || [])[0];
+        if (aHit?.id) {
+          urls.push(`${base}?artistId[]=${aHit.id}&songTypes=Original&sort=RatingScore&fields=PVs,ThumbUrl,Tags,Artists&maxResults=${limit}&lang=Default`);
+        }
+      }
+    } catch (_) {}
+  }
+
   // Check if query looks like a ボカコレ / tag query
   if (/ボカコレ|vocaloid|重音テト|足立レイ|post-rock|shoegaze|math rock|殿堂|伝説/i.test(cleanQ)) {
     urls.push(`${base}?tagName[]=${encodeURIComponent(cleanQ)}&songTypes=Original&sort=RatingScore&fields=PVs,ThumbUrl,Tags,Artists&maxResults=${limit}&lang=Default`);
@@ -191,6 +212,7 @@ function vocadbSongToTrack(song, routeLabel) {
     ytId,
     nicoId,
     vocadbId: String(song.id || ""),
+    isVocaloidOriginal: true,
     source: nicoId ? "niconico" : "youtube"
   }, routeLabel);
 }
@@ -265,36 +287,68 @@ async function fetchWikiSummary(artist) {
   return null;
 }
 
+async function _mbRateWait() {
+  const now = Date.now();
+  const gap = 1050 - (now - _lastMbCallTs);
+  if (gap > 0) await new Promise(r => setTimeout(r, gap));
+  _lastMbCallTs = Date.now();
+}
+
 async function fetchMusicBrainzInfo(artist) {
   const key = normStr(artist);
   if (DIG_API_CACHE.mb.has(key)) return DIG_API_CACHE.mb.get(key);
   try {
     const cleanArtist = String(artist || "").replace(/\s*(feat\.|ft\.|&|,).*$/i, "").trim() || artist;
-    const res = await fetch(`https://musicbrainz.org/ws/2/artist/?query=artist:${encodeURIComponent(cleanArtist)}&limit=1&fmt=json`);
+    await _mbRateWait();
+    const res = await fetch(`https://musicbrainz.org/ws/2/artist/?query=artist:${encodeURIComponent(cleanArtist)}&limit=3&fmt=json`);
     if (!res.ok) return null;
     const data = await res.json();
-    const hit = data.artists?.[0];
+    const candidates = data.artists || [];
+    const cleanL = normStr(cleanArtist);
+    const hit = candidates.find(a => normStr(a.name) === cleanL) || candidates[0];
     if (!hit) { DIG_API_CACHE.mb.set(key, null); return null; }
+    await _mbRateWait();
     const detRes = await fetch(`https://musicbrainz.org/ws/2/artist/${hit.id}?inc=artist-rels+tags&fmt=json`);
-    if (!detRes.ok) return { mbid: hit.id, text: "" };
+    if (!detRes.ok) {
+      const fallbackOut = { mbid: hit.id, text: "", relatedArtists: [], tags: [] };
+      DIG_API_CACHE.mb.set(key, fallbackOut);
+      return fallbackOut;
+    }
     const det = await detRes.json();
     const parts = [];
     if (det.area?.name || det["life-span"]?.begin) {
       parts.push(`拠点/活動: ${det.area?.name || "-"} / ${det["life-span"]?.begin || "?"}〜`);
     }
-    const members = (det.relations || [])
+    const rels = det.relations || [];
+    const members = rels
       .filter(r => r.type === "member of band" && r.artist?.name)
       .slice(0, 8)
       .map(r => r.attributes?.length ? `${r.artist.name}(${r.attributes.join("/")})` : r.artist.name);
     if (members.length) parts.push(`メンバー: ${members.join(", ")}`);
-    const tags = (det.tags || []).sort((a,b) => b.count - a.count).slice(0, 6).map(t => `#${t.name}`);
-    if (tags.length) parts.push(`タグ: ${tags.join(" ")}`);
-    const out = { mbid: hit.id, text: parts.join("\n") };
+    const rawTags = (det.tags || []).sort((a, b) => (b.count || 0) - (a.count || 0)).slice(0, 8).map(t => t.name).filter(Boolean);
+    if (rawTags.length) parts.push(`タグ: ${rawTags.slice(0, 6).map(t => `#${t}`).join(" ")}`);
+
+    // Extract verified related musical artists (members, collaborations, subgroups, supporting acts)
+    const relTypes = new Set(["member of band", "collaboration", "subgroup", "supporting musician", "is person", "instrumental supporting musician", "vocal supporting musician"]);
+    const relatedSet = new Set();
+    for (const r of rels) {
+      const nm = r.artist?.name;
+      if (nm && relTypes.has(r.type) && normStr(nm) !== cleanL && normStr(nm) !== key) {
+        relatedSet.add(nm);
+        if (relatedSet.size >= 8) break;
+      }
+    }
+    const out = { mbid: hit.id, text: parts.join("\n"), relatedArtists: Array.from(relatedSet), tags: rawTags };
     DIG_API_CACHE.mb.set(key, out);
     return out;
   } catch (_) {
     return null;
   }
+}
+
+async function fetchMusicBrainzRelatedArtists(artist) {
+  const mb = await fetchMusicBrainzInfo(artist);
+  return Array.isArray(mb?.relatedArtists) ? mb.relatedArtists : [];
 }
 
 /* --- ListenBrainz API: Free, keyless, CORS-enabled real-listener similar artists --- */
@@ -502,48 +556,104 @@ async function fetchRedditMusicThreads(artist, title) {
 }
 
 
-async function fetchItunesSongs(term, country = "JP", limit = 25, artistOnly = false) {
+// v2.3.0: 2-stage iTunes artistId resolver (entity=musicArtist -> lookup?id=...&entity=song)
+async function resolveItunesArtistIds(artistName, country = "JP") {
+  const key = `${country}|${normStr(artistName)}`;
+  if (DIG_API_CACHE.itArtist.has(key)) return DIG_API_CACHE.itArtist.get(key);
   try {
-    const attr = artistOnly ? "&attribute=artistTerm" : "";
-    const url = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=music&entity=song${attr}&country=${country}&limit=${limit}`;
+    const url = `https://itunes.apple.com/search?term=${encodeURIComponent(artistName)}&media=music&entity=musicArtist&country=${country}&limit=6`;
     const res = await fetch(url);
     if (!res.ok) return [];
     const data = await res.json();
-    let results = data.results || [];
-    if (artistOnly) {
-      const tN = normStr(term);
-      const exactish = results.filter(r => {
-        const aN = normStr(r.artistName);
-        return aN === tN || aN.includes(tN) || tN.includes(aN);
-      });
-      if (exactish.length) results = exactish;
+    const list = data.results || [];
+    const targetN = normStr(artistName);
+    const scored = [];
+    for (const a of list) {
+      if (!a.artistId || !a.artistName) continue;
+      const aN = normStr(a.artistName);
+      let sc = 0;
+      if (aN === targetN) sc = 100;
+      else if (typeof artistMatchesDictEntry === "function" && artistMatchesDictEntry(a.artistName, artistName)) sc = 80;
+      else if (targetN.length >= 4 && (aN.startsWith(targetN) || targetN.startsWith(aN))) sc = 50;
+      if (sc > 0) scored.push({ id: a.artistId, name: a.artistName, sc });
     }
-    return results;
+    scored.sort((x, y) => y.sc - x.sc);
+    const ids = scored.slice(0, 2).map(x => x.id);
+    DIG_API_CACHE.itArtist.set(key, ids);
+    return ids;
+  } catch (_) {
+    return [];
+  }
+}
+
+async function fetchItunesSongs(term, country = "JP", limit = 25, artistOnly = false) {
+  try {
+    // Stage 1 + 2: When targeting an artist, resolve artistId first to prevent namesake/OST pollution
+    if (artistOnly) {
+      const artistIds = await resolveItunesArtistIds(term, country);
+      if (artistIds.length > 0) {
+        const collected = [];
+        const seenTrackIds = new Set();
+        const perIdLimit = Math.max(10, Math.ceil(limit / artistIds.length) + 4);
+        for (const aid of artistIds) {
+          const lRes = await fetch(`https://itunes.apple.com/lookup?id=${aid}&entity=song&country=${country}&limit=${perIdLimit}`);
+          if (!lRes.ok) continue;
+          const lData = await lRes.json();
+          for (const r of (lData.results || [])) {
+            if (r.wrapperType !== "track" || r.kind !== "song" || !r.trackId) continue;
+            if (seenTrackIds.has(r.trackId)) continue;
+            seenTrackIds.add(r.trackId);
+            collected.push(r);
+          }
+          if (collected.length >= limit) break;
+        }
+        if (collected.length > 0) return collected.slice(0, limit);
+      }
+      // Fallback only if artistId could not be resolved: strict token-filtered artistTerm search
+      const url = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=music&entity=song&attribute=artistTerm&country=${country}&limit=${limit}`;
+      const res = await fetch(url);
+      if (!res.ok) return [];
+      const data = await res.json();
+      const raw = data.results || [];
+      return raw.filter(r => typeof artistMatchesDictEntry === "function" ? artistMatchesDictEntry(r.artistName, term) : normStr(r.artistName) === normStr(term));
+    }
+
+    const url = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=music&entity=song&country=${country}&limit=${limit}`;
+    const res = await fetch(url);
+    if (!res.ok) return [];
+    const data = await res.json();
+    return data.results || [];
   } catch (_) { return []; }
 }
 
-const WIKI_LINK_NOISE_RE = /(一覧|Category|Template|Wikipedia|Portal|Help:|File:|ISBN|ISSN|DOI|VIAF|ISNI|MusicBrainz|Discogs|Instagram|Twitter|YouTube|TikTok|Facebook|Spotify|Apple Music|Amazon|Billboard|Oricon|オリコン|NHK|MTV|FM|TV|テレビ|ラジオ|ニュース|新聞|雑誌|出版社|ソフトウェア|Software|CeVIO|UTAU|VOCALOID|Synthesizer V|CHUNITHM|プロジェクトセカイ|音ゲー|ゲーム|アニメ|Anime|Manga|漫画|小説|映画|ドラマ|Original|Soundtrack|サウンドトラック|J-POP|K-POP|C-POP|Rock|Pop|Jazz|Hip hop|Electronic|Ambient|Award|Expo|Festival|Tour|Live|Concert|Album|Single|EP|Record|Label|Studio|Entertainment|Productions|Inc\.|Ltd\.|Co\.|PLACE|日本|東京|大阪|京都|アメリカ|イギリス|韓国|中国|世界|時代|世紀|平成|令和|昭和|アルバム|シングル|レコード|ディスコグラフィ|音楽|バンド|歌手|作曲家|作詞家|編曲家|ミュージシャン|ギター|ベース|ドラム|ピアノ|シンセサイザー|ボーカル|\d{4}年|\d+月|\d+日)/i;
-
-async function extractWikiRelatedArtists(keyword) {
-  const related = [];
-  const cleanKw = String(keyword || "").replace(/["「」『』]/g, "").trim();
-  for (const lang of ["ja", "en"]) {
-    try {
-      const sRes = await fetch(`https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(cleanKw)}&srlimit=2&format=json&origin=*`);
-      const sData = await sRes.json();
-      const page = sData?.query?.search?.[0];
-      if (!page) continue;
-      const lRes = await fetch(`https://${lang}.wikipedia.org/w/api.php?action=query&prop=links&titles=${encodeURIComponent(page.title)}&pllimit=80&format=json&origin=*`);
-      const lData = await lRes.json();
-      const pages = Object.values(lData?.query?.pages || {});
-      const links = (pages[0]?.links || [])
-        .map(l => l.title)
-        .filter(t => t.length >= 2 && t.length <= 28 && !WIKI_LINK_NOISE_RE.test(t) && !/^A\s+(Shape|Silent|New|List)/i.test(t));
-      related.push(...links.slice(0, 10));
-      if (related.length >= 6) break;
-    } catch (_) {}
+// v2.3.0: Strict title + artist matcher for attaching iTunes 30s previews to VocaDB / external tracks
+async function fetchItunesExactTrack(artist, title, country = "JP") {
+  try {
+    const primaryArtist = String(artist || "").split(/[,&\/×、]|feat\.|ft\./i)[0].trim();
+    const cleanTitle = String(title || "").replace(/\s*[\(\[【].*?[\)\]】]\s*/g, " ").trim();
+    if (!cleanTitle) return null;
+    const hits = await fetchItunesSongs(`${primaryArtist} ${cleanTitle}`.trim(), country, 6, false);
+    const tN = normStr(cleanTitle);
+    const aN = normStr(primaryArtist);
+    for (const h of hits) {
+      if (!h.previewUrl) continue;
+      const htN = normStr(h.trackName).replace(/\s*[\(\[【].*?[\)\]】]\s*/g, " ").trim();
+      const titleOk = htN === tN || (tN.length >= 3 && (htN.includes(tN) || tN.includes(htN)));
+      if (!titleOk) continue;
+      if (!aN) return h;
+      const artistOk = (typeof artistMatchesDictEntry === "function" && artistMatchesDictEntry(h.artistName, primaryArtist))
+        || normStr(h.artistName).includes(aN) || aN.includes(normStr(h.artistName));
+      if (artistOk) return h;
+    }
+    return null;
+  } catch (_) {
+    return null;
   }
-  return Array.from(new Set(related));
+}
+
+// v2.3.0: Wikipedia raw link spraying retired (Wikipedia is liner-notes only; kept as safe no-op stub)
+async function extractWikiRelatedArtists() {
+  return [];
 }
 
 

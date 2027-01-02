@@ -194,6 +194,125 @@ function normStr(s) {
   return String(s || "").toLowerCase().normalize("NFKC").trim();
 }
 
+// v2.3.0: Token-based exact artist matching (zero substring false positives for short names like eve/じん/ryo/flower/ハチ)
+function tokenizeArtistNames(raw) {
+  const full = normStr(raw);
+  const tokens = new Set();
+  if (!full) return tokens;
+  tokens.add(full);
+  // Strip trailing parenthetical annotations like "(feat. ...)" or "(CV: ...)" for primary name
+  const stripped = full.replace(/\s*[\(\[【].*?[\)\]】]\s*/g, " ").replace(/\s+/g, " ").trim();
+  if (stripped) tokens.add(stripped);
+  const mainOnly = stripped.split(/\s+(?:feat\.?|ft\.?|featuring|with|vs\.?)\s+/i)[0]?.trim();
+  if (mainOnly) tokens.add(mainOnly);
+  // Split on collaboration delimiters while preserving hyphens/dots inside band names (n-buna, r-906, m-flo, 10-feet)
+  const parts = full
+    .replace(/(?:^|[\s(\[【])(?:feat\.?|ft\.?|featuring|with|vs\.?)(?=[\s)\]】]|$)/gi, ",")
+    .split(/[\,&\/×、\+\(\)\[\]【】;]+/);
+  for (const p of parts) {
+    const clean = p.replace(/^\s+|\s+$/g, "").replace(/\s+/g, " ");
+    if (clean) tokens.add(clean);
+  }
+  return tokens;
+}
+
+function artistMatchesDictEntry(artistStr, dictEntry) {
+  const d = normStr(dictEntry);
+  if (!d) return false;
+  const tokens = tokenizeArtistNames(artistStr);
+  return tokens.has(d);
+}
+
+// v2.3.0: Strict synthetic voicebank & vocal synth credit detector
+const SYNTH_VOICE_JP_RE = /(初音ミク|重音テト|鏡音リン|鏡音レン|巡音ルカ|可不|星界|裏命|狐子|羽累|歌愛ユキ|足立レイ|ずんだもん|東北きりたん|結月ゆかり|紲星あかり|琴葉茜|琴葉葵|鳴花ヒメ|鳴花ミコト|音街ウナ|神威がくぽ|洛天依|心華|知声|花隈千冬|夏色花梨|小春六花|ボカロ|ボカコレ)/i;
+const SYNTH_VOICE_LATIN_RE = /\b(hatsune\s*miku|kasane\s*teto|kagamine\s*rin|kagamine\s*len|megurine\s*luka|vocaloid|synthesizer\s*v|synthv|utau|cevio|voisona|neutrino|v\s*flower|v4\s*flower|megpoid|miku\s*expo|mikunopolis)\b/i;
+const SYNTH_VOICE_EXACT_TOKENS = new Set([
+  "初音ミク", "hatsune miku", "重音テト", "kasane teto", "鏡音リン", "鏡音レン",
+  "巡音ルカ", "gumi", "ia", "meiko", "kaito", "可不", "kafu", "星界", "裏命",
+  "flower", "v flower", "v4 flower", "歌愛ユキ", "足立レイ", "ずんだもん",
+  "結月ゆかり", "音街ウナ", "vocaloid", "synthesizer v", "utau", "cevio"
+]);
+
+function hasSynthVoiceCredit(t) {
+  if (!t) return false;
+  if (t.vocadbId || t.isVocaloidOriginal === true) return true;
+  const ownText = `${t.artist || ""} ${t.title || ""} ${t.album || ""}`;
+  if (SYNTH_VOICE_JP_RE.test(ownText) || SYNTH_VOICE_LATIN_RE.test(ownText)) return true;
+  const artistTokens = tokenizeArtistNames(t.artist || "");
+  for (const tok of artistTokens) {
+    if (SYNTH_VOICE_EXACT_TOKENS.has(tok)) return true;
+  }
+  const titleTokens = tokenizeArtistNames(t.title || "");
+  for (const tok of titleTokens) {
+    if (SYNTH_VOICE_EXACT_TOKENS.has(tok)) return true;
+  }
+  return false;
+}
+
+function isVocaloidQuery(q) {
+  const s = normStr(q);
+  if (!s) return false;
+  if (SYNTH_VOICE_JP_RE.test(s) || SYNTH_VOICE_LATIN_RE.test(s)) return true;
+  if (SYNTH_VOICE_EXACT_TOKENS.has(s)) return true;
+  if (/^(ボカロ|ボカコレ|vocaloid|synthesizer\s*v|utau|cevio)$/i.test(s)) return true;
+  const vocaArtists = SUBGENRE_PROFILES["VOCALOID"]?.artists || [];
+  if (vocaArtists.some(a => artistMatchesDictEntry(s, a))) return true;
+  return false;
+}
+
+const GAME_OST_NOISE_RE = /(apex\s*legends|fortnite|valorant|overwatch|call\s*of\s*duty|league\s*of\s*legends|genshin\s*impact|minecraft|roblox|original\s*game\s*soundtrack|video\s*game\s*soundtrack|\bost\b|original\s*soundtrack|オリジナル・?サウンドトラック|ゲームミュージック)/i;
+const COMPILATION_NOISE_RE = /(^various\s*artists$|^va$|^v\.a\.$|now\s*that'?s\s*what\s*i\s*call|greatest\s*hits\s*compilation|mega\s*hits|ベスト・?セレクション|オムニバス)/i;
+
+// v2.3.0: Unified Relevance Gate before tracks enter the shelf
+function scoreTrackRelevance(t, ctx = {}) {
+  if (!t || !t.title || !t.artist) return { pass: false, score: 0, reason: "missing_meta" };
+  const mode = ctx.mode || "";
+  const seedQ = normStr(ctx.seedQuery || "");
+  const expectedArtist = normStr(ctx.expectedArtist || "");
+  const isVocaRoute = !!ctx.isVocaloidRoute;
+
+  if (isLowQualityTrack(t)) return { pass: false, score: 0, reason: "low_quality" };
+
+  const hay = `${t.title} ${t.artist} ${t.album || ""} ${t.rawGenre || ""}`;
+  // Block game/film OST & compilation noise unless explicitly in OST mode or seed mentions OST/game
+  const seedWantsOst = mode === "ost" || /(ost|soundtrack|サントラ|劇伴|game|ゲーム|アニメ)/i.test(seedQ);
+  if (!seedWantsOst && GAME_OST_NOISE_RE.test(hay)) {
+    return { pass: false, score: 5, reason: "ost_noise" };
+  }
+  if (COMPILATION_NOISE_RE.test(normStr(t.artist)) || COMPILATION_NOISE_RE.test(normStr(t.album))) {
+    return { pass: false, score: 10, reason: "compilation_noise" };
+  }
+
+  let score = 70;
+  // When querying a specific artist, enforce token-level artist alignment
+  if (expectedArtist) {
+    const expTokens = tokenizeArtistNames(expectedArtist);
+    const trTokens = tokenizeArtistNames(t.artist);
+    let matched = false;
+    for (const et of expTokens) {
+      if (trTokens.has(et)) { matched = true; break; }
+    }
+    if (!matched) {
+      // Allow clean ASCII/JP alias only if normalized full string shares a long (>=4 char) contiguous word
+      const trFull = normStr(t.artist);
+      if (expectedArtist.length >= 4 && (trFull.includes(expectedArtist) || expectedArtist.includes(trFull))) {
+        score -= 10;
+      } else {
+        return { pass: false, score: 15, reason: "artist_mismatch" };
+      }
+    } else {
+      score += 20;
+    }
+  }
+
+  // On Vocaloid-led route, require verified synthetic voice credit or VocaDB origin
+  if (isVocaRoute && !hasSynthVoiceCredit(t)) {
+    return { pass: false, score: 15, reason: "non_vocaloid_on_voca_route" };
+  }
+
+  return { pass: score >= 45, score: Math.min(100, score), reason: "ok" };
+}
+
 function isLowQualityTrack(t) {
   if (!t || !t.title || !t.artist) return true;
   const hay = `${t.title} ${t.artist} ${t.album || ""}`;
@@ -213,31 +332,42 @@ function classifyTrack(t) {
   const rawGenreL = normStr(t.rawGenre || t.genre || "");
   const routeL = normStr(t.route || "");
   const tagsL = (t.tags || []).map(normStr).join(" ");
-  const full = `${artistL} ${titleL} ${albumL} ${rawGenreL} ${routeL} ${tagsL}`;
+  const full = `${artistL} ${titleL} ${albumL} ${rawGenreL} ${tagsL}`;
+  const synthCredited = hasSynthVoiceCredit(t);
 
   const scores = {};
   for (const [sub, cfg] of Object.entries(SUBGENRE_PROFILES)) {
+    // v2.3.0: Strict VOCALOID gate — never classify as VOCALOID without synth-voice credit or VocaDB origin
+    if (sub === "VOCALOID" && !synthCredited) continue;
+
     let sc = 0;
-    // Exact / strong artist dictionary match
+    // Exact token artist dictionary match ONLY (no substring includes leaks!)
     for (const a of cfg.artists) {
-      if (artistL === a || artistL.includes(a)) {
-        sc += (artistL === a) ? 14 : 9;
+      if (artistMatchesDictEntry(t.artist, a)) {
+        sc += (artistL === normStr(a)) ? 14 : 11;
         break;
       }
     }
     // Keyword match strictly on the track's own metadata (never pollute with discovery route!)
     for (const kw of cfg.kw) {
+      if (sub === "VOCALOID" && !synthCredited) continue;
       if (rawGenreL.includes(kw)) sc += 4;
       if (titleL.includes(kw) || albumL.includes(kw)) sc += 3.5;
-      if (artistL.includes(kw)) sc += 5;
+      if (artistMatchesDictEntry(t.artist, kw)) sc += 5;
       if (tagsL.includes(kw) && kw !== "vocaloid") sc += 2.5;
+    }
+    if (sub === "VOCALOID" && synthCredited) {
+      sc += (t.vocadbId || t.isVocaloidOriginal) ? 16 : 12;
     }
     if (sc > 0) scores[sub] = sc;
   }
 
   // Fallback mapping from iTunes primaryGenreName when no strong dictionary match
   if (Object.keys(scores).length === 0 || Math.max(...Object.values(scores)) < 4) {
-    if (/hip[\-\s]?hop|rap|ヒップホップ|ラップ/.test(rawGenreL)) scores["ALT-HIPHOP / BEATS"] = (scores["ALT-HIPHOP / BEATS"] || 0) + 5;
+    if (synthCredited) {
+      scores["VOCALOID"] = (scores["VOCALOID"] || 0) + 12;
+    }
+    else if (/hip[\-\s]?hop|rap|ヒップホップ|ラップ/.test(rawGenreL)) scores["ALT-HIPHOP / BEATS"] = (scores["ALT-HIPHOP / BEATS"] || 0) + 5;
     else if (/jazz|ジャズ|soul|ソウル/.test(rawGenreL)) scores["JAZZ / NEO-SOUL"] = (scores["JAZZ / NEO-SOUL"] || 0) + 5;
     else if (/r&b|funk|ファンク/.test(rawGenreL)) scores["R&B / GROOVE"] = (scores["R&B / GROOVE"] || 0) + 5;
     else if (/electronic|エレクトロニック|dance|ダンス|techno|house/.test(rawGenreL)) scores["ELECTRONICA / IDM"] = (scores["ELECTRONICA / IDM"] || 0) + 5;
@@ -246,15 +376,9 @@ function classifyTrack(t) {
     else if (/singer|folk|フォーク|acoustic/.test(rawGenreL)) scores["FOLK / SINGER-SONGWRITER"] = (scores["FOLK / SINGER-SONGWRITER"] || 0) + 5;
     else if (/metal|punk|hard rock|パンク|メタル/.test(rawGenreL)) scores["GARAGE / PUNK / HEAVY"] = (scores["GARAGE / PUNK / HEAVY"] || 0) + 5;
     else if (/anime|アニメ/.test(rawGenreL)) {
-      const ownText = `${artistL} ${titleL} ${albumL}`;
-      if (/(初音ミク|hatsune miku|vocaloid|重音テト|鏡音|可不|足立レイ|ボカロ)/i.test(ownText)) {
-        scores["VOCALOID"] = (scores["VOCALOID"] || 0) + 7;
-      } else {
-        scores["ANIME / GAME"] = (scores["ANIME / GAME"] || 0) + 5;
-      }
+      scores["ANIME / GAME"] = (scores["ANIME / GAME"] || 0) + 5;
     }
     else if (/alternative|オルタナティブ|indie/.test(rawGenreL)) {
-      // Distinguish JP vs Global indie
       const isJP = /[\u3040-\u30ff\u4e00-\u9faf]/.test(t.artist + t.title);
       const k = isJP ? "J-INDIE / ALT-ROCK" : "INDIE ROCK / POST-PUNK";
       scores[k] = (scores[k] || 0) + 5;

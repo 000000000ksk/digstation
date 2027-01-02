@@ -564,20 +564,24 @@ async function runAutoDig(overrideIndieRandom = false) {
   const countries = region === "MIX" ? ["JP", "US"] : [region];
 
   try {
-    if (mode === "vocacolle") {
+    // v2.3.0: Route Vocaloid / synth-voice queries directly through VocaDB (never raw iTunes/Wiki noise)
+    const useVocaDbRoute = mode === "vocacolle" || (mode !== "ost" && kw && typeof isVocaloidQuery === "function" && isVocaloidQuery(kw));
+    if (useVocaDbRoute) {
       const vq = kw || "ボカコレ2025冬";
-      digLog(`VocaDB / ボカコレ検索中: ${vq}`);
-      setDigProgress(`ボカコレ・ニコニコ曲を取得中: ${vq}`, 20);
+      digLog(`VocaDB 主導ルートでオリジナルボカロ曲を検索中: ${vq}`);
+      setDigProgress(`VocaDB オリジナル曲を取得中: ${vq}`, 20);
       const songs = await fetchVocaDbSongs(vq, Math.min(60, target));
-      digLog(`VocaDBから ${songs.length}件ヒット → iTunes試聴＆MV紐づけ中...`);
+      digLog(`VocaDBから ${songs.length}件ヒット → 厳密照合で試聴音源＆MV紐づけ中...`);
+      let skippedVoca = 0;
       for (let i = 0; i < songs.length && added.length < target; i++) {
         setDigProgress(`収録処理中 (${added.length}/${target}): ${songs[i].defaultName || ""}`, 25 + (i / Math.max(1, songs.length)) * 70);
-        const tr = vocadbSongToTrack(songs[i], `ボカコレ/VocaDB: ${vq}`);
+        const tr = vocadbSongToTrack(songs[i], `VocaDB: ${vq}`);
         if (!tr || existingIds.has(tr.id)) continue;
-        // Opportunistically grab fast iTunes 30s preview for first 12 tracks so instant swipe works too
-        if (i < 12) {
-          const itHits = await fetchItunesSongs(`${tr.artist.split(",")[0]} ${tr.title}`, "JP", 3);
-          const hit = itHits.find(x => x.previewUrl);
+        const relCheck = scoreTrackRelevance(tr, { mode, seedQuery: vq, isVocaloidRoute: true });
+        if (!relCheck.pass) { skippedVoca++; continue; }
+        // Opportunistically attach strict-matched iTunes 30s preview for first 18 tracks
+        if (i < 18) {
+          const hit = await fetchItunesExactTrack(tr.artist, tr.title, "JP");
           if (hit) {
             tr.previewUrl = hit.previewUrl;
             if (hit.artworkUrl100) tr.cover = hit.artworkUrl100.replace("100x100bb", "600x600bb");
@@ -590,61 +594,89 @@ async function runAutoDig(overrideIndieRandom = false) {
         await dbPutMany(STATE.db, "tracks", added);
         STATE.tracks.push(...added);
         STATE.filterGenre = "";
-        buildUpNextQueue(5);
+        STATE.freshDigQueue = [...added];
+        STATE.freshDigLabel = `VOCADB: ${vq}`;
+        STATE.upNextQueue = [];
         updateHeaderStats();
       }
-      setDigProgress(`完了! ボカコレ/ニコニコ曲 +${added.length}曲を追加`, 100);
-      showToast(`ボカコレ/ニコニコ曲 +${added.length}曲を追加しました！`);
-      if (added.length > 0 && !STATE.current) await goNext(false);
+      setDigProgress(`完了! VocaDBオリジナル曲 +${added.length}曲を追加 (除外: ${skippedVoca}件)`, 100);
+      showToast(`VocaDB オリジナル曲 +${added.length}曲を追加しました！`);
+      if (added.length > 0) {
+        if (typeof closeModal === "function") closeModal("autoDigModal");
+        await goNext(true);
+      } else if (!STATE.current && STATE.tracks.length > 0) {
+        await goNext(false);
+      }
       return;
     }
 
     let queries = [];
+    const seenQ = new Set();
+    const pushQ = (q, artistOnly, route) => {
+      const k = normStr(q);
+      if (!k || seenQ.has(k)) return;
+      seenQ.add(k);
+      queries.push({ q, artistOnly: !!artistOnly, route });
+    };
+
     if (mode === "indie") {
       const seeds = getSeedsForIndieMode(kw);
       digLog(`良質インディーシード選定: ${seeds.slice(0, 5).join(" / ")}...`);
-      queries = seeds.map(s => ({ q: s, artistOnly: true, route: kw ? `良質探索(${kw}) → ${s}` : `良質インディー厳選: ${s}` }));
+      for (const s of seeds) pushQ(s, true, kw ? `良質探索(${kw}) → ${s}` : `良質インディー厳選: ${s}`);
     } else if (mode === "artist") {
-      queries.push({ q: kw, artistOnly: true, route: `アーティスト深掘り: ${kw}` });
-      const rel = await extractWikiRelatedArtists(kw);
-      digLog(`Wiki周辺キーワード ${rel.length}件抽出`);
-      for (const r of rel.slice(0, 6)) queries.push({ q: r, route: `深掘り周辺(${kw}) → ${r}` });
+      pushQ(kw, true, `アーティスト深掘り: ${kw}`);
+      const [lbSim, mbRel] = await Promise.all([
+        fetchListenBrainzSimilar(kw),
+        fetchMusicBrainzRelatedArtists(kw)
+      ]);
+      if (mbRel.length) {
+        digLog(`MusicBrainz 関連/メンバー ${mbRel.length}組: ${mbRel.slice(0, 4).join(" / ")}`);
+        for (const r of mbRel.slice(0, 5)) pushQ(r, true, `MB関連(${kw}) → ${r}`);
+      }
+      if (lbSim.length) {
+        digLog(`ListenBrainz 類似 ${lbSim.length}組: ${lbSim.slice(0, 4).join(" / ")}`);
+        for (const s of lbSim.slice(0, 5)) pushQ(s, true, `LB類似(${kw}) → ${s}`);
+      }
     } else if (mode === "ost") {
-      queries.push({ q: `${kw} soundtrack`, route: `劇伴・作品掘り: ${kw}` });
-      queries.push({ q: kw, route: `作品周辺: ${kw}` });
-      const rel = await extractWikiRelatedArtists(kw);
-      digLog(`作品Wikiから作曲家/周辺 ${rel.length}件抽出`);
-      for (const r of rel.slice(0, 8)) queries.push({ q: r, route: `作品文脈(${kw}) → ${r}` });
+      pushQ(`${kw} original soundtrack`, false, `劇伴・作品掘り: ${kw}`);
+      pushQ(`${kw} soundtrack`, false, `劇伴・サントラ: ${kw}`);
+      const mbRel = await fetchMusicBrainzRelatedArtists(kw);
+      if (mbRel.length) {
+        digLog(`MusicBrainz 関連作曲家 ${mbRel.length}組取得`);
+        for (const r of mbRel.slice(0, 5)) pushQ(r, true, `作品文脈(${kw}) → ${r}`);
+      }
     } else {
-      // chain mode
-      queries.push({ q: kw, route: `文脈起点: ${kw}` });
-      // Check curated genre neighbours too
+      // chain mode: artistId-first + curated exact-token peers + ListenBrainz + MusicBrainz (zero Wikipedia link spray)
+      pushQ(kw, true, `文脈起点: ${kw}`);
       const kwL = normStr(kw);
       for (const [sub, cfg] of Object.entries(SUBGENRE_PROFILES)) {
-        if (cfg.artists.some(a => a === kwL || kwL.includes(a)) || cfg.kw.some(k => kwL.includes(k))) {
-          const samePeers = cfg.artists.filter(a => a !== kwL).sort(() => Math.random() - 0.5).slice(0, 4);
-          for (const p of samePeers) queries.push({ q: p, route: `シーン連鎖(${sub.split(" / ")[0]}) → ${p}` });
-          // Plus adjacent subgenre bridge!
+        if (cfg.artists.some(a => artistMatchesDictEntry(kw, a)) || cfg.kw.some(k => kwL === normStr(k))) {
+          const samePeers = cfg.artists.filter(a => normStr(a) !== kwL).sort(() => Math.random() - 0.5).slice(0, 4);
+          for (const p of samePeers) pushQ(p, true, `シーン連鎖(${sub.split(" / ")[0]}) → ${p}`);
           for (const adj of (cfg.adj || []).slice(0, 2)) {
             const adjA = SUBGENRE_PROFILES[adj]?.artists || [];
             if (adjA.length) {
               const pick = adjA[Math.floor(Math.random() * adjA.length)];
-              queries.push({ q: pick, route: `隣接文脈(${adj.split(" / ")[0]}) → ${pick}` });
+              pushQ(pick, true, `隣接文脈(${adj.split(" / ")[0]}) → ${pick}`);
             }
           }
           break;
         }
       }
-      const [lbSim, wikiRel] = await Promise.all([
+      const [lbSim, mbRel] = await Promise.all([
         fetchListenBrainzSimilar(kw),
-        extractWikiRelatedArtists(kw)
+        fetchMusicBrainzRelatedArtists(kw)
       ]);
       if (lbSim.length) {
-        digLog(`ListenBrainz 実リスナー類似 ${lbSim.length}組取得: ${lbSim.slice(0, 4).join(" / ")}`);
-        for (const s of lbSim.slice(0, 6)) queries.push({ q: s, artistOnly: true, route: `ListenBrainz類似(${kw}) → ${s}` });
+        digLog(`ListenBrainz 実リスナー類似 ${lbSim.length}組: ${lbSim.slice(0, 4).join(" / ")}`);
+        for (const s of lbSim.slice(0, 6)) pushQ(s, true, `ListenBrainz類似(${kw}) → ${s}`);
       }
-      digLog(`Wikipedia文脈リンク ${wikiRel.length}件取得`);
-      for (const r of wikiRel.slice(0, 6)) queries.push({ q: r, route: `芋づる(${kw}) → ${r}` });
+      if (mbRel.length) {
+        digLog(`MusicBrainz 関連アーティスト ${mbRel.length}組: ${mbRel.slice(0, 4).join(" / ")}`);
+        for (const r of mbRel.slice(0, 5)) pushQ(r, true, `MB関連(${kw}) → ${r}`);
+      }
+      // If artist-only returned no related hits (e.g. generic mood/genre keyword), allow one song-level search
+      if (queries.length <= 1) pushQ(kw, false, `キーワード探索: ${kw}`);
     }
 
     let skippedLowQ = 0;
@@ -662,6 +694,13 @@ async function runAutoDig(overrideIndieRandom = false) {
         if (!rs.previewUrl) continue;
         const t = normalizeIncomingTrack(rs, item.route);
         if (!t || existingIds.has(t.id)) continue;
+        const gate = scoreTrackRelevance(t, {
+          mode,
+          seedQuery: kw,
+          expectedArtist: item.artistOnly ? item.q : "",
+          isVocaloidRoute: false
+        });
+        if (!gate.pass) { skippedLowQ++; continue; }
         if (qualityOn && isLowQualityTrack(t)) { skippedLowQ++; continue; }
         if (mode === "indie" && qualityOn && (t.qualityScore || 0) < 48) { skippedLowQ++; continue; }
         existingIds.add(t.id);

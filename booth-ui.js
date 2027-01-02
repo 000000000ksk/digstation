@@ -24,29 +24,15 @@ window.digOnAndroidBack = function () {
 
 
 function classifyBoothTrack(t) {
-  const hay = normStr(`${t.artist} ${t.title} ${t.album || ""} ${t.rawGenre || t.genre || ""} ${(t.tags||[]).join(" ")}`);
-  const artL = normStr(t.artist);
-  let best = "J-INDIE / ALT-ROCK";
-  let bestSc = 0;
-  let energy = 0.56;
-  for (const [sub, cfg] of Object.entries(SUBGENRE_PROFILES)) {
-    let sc = 0;
-    if (cfg.artists.some(a => artL === a || artL.includes(a))) sc += 10;
-    for (const kw of cfg.kw) if (hay.includes(kw)) sc += 3;
-    if (sc > bestSc) { bestSc = sc; best = sub; energy = cfg.energy; }
+  if (typeof classifyTrack === "function") {
+    const c = classifyTrack(t);
+    return {
+      subgenre: c.subgenre || "J-INDIE / ALT-ROCK",
+      energy: Array.isArray(c.sonicVec) ? c.sonicVec[0] : 0.56,
+      qualityScore: c.qualityScore || 60
+    };
   }
-  if (bestSc === 0) {
-    const rg = normStr(t.rawGenre || t.genre || "");
-    if (/jazz|soul|ジャズ/.test(rg)) { best = "JAZZ / NEO-SOUL"; energy = 0.48; }
-    else if (/hip|rap|ヒップホップ/.test(rg)) { best = "ALT-HIPHOP / BEATS"; energy = 0.62; }
-    else if (/electronic|dance|エレクトロ/.test(rg)) { best = "ELECTRONICA / IDM"; energy = 0.52; }
-    else if (/soundtrack|サントラ/.test(rg)) { best = "SOUNDTRACK / SCORE"; energy = 0.45; }
-    else if (/anime|アニメ/.test(rg)) { best = /(初音ミク|hatsune miku|vocaloid|重音テト|足立レイ|可不|ボカロ)/i.test(hay) ? "VOCALOID" : "NET-POP / J-ROCK"; energy = 0.75; }
-    else if (!/[\u3040-\u30ff\u4e00-\u9faf]/.test(t.artist + t.title)) { best = "INDIE ROCK / POST-PUNK"; energy = 0.66; }
-  }
-  let q = LOW_QUALITY_RE.test(hay) ? 12 : (55 + (bestSc >= 10 ? 25 : bestSc * 2) + (t.previewUrl ? 6 : 0));
-  q = Math.max(10, Math.min(98, q));
-  return { subgenre: best, energy, qualityScore: q };
+  return { subgenre: "J-INDIE / ALT-ROCK", energy: 0.56, qualityScore: 60 };
 }
 
 /* =========================================================================
@@ -1026,22 +1012,10 @@ AUDIO.el.addEventListener("pause", () => { const b = $("bPlayBtn"); if (b) b.tex
 
 
 async function searchItunes(term, limit = 20, artistOnly = false) {
-  try {
-    const attr = artistOnly ? "&attribute=artistTerm" : "";
-    const r = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=music&entity=song${attr}&country=JP&limit=${limit}`);
-    if (!r.ok) return [];
-    const d = await r.json();
-    let results = d.results || [];
-    if (artistOnly) {
-      const tN = normStr(term);
-      const exactish = results.filter(x => {
-        const aN = normStr(x.artistName);
-        return aN === tN || aN.includes(tN) || tN.includes(aN);
-      });
-      if (exactish.length) results = exactish;
-    }
-    return results;
-  } catch (_) { return []; }
+  if (typeof fetchItunesSongs === "function") {
+    return await fetchItunesSongs(term, "JP", limit, artistOnly);
+  }
+  return [];
 }
 
 function makeBoothTrack(raw, route) {
@@ -1119,27 +1093,30 @@ async function digFromDesk() {
       queries = seeds.map(s => ({ q: s, artistOnly: true, r: `良質インディー厳選: ${s}` }));
     } else if (STATE.mode === "artist") {
       queries.push({ q: kw, artistOnly: true, r: `アーティスト深掘り: ${kw}` });
+      const [lbSim, mbRel] = await Promise.all([fetchListenBrainzSimilar(kw), fetchMusicBrainzRelatedArtists(kw)]);
+      for (const r of mbRel.slice(0, 4)) queries.push({ q: r, artistOnly: true, r: `MB関連(${kw}) → ${r}` });
+      for (const s of lbSim.slice(0, 4)) queries.push({ q: s, artistOnly: true, r: `LB類似(${kw}) → ${s}` });
     } else if (STATE.mode === "ost") {
-      queries.push({ q: `${kw} soundtrack`, r: `劇伴掘り: ${kw}` });
-      queries.push({ q: kw, r: `作品文脈: ${kw}` });
-      const links = await extractWikiRelatedArtists(kw);
-      for (const l of links.slice(0, 6)) queries.push({ q: l, r: `作品周辺(${kw}) → ${l}` });
+      queries.push({ q: `${kw} original soundtrack`, artistOnly: false, r: `劇伴掘り: ${kw}` });
+      queries.push({ q: `${kw} soundtrack`, artistOnly: false, r: `作品文脈: ${kw}` });
+      const mbRel = await fetchMusicBrainzRelatedArtists(kw);
+      for (const l of mbRel.slice(0, 4)) queries.push({ q: l, artistOnly: true, r: `作品周辺(${kw}) → ${l}` });
     } else {
-      queries.push({ q: kw, r: `検索起点: ${kw}` });
+      queries.push({ q: kw, artistOnly: true, r: `検索起点: ${kw}` });
       const kwL = normStr(kw);
       for (const [sub, cfg] of Object.entries(SUBGENRE_PROFILES)) {
-        if (cfg.artists.some(a => kwL.includes(a) || a === kwL) || cfg.kw.some(k => kwL.includes(k))) {
-          const peers = cfg.artists.filter(a => a !== kwL).sort(() => Math.random() - 0.5).slice(0, 4);
-          for (const p of peers) queries.push({ q: p, r: `文脈連鎖(${sub.split(" / ")[0]}) → ${p}` });
+        if (cfg.artists.some(a => artistMatchesDictEntry(kw, a)) || cfg.kw.some(k => kwL === normStr(k))) {
+          const peers = cfg.artists.filter(a => normStr(a) !== kwL).sort(() => Math.random() - 0.5).slice(0, 4);
+          for (const p of peers) queries.push({ q: p, artistOnly: true, r: `文脈連鎖(${sub.split(" / ")[0]}) → ${p}` });
           break;
         }
       }
-      const [lbSim, links] = await Promise.all([
+      const [lbSim, mbRel] = await Promise.all([
         fetchListenBrainzSimilar(kw),
-        extractWikiRelatedArtists(kw)
+        fetchMusicBrainzRelatedArtists(kw)
       ]);
       for (const s of lbSim.slice(0, 5)) queries.push({ q: s, artistOnly: true, r: `ListenBrainz類似(${kw}) → ${s}` });
-      for (const l of links.slice(0, 5)) queries.push({ q: l, r: `芋づる(${kw}) → ${l}` });
+      for (const l of mbRel.slice(0, 4)) queries.push({ q: l, artistOnly: true, r: `MB関連(${kw}) → ${l}` });
     }
 
     const seen = new Set();
@@ -1324,14 +1301,14 @@ async function buildRecommendationsFromSeedArtists(artists, existingTitles, sour
     // Pull curated peers in same subgenre if known
     const aL = normStr(a);
     for (const [sub, cfg] of Object.entries(SUBGENRE_PROFILES)) {
-      if (cfg.artists.some(x => x === aL || aL.includes(x))) {
-        const peers = cfg.artists.filter(x => x !== aL).sort(() => Math.random() - 0.5).slice(0, 2);
+      if (cfg.artists.some(x => artistMatchesDictEntry(a, x))) {
+        const peers = cfg.artists.filter(x => normStr(x) !== aL).sort(() => Math.random() - 0.5).slice(0, 2);
         for (const p of peers) targets.push({ q: p, artistOnly: true, r: `${sourceLabel}(${a}) → ${p}` });
         break;
       }
     }
-    const links = await extractWikiRelatedArtists(a);
-    for (const l of links.slice(0, 2)) targets.push({ q: l, artistOnly: false, r: `${sourceLabel}(${a}) → ${l}` });
+    const lbSim = await fetchListenBrainzSimilar(a);
+    for (const l of lbSim.slice(0, 2)) targets.push({ q: l, artistOnly: true, r: `${sourceLabel}(${a}) → ${l}` });
 
     for (const t of targets) {
       if (out.length >= 45) break;
